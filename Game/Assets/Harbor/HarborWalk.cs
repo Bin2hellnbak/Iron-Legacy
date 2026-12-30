@@ -22,7 +22,7 @@ namespace Titanium.Harbor
         public bool Testing { get; private set; }
 
         Vector3 velocity;
-        float pitch, vertical, grace, buffered, distance, bob, stride;
+        float pitch, vertical, grace, buffered, distance, bob;
         bool sprinting, focused = true;
         HarborMenu menu;
         HarborAudio sound;
@@ -66,7 +66,7 @@ namespace Titanium.Harbor
             transform.position = Spawn;
             Body.enabled = true;
             velocity = Vector3.zero;
-            vertical = grace = buffered = stride = bob = 0;
+            vertical = grace = buffered = bob = 0;
             sprinting = false;
             Yaw = 0;
             pitch = 9;
@@ -170,11 +170,12 @@ namespace Titanium.Harbor
             Vector3 motion = transform.position - before;
             motion.y = 0;
             float speed = motion.magnitude / dt;
-            if (Body.isGrounded && !landed && vertical < -5) sound?.Step(1);
-            if (Body.isGrounded) stride += motion.magnitude / Mathf.Lerp(.87f, 1.55f, Mathf.InverseLerp(2, 5.65f, speed));
-            if (stride >= 1) { stride -= 1; sound?.Step(speed / 6); }
-            bob = Mathf.Lerp(bob, Mathf.Sin(stride * 2 * Mathf.PI) * .018f * Mathf.Clamp01(speed / 2), dt * 14);
             Rig.Animate(motion / dt, Body.isGrounded, vertical, dt);
+            if (Body.isGrounded && !landed && vertical < -5)
+                sound?.Step(transform.position, 1, true);
+            else if (Rig.Contact>=0)
+                sound?.Step(Rig.Ankle(Rig.Contact), Mathf.Clamp01(speed / 5.65f), false);
+            bob = Mathf.Lerp(bob, Mathf.Sin(Rig.Stride * 2 * Mathf.PI) * .018f * Mathf.Clamp01(speed / 2), dt * 14);
         }
 
         void LateUpdate()

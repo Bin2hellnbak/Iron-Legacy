@@ -31,6 +31,12 @@ namespace Titanium.Harbor
             Expect(p.BuildId!="development" && p.View && p.Body,"startup");
             var skin=p.GetComponentInChildren<SkinnedMeshRenderer>();
             Expect(skin && skin.bones.Length==21 && skin.sharedMesh.vertexCount>10000,"skin");
+            Expect(Footing.Below(HarborWalk.Spawn)==Surface.Concrete,"concrete footsteps");
+            Expect(Footing.Below(new Vector3(10,1.6f,-2))==Surface.Steel,"steel footsteps");
+            Expect(Footing.Below(new Vector3(15,3.2f,12))==Surface.Wood,"wood footsteps");
+            for(int surface=0;surface<3;surface++)
+            for(int variant=0;variant<6;variant++)
+                Expect(HarborAudio.Take((Surface)surface,variant)!=null,"footstep sample");
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.W));
             for(int i=0;i<12;i++) yield return null;
             Expect(p.transform.position.z>HarborWalk.Spawn.z,"keyboard movement");
@@ -69,7 +75,13 @@ namespace Titanium.Harbor
             p.Respawn();
             for(int i=0;i<60;i++) p.Simulate(Vector2.zero,false,false,1/60f);
             Expect(p.Body.isGrounded && Mathf.Abs(p.transform.position.y)<.09f,"solid ground");
-            for(int i=0;i<120;i++) p.Simulate(Vector2.up,true,false,1/60f);
+            int contacts=0;
+            for(int i=0;i<120;i++)
+            {
+                p.Simulate(Vector2.up,true,false,1/60f);
+                if (p.Rig.Contact>=0) contacts++;
+            }
+            Expect(contacts>=5 && contacts<=8,"running contacts");
             Expect(p.transform.position.z>-10,"sprint");
             p.Body.enabled=false;
             p.transform.position=new Vector3(10,.1f,-9);
@@ -78,6 +90,11 @@ namespace Titanium.Harbor
             Expect(Mathf.Abs(p.transform.position.y-3.2f)<.09f,"ramp");
             for(int i=0;i<180;i++) p.Simulate(Vector2.right,true,false,1/60f);
             Expect(p.transform.position.x<20 && p.transform.position.x>18,"deck rail collision");
+            for(int i=0;i<30;i++)
+            {
+                p.Simulate(Vector2.right,true,false,1/60f);
+                Expect(p.Rig.Contact<0,"no steps into a wall");
+            }
             p.Respawn();
             yield return null;
             if(!failed) Debug.Log("TM_SMOKE_PASS "+p.BuildId);

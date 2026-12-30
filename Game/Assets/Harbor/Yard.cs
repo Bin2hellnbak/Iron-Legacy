@@ -79,21 +79,23 @@ namespace Titanium.Harbor
             pieces.Add(new CombineInstance {mesh=mesh,transform=Matrix4x4.TRS(p,rot,size)});
         }
 
-        public void Box(Material m,float x,float y,float z,float w,float h,float depth,bool solid=false,float tilt=0)
+        public void Box(Material m,float x,float y,float z,float w,float h,float depth,bool solid=false,float tilt=0,
+            Surface surface=Surface.Concrete)
         {
             var p=new Vector3(x,y,z);
             var rot=Quaternion.Euler(tilt,0,0);
             var size=new Vector3(w,h,depth);
             Piece(box,m,p,rot,size);
-            if(solid) Block(p,size,rot);
+            if(solid) Block(p,size,rot,surface);
         }
 
-        public void Block(Vector3 p,Vector3 size,Quaternion rot)
+        public void Block(Vector3 p,Vector3 size,Quaternion rot,Surface surface=Surface.Concrete)
         {
             var c=new GameObject("Collision").AddComponent<BoxCollider>();
             c.transform.SetParent(section,false);
             c.transform.SetPositionAndRotation(p,rot);
             c.size=size;
+            if (surface!=Surface.Concrete) c.gameObject.AddComponent<Footing>().Kind=surface;
         }
 
         public void Beam(Material m, Vector3 a, Vector3 b, float width, bool round=false)

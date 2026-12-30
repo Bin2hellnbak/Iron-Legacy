@@ -12,7 +12,9 @@ This is a temporary movement test. The director requested a realistic 3D map, a 
 
 ## Art sources
 
-The director supplied the suited character and approved its inclusion in the repository and public build. The original static mesh was simplified to 70,000 triangles with UV seams preserved. `Tailoring.jpg` is its embedded base color converted for Unity. The 21-joint body rig has four skin influences per vertex. Hands and feet move with their joints. This is a locomotion rig with no facial or individual finger animation.
+The director supplied the suited character and approved its inclusion in the repository and public build. The original static mesh was simplified to 70,000 triangles before separating the cuffs and adding two fitted side panels. `Tailoring.jpg` is its embedded base color converted for Unity. The 21-joint body rig has four skin influences per vertex. Hands and feet move with their joints. This is a locomotion rig with no facial or individual finger animation.
+
+Dress shoe effects were generated with Sound and edited into six mono clips per material. Use a `Surface` argument on a solid `Yard.Box` or `Yard.Block` for steel and timber. Untagged ground uses concrete. `WalkerRig.Contact` determines the striking foot, and `Footing.Below` queries the surface under that ankle. The last clip of each set is reserved for landing.
 
 `Walker.bytes` stores two little-endian 32-bit counts (vertices and indices), eight floats per vertex (position, normal, UV), then four joint bytes and four normalized weight bytes per vertex, then 32-bit triangle indices. The bind pose lives in `WalkerRig`. Update both together if joint order changes.
 

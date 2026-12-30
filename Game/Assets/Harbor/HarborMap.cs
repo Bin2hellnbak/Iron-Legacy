@@ -180,7 +180,19 @@ namespace Titanium.Harbor
         void Deck()
         {
             y.Section("Observation deck and approach");
-            y.Box(cement,14,1.6f,11,12,3.2f,14,true);
+            y.Box(cement,14,1.525f,11,12,3.05f,14,true);
+            var timber=y.Finish("A77E58");
+            var timberDark=y.Finish("926B4A");
+            y.Block(new(14,3.12f,11),new(12,.16f,14),Quaternion.identity,Surface.Wood);
+            for(int j=0;j<56;j++)
+            {
+                float z=4.125f+j*.25f;
+                float split=11+j*5%7;
+                y.Box(j%3==0?timberDark:timber,(8+split)/2,3.13f,z,split-8-.012f,.14f,.241f);
+                y.Box(j%4==0?timber:timberDark,(20+split)/2,3.13f,z,20-split-.012f,.14f,.241f);
+                y.Box(iron,split-.062f,3.201f,z,.022f,.004f,.022f);
+                y.Box(iron,split+.062f,3.201f,z,.022f,.004f,.022f);
+            }
             y.Box(iron,14,3.06f,11,12.14f,.16f,14.1f);
             y.Box(yellow,14,3.16f,11,12.14f,.055f,14.1f);
             Rail(new(8.1f,3.2f,4.12f),Vector3.forward*13.76f);
@@ -189,7 +201,10 @@ namespace Titanium.Harbor
             Rail(new(12.1f,3.2f,4.12f),Vector3.right*7.8f);
             // A 3.2 m rise over a 12 m approach. The collision surface follows the slope.
             float tilt=-Atan2(3.2f,12)*Rad2Deg;
-            y.Box(cement,10,1.42f,-1.95f,4,.36f,12.54f,true,tilt);
+            var plate=y.Finish("646E72","",.44f,.47f);
+            y.Box(plate,10,1.42f,-1.95f,4,.36f,12.54f,true,tilt,Surface.Steel);
+            for(int j=0;j<48;j++)
+                y.Box(j%8==0?yellow:steel,10,.044f+j/15f,-7.875f+j*.25f,3.83f,.017f,.035f,false,tilt);
             for(int side=-1;side<=1;side+=2)
             {
                 Rail(new(10+1.89f*side,0,-8),new(0,3.2f,12));

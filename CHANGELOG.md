@@ -13,6 +13,11 @@ Record changes that matter to players or collaborators. Keep pending entries und
 - A project setup guide, game design questions and a roadmap for the first decisions (TM-001).
 - Git exclusions for common local environment files and private keys.
 
+## v0.1.1 · 30 December 2026
+
+- Reconstructed both jacket side panels and remapped the pinstripes at the hips to remove fragments of the original fused hands.
+- Matched hard-soled shoe impacts to the animation, concrete paving, steel ramp and timber lookout. Landings have their own samples.
+
 ## v0.1.0 · 30 December 2026
 
 - North Quay is the default 3D movement prototype. Walk, run and jump in first or third person with keyboard and mouse or gamepad. The original trial remains available with `-tmTrial`.
