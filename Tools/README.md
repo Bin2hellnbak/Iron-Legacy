@@ -1,0 +1,33 @@
+# Windows build runbook
+
+The Unity project is in `Game/`. Use Unity **6000.7.1f1**, C#, the Universal Render Pipeline and the Windows x64 Mono player. Keep the editor version in `ProjectSettings/ProjectVersion.txt` aligned with the image in `windows.yml`. Retain Unity metadata and the package lock file.
+
+## Local build
+
+Start at the repository root on Windows with a licensed editor, Unity CLI and PowerShell 7. Close the project in the editor. Use a clean checkout with an empty `Game/Builds/Windows` directory. Move any previous player outside the source tree first.
+
+```powershell
+$commit = git rev-parse HEAD
+if ($LASTEXITCODE -or (git status --porcelain)) { throw "Commit the reviewed changes first" }
+unity build Game --target StandaloneWindows64 --execute-method Titanium.WindowsBuild.Build --timeout 1250
+if ($LASTEXITCODE) { throw "Unity export failed" }
+$id = "local-" + $commit.Substring(0,12) + "-" + (Get-Date -Format yyyyMMddHHmmss)
+./Tools/Package-Windows.ps1 -BuildId $id -Commit $commit
+```
+
+The script rejects missing or empty runtime files and non-x64 executables. It packages without debugging backups, extracts to an isolated directory and runs `TitaniumMan.exe -batchmode -nographics -tmSmoke`. It requires a clean exit and a success marker for that build before copying the ZIP to `artifacts/`. A failed check reports its log location. A graphics and input playtest on each supported Windows version is still needed.
+
+## Hosted setup for maintainers
+
+The Windows playtest workflow uses a GitHub-hosted Linux machine with the Unity Windows export module and a separate Windows machine for verification. No self-hosted machine is required. Workflow dispatch becomes available when the workflow is on the default branch.
+
+A maintainer must configure [GameCI for Unity Personal](https://game.ci/docs/github/activation/) in [Actions secrets](https://github.com/Bin2hellnbak/Titanium-Man/settings/secrets/actions) before the first hosted export. Use **New repository secret** separately for `UNITY_LICENSE` (the activated Unity license file contents), `UNITY_EMAIL` and `UNITY_PASSWORD` (the corresponding account). Follow the provider's current activation instructions. Use a suitable account you control. Never paste credentials into chat, source files, Issues or logs.
+
+Only people trusted with build credentials should have write access. Review all branch code, packages, editor scripts and workflow changes before running a manual build. The export step runs project code with access to those secrets. Keep credentials out of fork and unreviewed pull request builds.
+
+## Build and promote
+
+- Pushes to `main` start a build. For a trusted feature branch use **Actions → Windows playtest → Run workflow** and select its branch. A new manual request on the same branch replaces the older manual request.
+- In a failed run, open the red job and its first failed step. Check license configuration, the first compiler error, export paths and the player log. Rerun all jobs after correcting the problem. Ignore the short-lived internal transfer file. Only the final ZIP is for players.
+- Verify the downloadable ZIP and record the run URL, ID and actual playtest results. Keep failed or missing downloads open in Issue #5.
+- Only after explicit release approval, use **Actions → Publish verified Windows release → Run workflow** on `main`. Enter the numeric run ID from the tested main run URL and a new tag such as `v0.1.0`. The job checks origin, workflow, success, version and SHA256 before attaching the same ZIP to a GitHub Release. No rebuild occurs. Use the release link for players outside the team.
