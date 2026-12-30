@@ -4,6 +4,8 @@ Properties {
     _Relief ("Tangent normal", 2D) = "bump" {}
     _Alloy ("Occlusion, roughness, metal", 2D) = "white" {}
     _Sky ("Quay panorama", 2D) = "white" {}
+    _Quay ("Quay reflections", Cube) = "" {}
+    _Reflections ("Local probe ready", Float) = 0
     _Shell ("Shell", Color) = (1,1,1,1)
     _Trim ("Trim", Color) = (.6,.6,.6,1)
 }
@@ -22,7 +24,9 @@ SubShader {
         TEXTURE2D(_Relief); SAMPLER(sampler_Relief);
         TEXTURE2D(_Alloy); SAMPLER(sampler_Alloy);
         TEXTURE2D(_Sky); SAMPLER(sampler_Sky);
+        TEXTURECUBE(_Quay); SAMPLER(sampler_Quay);
         CBUFFER_START(UnityPerMaterial)
+            half _Reflections;
             half4 _Shell, _Trim;
         CBUFFER_END
 
@@ -49,9 +53,12 @@ SubShader {
 
         half3 environment(float3 d, float roughness) {
             float2 uv = float2(.5-atan2(d.z,d.x)*.159155, .5+asin(clamp(d.y,-1.,1.))*.31831);
-            half3 sky = SAMPLE_TEXTURE2D_LOD(_Sky,sampler_Sky,uv,roughness*7.+.65).rgb;
+            half3 sky = SAMPLE_TEXTURE2D_LOD(_Sky,sampler_Sky,uv,roughness*6.).rgb;
             half3 ground = lerp(half3(.19,.18,.17),half3(.044,.059,.071),smoothstep(-.85,-.09,d.y));
-            return lerp(ground,min(sky*.97,2.4),smoothstep(-.13,.13,d.y));
+            half3 horizon=lerp(ground,min(sky*1.24,3.),smoothstep(-.065,.065,d.y));
+            if (_Reflections < .5) return horizon;
+            half3 docks=SAMPLE_TEXTURECUBE_LOD(_Quay,sampler_Quay,d,roughness*5.).rgb;
+            return lerp(horizon,min(docks*1.6,4.),.84);
         }
 
         half4 frag(Varyings i) : SV_Target {
@@ -64,23 +71,33 @@ SubShader {
             half detail = saturate(panel.r / lerp(.57,.78,trim));
             half3 coat = lerp(_Shell.rgb,_Trim.rgb,trim);
             half3 paint = lerp(half3(.013,.018,.023),coat,detail*detail);
-            half rough = clamp(orm.g,.21,.81);
-            half metal = lerp(.63,.92,orm.b);
+            half rough = clamp(orm.g*.57,.115,.55);
+            half metal = lerp(.86,.97,orm.b);
             half3 map = SAMPLE_TEXTURE2D(_Relief,sampler_Relief,i.uv).xyz * 2 - 1;
-            half3 n = normalize(i.normal*max(map.z,.25) + .67*(map.x*i.tangent + map.y*i.bitangent));
+            half3 n = normalize(i.normal*max(map.z,.25) + .58*(map.x*i.tangent + map.y*i.bitangent));
             float3 v = GetWorldSpaceNormalizeViewDir(i.world);
             Light sun = GetMainLight(TransformWorldToShadowCoord(i.world));
             half ndl = saturate(dot(n,sun.direction));
             half ndv = saturate(dot(n,v));
             half3 halfDir = SafeNormalize(sun.direction+v);
-            half gloss = exp2(9.-6.*rough);
-            half highlight = pow(saturate(dot(n,halfDir)),gloss)*(gloss*.052);
-            half3 spec = lerp(half3(.055,.055,.055),paint,metal);
-            half3 fresnel = lerp(spec,half3(1,1,1),Pow4(1-ndv));
+            // Tinted conductor reflection beneath a narrow, colourless clear coat.
+            half ndh = saturate(dot(n,halfDir));
+            half a2 = max(.0014,rough*rough*rough*rough);
+            half denom = ndh*ndh*(a2-1)+1;
+            half lobe = min(12.,a2 / max(.00001,4*PI*denom*denom));
+            half3 spec = lerp(half3(.04,.04,.04),paint,metal);
+            half edge = Pow4(1-ndv)*(1-ndv);
+            half3 fresnel = lerp(spec,half3(.97,.98,1),edge);
             half3 sky = environment(reflect(-v,n),rough);
-            half3 ambient = paint*(.26+.13*n.y) + sky*fresnel*(1.-rough*.45);
-            half3 direct = sun.color*sun.shadowAttenuation*ndl*(paint*(1.-metal)*.64 + highlight*spec);
+            half3 ambient = paint*(.119+.064*n.y) + sky*(fresnel + .033 + .105*edge);
+            half3 direct = sun.color*sun.shadowAttenuation*ndl*
+                (paint*(.16+.11*(1-metal)) + (spec+.15)*lobe);
             half3 glow = lightMask*half3(.38,1.36,2.4);
+            if (i.uv.x < -.5)
+            {
+                half3 chrome = lerp(half3(.016,.024,.034),half3(.46,.53,.61),i.uv.y*i.uv.y);
+                return half4(chrome*(.36 + ndl*.5 + sky*.72 + lobe*.42),1);
+            }
             return half4((ambient+direct)*orm.r + glow,1);
         }
         ENDHLSL

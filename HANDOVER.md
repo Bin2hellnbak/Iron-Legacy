@@ -8,6 +8,10 @@ Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned iss
 
 ## Current test build
 
+**[v0.1.4](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.4) · [TM-011](https://github.com/Bin2hellnbak/Titanium-Man/issues/22)**. Bin2hellnbak (Codex) on `feat/tm-011-powered-motion`. Check [the test route](PLAYTESTING.md#extract-and-play) and the [armour mesh notes](Game/Assets/Harbor/README.md#art-sources). Test the movement feel, visor clearance, audio balance and native fullscreen on physical hardware. See #22 for Windows checks and release evidence. The v0.1.2 updater opened v0.1.3 in game and all 194 installed files matched. Hosted Unity authentication remains a separate issue under #5.
+
+## Wearable armour
+
 **[v0.1.3](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.3) · [TM-010](https://github.com/Bin2hellnbak/Titanium-Man/issues/20)**. Bin2hellnbak (Codex) on `feat/tm-010-wearable`. The director approved public distribution of the supplied armour. See [the rig and maps](Game/Assets/Harbor/README.md#art-sources) and [test route](PLAYTESTING.md#extract-and-play). HarborCheck exercises a mid-stride swap, camera visibility, pause and both colour channels with virtual devices. Test a real controller, Windows 10 and colour persistence separately. Verify Update & restart from v0.1.2 and reopen the original shortcut.
 
 ## Hands and movement

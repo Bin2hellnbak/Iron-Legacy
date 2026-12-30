@@ -18,9 +18,10 @@ namespace Titanium.Harbor
         Quaternion rotation;
         float toeBend;
         public float Pose(Transform root, Transform thigh, Transform shin, Transform foot,
-            int side, float phase, float weight, float drive, float stride, float run, float air,
-            float vertical, bool grounded, float pivot)
+            int side, float phase, float weight, float drive, float stride, float run, JumpMotion jump,
+            float power, bool grounded, float pivot)
         {
+            float air=jump.Flight;
             float stance = Mathf.Lerp(.53f, .25f, run);
             float travel = stance * stride;
             float contact = Mathf.Lerp(.347f, .317f, run);
@@ -43,7 +44,7 @@ namespace Titanium.Harbor
                 roll = Mathf.Lerp(37 + 10 * run, -12 + 7 * run, Ease((t - .28f) / .66f))
                     + (8 + 18 * run) * arc;
             }
-            Vector3 local = new(side * Mathf.Lerp(.178f, .092f - .03f * run, weight),
+            Vector3 local = new(side * Mathf.Lerp(.178f, .092f - .03f * run + .015f*power, weight),
                 0, -.054f + z * drive);
             Vector3 sole = root.TransformPoint(local);
             Quaternion yaw = root.rotation * Quaternion.Euler(0, -side * (9 + 6 * run) * weight, 0);
@@ -73,17 +74,16 @@ namespace Titanium.Harbor
             }
             else sole.y = root.position.y;
             Quaternion plane = Quaternion.FromToRotation(Vector3.up, normal) * yaw;
-            float pitch = roll * drive;
+            float pitch = roll * drive * (1-.16f*power);
+            lift *= 1-.13f*power;
             float pivotZ = pitch < 0 ? -.062f : .174f;
             var pivotPoint = new Vector3(0, 0, pivotZ);
             var rock = Quaternion.Euler(pitch, 0, 0);
             Vector3 ankle = sole + plane * (pivotPoint + rock * (Vector3.up * .098f - pivotPoint));
             ankle.y += lift * weight;
-            Vector3 tucked = root.TransformPoint(new Vector3(.13f * side, side > 0 ? .31f : .22f,
-                side > 0 ? .23f : -.34f));
-            target = Vector3.Lerp(ankle, tucked, air);
+            target = Vector3.Lerp(ankle,root.TransformPoint(jump.Ankle(side)),air);
             rotation = Quaternion.Slerp(plane * rock,
-                yaw * Quaternion.Euler(Mathf.Clamp(25 - vertical, 12, 39), 0, 0), air);
+                yaw * Quaternion.Euler(jump.Pitch(side),0,0),air);
             toeBend = -Mathf.Max(0, pitch) * .53f * (1 - air);
             if (!grounded || progress > 1.25f) return 0;
             float reach = shin.localPosition.magnitude + foot.localPosition.magnitude - .005f;

@@ -7,6 +7,9 @@ namespace Titanium.Harbor
         readonly AudioSource[] voices = new AudioSource[4];
         readonly AudioClip[,] takes = new AudioClip[3,6];
         readonly int[] previous = { -1, -1, -1 };
+        readonly AudioClip[] boots = new AudioClip[6];
+        AudioSource motor;
+        AudioClip open, close;
         int voice;
         float lastImpact=-1;
         readonly System.Random noise=new(75);
@@ -25,6 +28,9 @@ namespace Titanium.Harbor
             }
             for(int i=0;i<3;i++)
             for(int j=0;j<6;j++) takes[i,j]=Take((Surface)i,j);
+            for(int i=0;i<boots.Length;i++) boots[i]=Resources.Load<AudioClip>("Harbor/Boot"+i);
+            open=Resources.Load<AudioClip>("Harbor/VisorOpen");
+            close=Resources.Load<AudioClip>("Harbor/VisorClose");
             AudioSource surf=gameObject.AddComponent<AudioSource>();
             surf.clip=Wind(9);
             surf.volume=.17f;
@@ -59,7 +65,27 @@ namespace Titanium.Harbor
             return clip;
         }
 
-        public void Step(Vector3 position,float force,bool landing)
+        public void Servo(Faceplate visor)
+        {
+            if (!motor)
+            {
+                motor=new GameObject("Visor drive").AddComponent<AudioSource>();
+                motor.transform.SetParent(visor.Head,false);
+                motor.transform.localPosition=new Vector3(0,.106f,.053f);
+                motor.playOnAwake=false;
+                motor.spatialBlend=.8f;
+                motor.dopplerLevel=0;
+                motor.minDistance=2.9f;
+                motor.volume=.46f;
+            }
+            motor.clip=visor.Open ? open : close;
+            motor.pitch=.94f;
+            motor.Play();
+        }
+
+        public void StopServo() => motor?.Stop();
+
+        public void Step(Vector3 position,float force,bool landing,bool armoured=false)
         {
             if (!landing && Time.unscaledTime-lastImpact<.14f) return;
             if (!Footing.Contact(position, out var hit, out var kind)) return;
@@ -74,7 +100,14 @@ namespace Titanium.Harbor
             source.volume = landing ? .36f : Mathf.Lerp(.14f, .29f, force);
             source.pitch=(landing?.93f:.96f+force*.06f)+(float)noise.NextDouble()*.045f;
             source.transform.position = hit.point;
-            source.Play();
+            if (armoured)
+            {
+                source.volume = landing ? .4f : Mathf.Lerp(.19f,.30f,force);
+                source.pitch *= .91f;
+                source.PlayOneShot(takes[surface,index],.58f);
+                source.PlayOneShot(boots[index],.92f);
+            }
+            else source.Play();
         }
     }
 }

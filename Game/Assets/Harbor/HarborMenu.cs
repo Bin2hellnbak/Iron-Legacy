@@ -80,15 +80,20 @@ namespace Titanium.Harbor
         void PaintPanel(float x, bool pad)
         {
             var suit = player.Rig.Outfit;
-            Fill(new(x,118,342,suit.Equipped?286:112),ink);
+            Fill(new(x,118,342,suit.Equipped?345:112),ink);
             Type(new(x+24,132,300,28),"A R M O U R",15,amber,true);
             Rect button = new(x+24,171,294,40);
             Fill(button,new Color(1,1,1,.1f));
             Type(new(x+39,171,267,40),(pad?"X":"T")+(suit.Equipped?"    Remove armour":"    Equip armour"),17,Color.white,true);
-            if (GUI.Button(button,GUIContent.none,GUIStyle.none)) suit.Toggle();
+            if (GUI.Button(button,GUIContent.none,GUIStyle.none)) player.ChangeOutfit();
             if (!suit.Equipped) return;
             Swatches(suit,x+24,224,false,pad?"D-pad →":"C");
             Swatches(suit,x+24,309,true,pad?"D-pad ←":"G");
+            Rect visor = new(x+24,402,294,41);
+            Fill(visor,new Color(1,1,1,.1f));
+            string action=player.Rig.Visor.Open ? "Close faceplate" : "Open faceplate";
+            Type(new(visor.x+15,visor.y,270,41),(pad?"RB / R1":"H")+"    "+action,17,Color.white,true);
+            if (GUI.Button(visor,GUIContent.none,GUIStyle.none)) player.ChangeVisor();
         }
 
         void OnGUI()
@@ -117,6 +122,7 @@ namespace Titanium.Harbor
                     if(GUI.Button(r,GUIContent.none,GUIStyle.none)) Activate(i);
                 }
                 PaintPanel(w-376,pad);
+                if (!pad) Type(new(51,h-112,390,27),"F11    Toggle native fullscreen",15,amber);
                 Type(new(51,h-80,390,30),pad?"D-pad   Select       A   Confirm       B   Back":"↑ ↓   Select      Enter   Confirm      Esc   Back",15,Color.white);
             }
             else if (Time.unscaledTime<helpUntil)
@@ -140,8 +146,9 @@ namespace Titanium.Harbor
                 if (suit.Equipped) action += (pad?"      D-pad →   Shell   ":"      C   Shell   ")+Armour.Palette[suit.Shell].Name+
                     (pad?"      D-pad ←   Trim   ":"      G   Trim   ")+Armour.Palette[suit.Trim].Name;
                 float y = Time.unscaledTime<helpUntil ? h-120 : h-76;
-                Fill(new(34,y,suit.Equipped?550:176,42),ink);
-                Type(new(49,y,534,42),action,15,amber,true);
+                if (suit.Equipped) action += pad?"      RB   Visor":"      H   Visor";
+                Fill(new(34,y,suit.Equipped?686:176,42),ink);
+                Type(new(49,y,662,42),action,15,amber,true);
             }
             if (player.Notice!=null)
             {

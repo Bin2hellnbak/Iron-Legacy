@@ -2,7 +2,7 @@
 
 ## North Quay · 3D prototype
 
-[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.3/TitaniumMan-Win64-v0.1.3.zip) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.3) for the checksum and any smaller patch. Both players should see `v0.1.3` in the pause menu or `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
+[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.4/TitaniumMan-Win64-v0.1.4.zip) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.4) for the checksum and any smaller patch. Both players should see `v0.1.4` in the pause menu or `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
 
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
@@ -11,6 +11,8 @@
 | Jump | Space | A / Cross |
 | Change view | V | Y / Triangle |
 | Equip or remove armour | T | X / Square |
+| Open or close faceplate while equipped | H or pause menu | RB / R1 |
+| Toggle native fullscreen | F11 | Use the keyboard |
 | Cycle shell colour while equipped | C | D-pad right |
 | Cycle trim colour while equipped | G | D-pad left |
 | Pause or resume | Esc | Menu / Options |
@@ -54,6 +56,9 @@ If the button is missing, check that the workflow has reached `main` and that yo
 5. Compare the dress shoes on concrete, the metal ramp and the wooden deck. Listen for contact as each foot lands. Stop, jump and push against a rail to check for stray steps. Orbit the camera to check both hips for leftover hand texture or jacket tearing while walking and running.
 6. Look up at the palms from below. Sprint forward and reverse direction. Check for stretched fingers, stiff elbows, sudden pivots or shoes hovering over the ramp. Compare footsteps in first and third person.
 7. Switch outfits while sprinting. Look for gaps at the shoulders, hands and knees. Try two different colours. Switch views and outfits again, then relaunch and equip to check both colours were saved.
+
+8. Open the visor while walking, close it while paused and take the suit off mid-lift. Check the jaw, hair, hinges and the motor stops. Inspect the paint on a bright and a dark colour. Try F11 twice.
+9. Compare standing and sprint jumps in both outfits. Look for bent knees before takeoff, the feet extending before landing and a short compression afterwards. Compare heavy boots on concrete, steel and wood. There should be no extra footsteps in the air.
 
 In the original ZIP, use WASD, arrows or mouse clicks to reach gates **01 → 02 → 03** within 12 seconds. R resets and Q quits. The new executable can still launch that trial with the `-tmTrial` argument. It uses the same best-time record.
 

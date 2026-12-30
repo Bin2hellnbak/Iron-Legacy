@@ -8,9 +8,9 @@ We are using **Unity 6 and C#** to build a standalone game for **Windows 10 and 
 
 ## Play on Windows
 
-**[Download the 3D Windows prototype](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.3/TitaniumMan-Win64-v0.1.3.zip)**. Right-click the ZIP, choose **Extract All** and open **TitaniumMan.exe** in the extracted folder. Keep all the files together. You can play without a GitHub account, Unity or Git.
+**[Download the 3D Windows prototype](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.4/TitaniumMan-Win64-v0.1.4.zip)**. Right-click the ZIP, choose **Extract All** and open **TitaniumMan.exe** in the extracted folder. Keep all the files together. You can play without a GitHub account, Unity or Git.
 
-Walk with **WASD** or the **left stick**. Look with the mouse or right stick. Press **V** or **Y / Triangle** to change camera. Equip the metallic suit with **T** or **X / Square** and pause to choose colours. Both testers should see `v0.1.3` in the pause menu. See [Playtesting](PLAYTESTING.md) for controls, smaller updates, the previous trial and bug reports.
+Walk with **WASD** or the **left stick**. Look with the mouse or right stick. Press **V** or **Y / Triangle** to change camera. Equip the metallic suit with **T** or **X / Square** and pause to choose colours. Use **H** or **RB / R1** to raise the faceplate. **F11** toggles native fullscreen. Both testers should see `v0.1.4` in the pause menu. See [Playtesting](PLAYTESTING.md) for controls, smaller updates, the previous trial and bug reports.
 
 Starting with v0.1.2, pause and choose **Update & restart** when a newer release is available. Older builds need [one last manual update](PLAYTESTING.md#update-without-losing-your-record).
 
