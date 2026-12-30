@@ -31,8 +31,15 @@ function Get-Inventory([string]$Directory) {
 $files = Get-Inventory $current
 [IO.Directory]::CreateDirectory($root) | Out-Null
 $info = [ordered]@{ version=$Tag; commit=$version[1].Substring(7); sourceTime=[long]$version[2].Substring(11); patchFrom='' }
+$info.fullName = [IO.Path]::GetFileName($Zip)
+$info.fullHash = (Get-FileHash -LiteralPath $Zip).Hash
+$info.patchHash = ''
 if ($PreviousInventory) {
     $old = Get-Content -Raw -LiteralPath $PreviousInventory | ConvertFrom-Json -AsHashtable
+    if ($old.Contains('entries')) {
+        $old.files = @{}
+        foreach ($entry in $old.entries) { $old.files.Add($entry.path, $entry.hash) }
+    }
     if ($old.build -notmatch '^[a-zA-Z0-9._-]{1,64}$' -or $old.files.Count -lt 1) { throw 'Invalid previous inventory.' }
     if ($old.sourceTime -ge $info.sourceTime) { throw 'Choose a build newer than the last published version.' }
     $removed = @($old.files.Keys | Where-Object { !$files.Contains($_) })
@@ -57,12 +64,15 @@ if ($PreviousInventory) {
         }
         if ((Get-Item -LiteralPath $patch).Length -lt (Get-Item -LiteralPath $Zip).Length * 0.8) {
             $info.patchFrom = $old.build
+            $info.patchHash = (Get-FileHash -LiteralPath $patch).Hash
             Copy-Item -LiteralPath $patch -Destination $root
         }
     }
 }
-@{ build=$version[0]; sourceTime=$info.sourceTime; files=$files } | ConvertTo-Json -Depth 4 -Compress |
+$entries = foreach ($path in $files.Keys) { @{ path=$path; hash=$files[$path] } }
+@{ build=$version[0]; sourceTime=$info.sourceTime; entries=@($entries) } | ConvertTo-Json -Depth 4 -Compress |
     Set-Content -Encoding utf8NoBOM -LiteralPath (Join-Path $root 'inventory.json')
+$info.inventoryHash = (Get-FileHash -LiteralPath (Join-Path $root 'inventory.json')).Hash
 $info | ConvertTo-Json -Compress | Set-Content -Encoding utf8NoBOM -LiteralPath (Join-Path $root 'update.json')
 Get-ChildItem -LiteralPath $root | Select-Object Name,Length
 $resolved = (Resolve-Path -LiteralPath $work).Path

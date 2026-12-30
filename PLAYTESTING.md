@@ -2,7 +2,7 @@
 
 ## North Quay · 3D prototype
 
-[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.1/TitaniumMan-Win64-v0.1.1.zip) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.1) for the checksum and any smaller patch. Both players should see `v0.1.1` in the pause menu or `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
+[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.2/TitaniumMan-Win64-v0.1.2.zip) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.2) for the checksum and any smaller patch. Both players should see `v0.1.2` in the pause menu or `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
 
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
@@ -47,12 +47,17 @@ If the button is missing, check that the workflow has reached `main` and that yo
 3. Walk down the main lane and turn right onto the ramp. Walk up to the lookout, push against the rail and switch cameras next to a wall. Try jumping, sprinting, pausing and returning to the start.
 4. If available, connect a gamepad, leave both sticks centered to check for drift and repeat the route. Unplug it and check that keyboard and mouse still work. Report controller type and Windows version with your results.
 5. Compare the dress shoes on concrete, the metal ramp and the wooden deck. Listen for contact as each foot lands. Stop, jump and push against a rail to check for stray steps. Orbit the camera to check both hips for leftover hand texture or jacket tearing while walking and running.
+6. Look up at the palms from below. Sprint forward and reverse direction. Check for stretched fingers, stiff elbows, sudden pivots or shoes hovering over the ramp. Compare footsteps in first and third person.
 
 In the original ZIP, use WASD, arrows or mouse clicks to reach gates **01 → 02 → 03** within 12 seconds. R resets and Q quits. The new executable can still launch that trial with the `-tmTrial` argument. It uses the same best-time record.
 
 ## Update without losing your record
 
-At launch, the game checks a small file called `update.json` on the latest stable release. If a notice appears in the 3D prototype, pause to free the mouse and click the notice. In the original trial, click the notice directly. It opens [GitHub Releases](https://github.com/Bin2hellnbak/Titanium-Man/releases). Ordinary commits and prereleases do not trigger the notice. Offline play continues. The game never installs files itself.
+**v0.1.2 and later** check the latest stable GitHub release when you start the game. Pause and click **Update & restart** or select it with the D-pad and press A. In the original trial, click the notice. Keep the game open while it downloads and checks the files. It tries the small patch if your version matches, then the full game if needed. It starts the verified version in a new window. Check the version in the pause menu. There is no need to sign in or install Unity.
+
+Keep using your original shortcut. A local record under `%LOCALAPPDATA%\Titanium Man\Updates` remembers your choice. To run your previous copy directly, launch its executable with `-tmStay`. If an update fails, continue playing and try again later. Check free space, internet access and the build ID when reporting problems. Ordinary commits and prereleases do not trigger an install.
+
+**v0.1.1 and earlier** open GitHub when you click the notice. Install the current ZIP once to get the new button, or ask your assistant to update your shortcut. For a manual install, use the full game ZIP above or the smaller patch as follows.
 
 - If a **Patch-from-…** ZIP names your exact build ID, close the game and copy the current game folder. Extract the patch into that copy, replacing matching files. Keep the original until the new copy launches and shows the new ID. A patch contains only changed files and cannot launch by itself.
 - If the IDs differ, files were changed locally, or no patch is offered, extract the full ZIP to a new folder. Leave the JSON files on GitHub.

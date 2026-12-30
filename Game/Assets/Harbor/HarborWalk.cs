@@ -18,11 +18,15 @@ namespace Titanium.Harbor
         public Camera View { get; private set; }
         public WalkerRig Rig { get; private set; }
         public bool UsingPad { get; private set; }
+        public UpdateNotice Updater { get; private set; }
         public string Notice { get; private set; }
         public bool Testing { get; private set; }
 
         Vector3 velocity;
         float pitch, vertical, grace, buffered, distance, bob;
+        float heading, turnRate;
+        bool pivoting;
+        public float Heading => heading;
         bool sprinting, focused = true;
         HarborMenu menu;
         HarborAudio sound;
@@ -56,7 +60,8 @@ namespace Titanium.Harbor
             else
             {
                 sound = gameObject.AddComponent<HarborAudio>();
-                StartCoroutine(UpdateNotice.Check(version, message => Notice = message));
+                Updater = new UpdateNotice(message => Notice = message);
+                Updater.Check(version);
             }
         }
 
@@ -66,7 +71,8 @@ namespace Titanium.Harbor
             transform.position = Spawn;
             Body.enabled = true;
             velocity = Vector3.zero;
-            vertical = grace = buffered = bob = 0;
+            vertical = grace = buffered = bob = heading = turnRate = 0;
+            pivoting = false;
             sprinting = false;
             Yaw = 0;
             pitch = 9;
@@ -149,13 +155,57 @@ namespace Titanium.Harbor
             Simulate(Vector2.ClampMagnitude(keys + left, 1), fast, jump, dt);
         }
 
+        // Steer the body independently of the camera. Brake on the old heading before
+        // pushing off in the new direction. Small stick corrections stay responsive.
+        float Steer(Vector3 wish, bool grounded, float dt)
+        {
+            bool moving = wish.sqrMagnitude > .001f;
+            float goal = moving ? Mathf.Atan2(wish.x, wish.z) * Mathf.Rad2Deg : heading;
+            float error = Mathf.DeltaAngle(heading, goal);
+            if (Mathf.Abs(error) > 175 && Mathf.Abs(turnRate) > 30)
+                error = Mathf.Sign(turnRate) * (360 - Mathf.Abs(error));
+            if (!moving || Mathf.Abs(error) < 56) pivoting = false;
+            else if (grounded && Mathf.Abs(error) > 116 && velocity.sqrMagnitude > .8f)
+                pivoting = true;
+
+            float speed = velocity.magnitude;
+            float limit = pivoting ? Mathf.Lerp(510, 365, speed / 5.65f) : 425;
+            if (!grounded) limit = 235;
+            float aim = Mathf.Clamp(error * 13, -limit, limit);
+            turnRate = Mathf.MoveTowards(turnRate, aim, dt * (moving ? 3550 : 4900));
+            float step = turnRate * dt;
+            if (step * error >= 0 && Mathf.Abs(step) >= Mathf.Abs(error))
+            {
+                step = error;
+                turnRate = 0;
+            }
+            heading = Mathf.Repeat(heading + step, 360);
+
+            float brake = 0;
+            if (grounded)
+            {
+                float facing = Mathf.Cos(error * Mathf.Deg2Rad);
+                if (pivoting)
+                {
+                    wish = Vector3.zero;
+                    brake = Mathf.Clamp01(speed / 2);
+                }
+                else if (moving)
+                    wish *= Mathf.Lerp(.22f, 1, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.5f, .93f, facing)));
+                else brake = Mathf.Clamp01(speed / 3);
+            }
+            float rate = !grounded ? 7 : pivoting ? 24 : !moving ? 18 : speed > wish.magnitude ? 16 : 12.5f;
+            velocity = Vector3.MoveTowards(velocity, wish, dt * rate);
+            return brake;
+        }
+
         public void Simulate(Vector2 input, bool fast, bool jump, float dt)
         {
             bool landed = Body.isGrounded;
             grace = landed ? .105f : grace - dt;
             buffered = jump ? .13f : buffered - dt;
-            Vector3 target = Quaternion.Euler(0, Yaw, 0) * new Vector3(input.x, 0, input.y) * (fast ? 5.65f : 2.25f);
-            velocity = Vector3.MoveTowards(velocity, target, dt * (landed ? (input == Vector2.zero ? 28 : 19) : 7));
+            Vector3 target = Quaternion.Euler(0, Yaw, 0) * new Vector3(input.x, 0, input.y) * (fast ? 5.65f : 1.83f);
+            float braking = Steer(target, landed, dt);
             if (landed && vertical < 0) vertical = -3;
             if (buffered > 0 && grace > 0)
             {
@@ -170,12 +220,16 @@ namespace Titanium.Harbor
             Vector3 motion = transform.position - before;
             motion.y = 0;
             float speed = motion.magnitude / dt;
-            Rig.Animate(motion / dt, Body.isGrounded, vertical, dt);
+            Rig.Animate(motion / dt, Body.isGrounded, vertical, dt, heading, turnRate, braking);
             if (Body.isGrounded && !landed && vertical < -5)
-                sound?.Step(transform.position, 1, true);
+            {
+                var leftHeel = Rig.Heel(0);
+                var rightHeel = Rig.Heel(1);
+                sound?.Step(leftHeel.y < rightHeel.y ? leftHeel : rightHeel, 1, true);
+            }
             else if (Rig.Contact>=0)
-                sound?.Step(Rig.Ankle(Rig.Contact), Mathf.Clamp01(speed / 5.65f), false);
-            bob = Mathf.Lerp(bob, Mathf.Sin(Rig.Stride * 2 * Mathf.PI) * .018f * Mathf.Clamp01(speed / 2), dt * 14);
+                sound?.Step(Rig.Heel(Rig.Contact), Mathf.Clamp01(speed / 5.65f), false);
+            bob = Mathf.Lerp(bob, Mathf.Sin(Rig.Stride * 2 * Mathf.PI) * .012f * Mathf.Clamp01(speed / 2), dt * 14);
         }
 
         void LateUpdate()

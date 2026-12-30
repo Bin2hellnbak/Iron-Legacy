@@ -24,3 +24,5 @@ On 30 December 2026 the director chose **Unity 6 with C#** and standalone Window
 The director also requested [small optional updates](https://github.com/Bin2hellnbak/Titanium-Man/issues/6). Check for a new stable release at launch, keep playing possible offline and let the player decide whether to download.
 
 The three-checkpoint trial is a temporary way to test the build, controls and save location. It leaves the final game design open.
+
+On 30 December 2026 the director requested more weight in the [walk, sprint and reversal](https://github.com/Bin2hellnbak/Titanium-Man/issues/18), quieter [shoe impacts](https://github.com/Bin2hellnbak/Titanium-Man/issues/16) at each foot and a [one-click update](https://github.com/Bin2hellnbak/Titanium-Man/issues/6). Players choose when to download and restart. Preserve the previous installation and keep saves separate.

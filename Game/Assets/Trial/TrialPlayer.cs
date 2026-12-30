@@ -22,6 +22,7 @@ namespace Titanium.Trial
         Vector2 direction, pointer;
         Vector2? destination;
         bool held, pressed, smoke;
+        UpdateNotice updater;
         AudioSource source;
         AudioClip blip;
 
@@ -49,7 +50,11 @@ namespace Titanium.Trial
             MakeDisplay();
             MakeSound();
             if (smoke) gameObject.AddComponent<SmokeCheck>();
-            else StartCoroutine(UpdateNotice.Check(version, message => notice.text = message));
+            else
+            {
+                updater = new UpdateNotice(message => notice.text = message);
+                updater.Check(version);
+            }
         }
 
         public static float LoadRecord(string path)
@@ -136,7 +141,7 @@ namespace Titanium.Trial
                 if (pressed && pos.y < -312 && pos.x > 190 && pos.x < 585 && notice.text.Length > 0)
                 {
                     held = false;
-                    Application.OpenURL(UpdateNotice.Releases);
+                    updater.Install();
                 }
                 else if (pressed && footer && pos.y >= -312 && pos.x > 60)
                 {

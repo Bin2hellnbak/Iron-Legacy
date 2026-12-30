@@ -15,8 +15,13 @@ namespace Titanium.Harbor
         {
             for(int i=0;i<voices.Length;i++)
             {
-                voices[i]=gameObject.AddComponent<AudioSource>();
-                voices[i].playOnAwake=false;
+                var source = voices[i] = new GameObject("Shoe contact " + i).AddComponent<AudioSource>();
+                source.playOnAwake = false;
+                source.spatialBlend = 1;
+                source.dopplerLevel = 0;
+                source.minDistance = 2.1f;
+                source.maxDistance = 18;
+                source.rolloffMode = AudioRolloffMode.Logarithmic;
             }
             for(int i=0;i<3;i++)
             for(int j=0;j<6;j++) takes[i,j]=Take((Surface)i,j);
@@ -25,6 +30,11 @@ namespace Titanium.Harbor
             surf.volume=.17f;
             surf.loop=true;
             surf.Play();
+        }
+
+        void OnDestroy()
+        {
+            foreach (var voice in voices) if (voice) Destroy(voice.gameObject);
         }
 
         public static AudioClip Take(Surface surface,int index) =>
@@ -52,17 +62,18 @@ namespace Titanium.Harbor
         public void Step(Vector3 position,float force,bool landing)
         {
             if (!landing && Time.unscaledTime-lastImpact<.14f) return;
+            if (!Footing.Contact(position, out var hit, out var kind)) return;
             lastImpact=Time.unscaledTime;
-            int surface=(int)Footing.Below(position);
+            int surface=(int)kind;
             int start=force>.71f?2:0;
             int index=landing?5:start+noise.Next(3);
             if(!landing && index==previous[surface]) index=start+(index-start+1)%3;
             previous[surface]=index;
             AudioSource source=voices[voice++ % voices.Length];
             source.clip=takes[surface,index];
-            source.volume=landing?.72f:Mathf.Lerp(.28f,.58f,force);
+            source.volume = landing ? .36f : Mathf.Lerp(.14f, .29f, force);
             source.pitch=(landing?.93f:.96f+force*.06f)+(float)noise.NextDouble()*.045f;
-            source.panStereo=Mathf.Clamp(Vector3.Dot(position-transform.position,Camera.main.transform.right)*.45f,-.15f,.15f);
+            source.transform.position = hit.point;
             source.Play();
         }
     }

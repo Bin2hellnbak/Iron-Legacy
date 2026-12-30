@@ -10,11 +10,13 @@ namespace Titanium.Harbor
         readonly Transform root;
         readonly Transform[] bone = new Transform[21];
         readonly SkinnedMeshRenderer renderer;
-        float cycle, elapsed, speed, weight, air;
+        readonly FootPlant[] feet = { new(), new() };
+        float pelvisDrop, cycle, elapsed, speed, weight, air, turn, brake, landing;
+        bool wasGrounded;
         const float Tau = 2 * Mathf.PI;
         public int Contact { get; private set; }
         public float Stride => Mathf.Repeat(cycle * 2, 1);
-        public Vector3 Ankle(int foot) => bone[11 + 8 * foot].position;
+        public Vector3 Heel(int foot) => bone[11 + 8 * foot].TransformPoint(0, -.098f, -.057f);
 
         public WalkerRig(Transform player)
         {
@@ -93,83 +95,87 @@ namespace Titanium.Harbor
 
         public void Reset()
         {
-            cycle = elapsed = speed = weight = air = 0;
-            root.localRotation = Quaternion.identity;
-            Animate(Vector3.zero, true, 0, 0);
+            pelvisDrop = cycle = elapsed = speed = weight = air = turn = brake = landing = 0;
+            wasGrounded = true;
+            foreach (var foot in feet) foot.Release();
+            Animate(Vector3.zero, true, 0, 0, 0, 0, 0);
         }
 
-        public void Animate(Vector3 move, bool grounded, float vertical, float dt)
+        public void Animate(Vector3 move, bool grounded, float vertical, float dt,
+            float heading, float yawRate, float braking)
         {
             elapsed += dt;
-            if (move.sqrMagnitude > .035f)
-                root.rotation = Quaternion.RotateTowards(root.rotation, Quaternion.LookRotation(move), dt * 650);
-            float response = 1 - Mathf.Exp(-15 * dt);
-            speed = Mathf.Lerp(speed, move.magnitude, response);
-            weight = Mathf.Lerp(weight, Mathf.SmoothStep(0, 1, speed / 1.4f), response);
+            root.rotation = Quaternion.Euler(0, heading, 0);
+            float response = 1 - Mathf.Exp(-16 * dt);
+            float forwardSpeed = Vector3.Dot(move, root.forward);
+            float pivot = Mathf.Clamp01(Mathf.Abs(yawRate) / 400);
+            float pace = Mathf.Max(move.magnitude, pivot * 1.23f);
+            speed = Mathf.Lerp(speed, pace, response);
+            weight = Mathf.Lerp(weight, Mathf.SmoothStep(0, 1, speed / 1.24f), response);
             air = Mathf.Lerp(air, grounded ? 0 : 1, response);
-            float run = Mathf.SmoothStep(0,1,Mathf.InverseLerp(2.15f, 5.4f, speed));
-            float stride = Mathf.Lerp(1.70f, 3.14f, run);
-            float previous=cycle;
-            cycle = Mathf.Repeat(cycle + dt * speed / stride * (1 - air), 1);
-            Contact=-1;
-            if (grounded && move.sqrMagnitude>.06f && air<.16f)
+            turn = Mathf.Lerp(turn, Mathf.Clamp(yawRate / 400, -1, 1), response);
+            brake = Mathf.Lerp(brake, braking, response);
+            if (grounded && !wasGrounded && vertical < -3.5f)
+                landing = Mathf.InverseLerp(3.5f, 7, -vertical);
+            landing *= Mathf.Exp(-10 * dt);
+            wasGrounded = grounded;
+
+            float run = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.1f, 5.55f, speed));
+            float stride = Mathf.Lerp(Mathf.Lerp(.87f, 1.5f, Mathf.Clamp01(pace / 1.83f)), 3.18f, run);
+            float previous = cycle;
+            cycle = Mathf.Repeat(cycle + dt * Mathf.Min(2.05f, pace / stride) * (1 - air), 1);
+            Contact = -1;
+            if (grounded && move.sqrMagnitude > .06f && air < .16f)
             {
-                if (previous<.5f && cycle>=.5f) Contact=1;
-                else if (cycle<previous) Contact=0;
+                if (previous < .5f && cycle >= .5f) Contact = 1;
+                else if (cycle < previous) Contact = 0;
             }
+
+            float drive = weight * Mathf.Lerp(.26f, 1, Mathf.InverseLerp(0, 1.45f, forwardSpeed));
             float breath = Mathf.Sin(2.13f * elapsed);
-            float swing = Mathf.Cos(Tau * cycle) * weight;
+            float swing = Mathf.Cos(Tau * cycle) * drive;
             float sway = Mathf.Sin(Tau * cycle) * weight;
-            float lift = .5f - .5f * Mathf.Cos(Tau * cycle * 2);
-            float h = .933f + .004f * breath - weight * (.097f + .025f * run - lift * (.085f + .02f * run));
-            bone[0].localPosition = new Vector3(.016f*sway + .009f*Mathf.Sin(elapsed*1.23f)*(1-weight), h, -.015f);
-            bone[0].localRotation = Quaternion.Euler(0, 7*swing, 2*sway);
-            bone[1].localRotation = Quaternion.Euler(weight*(3+run*10) + 2*air, -8*swing, -3*sway);
-            bone[2].localRotation = Quaternion.Euler(-.9f*breath, -8*swing + Mathf.Sin(elapsed)*1.5f, 1.5f*sway);
-            bone[3].localRotation = Quaternion.Euler(-run*9, 5*swing, 0);
-            bone[4].localRotation = Quaternion.Euler(.85f*breath, 4*swing + Mathf.Sin(.85f*elapsed)*4*(1-weight),0);
+            float rise = Mathf.Cos(2 * Tau * (cycle - .035f - .092f * run));
+            float sink = Mathf.Lerp(.034f, .058f, run) + rise * Mathf.Lerp(.017f, .038f, run);
+            float height = .927f + .0035f * breath - weight * sink - .043f * brake - .073f * landing;
+            float lean = turn * (4 + 7 * run);
+            float idle = Mathf.Sin(elapsed * 1.23f) * (1 - weight);
+            bone[0].localPosition = new Vector3(-.023f * sway + .009f * idle, height, -.015f - .033f * brake);
+            bone[0].localRotation = Quaternion.Euler(0, 6 * swing + 3 * turn, -2.4f * sway - .18f * lean);
+            bone[1].localRotation = Quaternion.Euler(drive * (3 + run * 10) - 6 * brake + 7 * landing,
+                -8 * swing + 6 * turn, 3 * sway - .5f * lean);
+            bone[2].localRotation = Quaternion.Euler(-.8f * breath + 3 * air, -7 * swing + 6 * turn + idle,
+                -1.3f * sway - .32f * lean);
+            bone[3].localRotation = Quaternion.Euler(-8 * run, 4 * swing + 6 * turn, .3f * lean);
+            bone[4].localRotation = Quaternion.Euler(.76f * breath - 3 * run, 4 * swing + 7 * turn + 3 * idle, .24f * lean);
 
-            for (int i=0; i<2; i++)
+            float drop = 0;
+            // Shoulder and elbow trails are offset from heel strike. Hands clear the hem at mid-swing.
+            for (int i = 0; i < 2; i++)
             {
-                int s=i*2-1, k=5+i*8;
-                float phase = Mathf.Repeat(cycle + i*.5f, 1);
-                float counter = Mathf.Cos(Tau * (phase - .04f)) * weight;
-                bone[k].localRotation = Quaternion.Euler(0, 4*s*counter, s*(.8f*breath+2*run));
-                bone[k+1].localRotation = Quaternion.Euler(counter*(23+run*17)+run*12+weight*4+breath*1.3f, 0, s*(3+3*weight+13*air));
-                bone[k+2].localRotation = Quaternion.Euler(-4-weight*15-run*42+counter*7-12*air, 0, 0);
-                bone[k+3].localRotation = Quaternion.Euler(6*counter, -6*s, 0);
+                int s = i * 2 - 1, k = 5 + 8 * i;
+                float phase = Mathf.Repeat(cycle + i * .5f, 1);
+                float counter = Mathf.Cos(Tau * (phase - .045f)) * drive;
+                float follow = Mathf.Cos(Tau * (phase - .092f)) * drive;
+                float lift = (2 + 3 * weight + 11 * air + 4 * brake) * s;
+                bone[k].localRotation = Quaternion.Euler(0, 3 * s * counter, s * (.68f * breath + 1.8f * run));
+                bone[k+1].localRotation = Quaternion.Euler(counter * (19 + 14 * run) + run * 6 + weight * 3 + breath,
+                    s * (2 + 6 * run), lift);
+                bone[k+2].localRotation = Quaternion.Euler(-3 - weight * 10 - run * 44 + follow * (4 + run * 4) - 12 * air, 0, 0);
+                bone[k+3].localRotation = Quaternion.Euler(4 * follow - 2, -5 * s, -s * 2);
 
-                float stance = Mathf.Lerp(.52f, .29f, run);
-                float travel = stance * stride;
-                float recovery = Mathf.Clamp01((phase-stance)/(1-stance));
-                float arc = Mathf.Sin(Mathf.PI * recovery);
-                float forward = phase < stance ? ( .5f-phase/stance)*travel :
-                    (Mathf.SmoothStep(0,1,recovery)-.5f)*travel - .075f*run*Mathf.Sin(recovery*Tau);
-                float raise = arc * (.15f + .26f*run) * (1.24f - .57f*recovery);
-                float toe = Mathf.Lerp(-7*Mathf.Max(0,1-phase*10), 25+18*run, arc * (1-recovery)*1.7f);
-                Vector3 ankle = new(s*Mathf.Lerp(.178f,.10f,weight), .098f+weight*raise, -.054f+weight*forward);
-                ankle = Vector3.Lerp(ankle,new Vector3(.13f*s, s>0?.31f:.22f, s>0?.23f:-.34f),air);
-                SolveLeg(k+4,ankle, Mathf.Lerp(toe*weight, Mathf.Clamp(25-vertical,12,39),air),grounded);
+                drop = Mathf.Max(drop, feet[i].Pose(root, bone[k+4], bone[k+5], bone[k+6], s,
+                    phase, weight, drive, stride, run, air, vertical, grounded, pivot));
             }
-        }
-
-        // Two-link IK plants the ankle on slopes and keeps the knee pointing forward.
-        void SolveLeg(int k, Vector3 goal, float pitch, bool grounded)
-        {
-            Transform hip=bone[k], knee=bone[k+1], foot=bone[k+2];
-            Vector3 target=root.TransformPoint(goal);
-            if (grounded && Physics.Raycast(target+Vector3.up*.36f,Vector3.down,out var ground,1,1))
-                target.y += Mathf.Clamp(ground.point.y-root.position.y,-.18f,.23f);
-            float a=knee.localPosition.magnitude, b=foot.localPosition.magnitude;
-            Vector3 dir=(target-hip.position).normalized;
-            float d=Mathf.Clamp(Vector3.Distance(hip.position,target),.16f,a+b-.0002f);
-            float along=(a*a-b*b+d*d)/(2*d);
-            Vector3 bend=Vector3.ProjectOnPlane(root.forward,dir).normalized;
-            Vector3 mid=dir*along + bend*Mathf.Sqrt(Mathf.Max(0,a*a-along*along));
-            hip.rotation=Quaternion.FromToRotation(root.rotation*knee.localPosition,mid)*root.rotation;
-            knee.rotation=Quaternion.FromToRotation(root.rotation*foot.localPosition,dir*d-mid)*root.rotation;
-            foot.rotation=root.rotation*Quaternion.Euler(pitch,0,0);
-            bone[k+3].localRotation=Quaternion.Euler(-pitch*.6f,0,0);
+            // A downhill supporting leg can run out of reach. Lower both hips before
+            // solving either leg and ease back up once the shoe leaves the surface.
+            pelvisDrop = Mathf.Max(drop, Mathf.MoveTowards(pelvisDrop, 0, dt * .62f));
+            bone[0].localPosition -= Vector3.up * pelvisDrop;
+            for (int i = 0; i < 2; i++)
+            {
+                int k = 9 + 8 * i;
+                feet[i].Apply(root, bone[k], bone[k+1], bone[k+2], bone[k+3]);
+            }
         }
     }
 }
