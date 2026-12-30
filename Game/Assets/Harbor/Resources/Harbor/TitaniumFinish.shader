@@ -6,6 +6,7 @@ Properties {
     _Sky ("Quay panorama", 2D) = "white" {}
     _Quay ("Quay reflections", Cube) = "" {}
     _Reflections ("Local probe ready", Float) = 0
+    _Portrait ("Title lighting", Float) = 0
     _Shell ("Shell", Color) = (1,1,1,1)
     _Trim ("Trim", Color) = (.6,.6,.6,1)
 }
@@ -26,7 +27,7 @@ SubShader {
         TEXTURE2D(_Sky); SAMPLER(sampler_Sky);
         TEXTURECUBE(_Quay); SAMPLER(sampler_Quay);
         CBUFFER_START(UnityPerMaterial)
-            half _Reflections;
+            half _Reflections, _Portrait;
             half4 _Shell, _Trim;
         CBUFFER_END
 
@@ -64,16 +65,23 @@ SubShader {
         half4 frag(Varyings i) : SV_Target {
             // The three source maps are imported as linear data. Separate painted
             // panels from the inlays before applying colour, leaving the seams dark.
-            half3 panel = SAMPLE_TEXTURE2D(_Plate,sampler_Plate,i.uv).rgb;
-            half3 orm = SAMPLE_TEXTURE2D(_Alloy,sampler_Alloy,i.uv).rgb;
+            // Each cut surface has its own UV range so filtered red/gold
+            // texels cannot ride across the seam as the mask opens.
+            bool mask = i.uv.x > 1.5 && i.uv.x < 3.5;
+            bool fixedCap = i.uv.x > 3.5;
+            float2 uv = i.uv - float2(fixedCap ? 4 : mask ? 2 : 0, 0);
+            half3 panel = SAMPLE_TEXTURE2D(_Plate,sampler_Plate,uv).rgb;
+            half3 orm = SAMPLE_TEXTURE2D(_Alloy,sampler_Alloy,uv).rgb;
             half trim = smoothstep(.13,.48,panel.g) * smoothstep(.005,.09,panel.g-panel.b);
             half lightMask = smoothstep(.64,.90,min(panel.r,min(panel.g,panel.b)));
             half detail = saturate(panel.r / lerp(.57,.78,trim));
+            if (mask) trim = 1;
+            if (fixedCap) trim = 0;
             half3 coat = lerp(_Shell.rgb,_Trim.rgb,trim);
             half3 paint = lerp(half3(.013,.018,.023),coat,detail*detail);
             half rough = clamp(orm.g*.57,.115,.55);
             half metal = lerp(.86,.97,orm.b);
-            half3 map = SAMPLE_TEXTURE2D(_Relief,sampler_Relief,i.uv).xyz * 2 - 1;
+            half3 map = SAMPLE_TEXTURE2D(_Relief,sampler_Relief,uv).xyz * 2 - 1;
             half3 n = normalize(i.normal*max(map.z,.25) + .58*(map.x*i.tangent + map.y*i.bitangent));
             float3 v = GetWorldSpaceNormalizeViewDir(i.world);
             Light sun = GetMainLight(TransformWorldToShadowCoord(i.world));
@@ -98,7 +106,20 @@ SubShader {
                 half3 chrome = lerp(half3(.016,.024,.034),half3(.46,.53,.61),i.uv.y*i.uv.y);
                 return half4(chrome*(.36 + ndl*.5 + sky*.72 + lobe*.42),1);
             }
-            return half4((ambient+direct)*orm.r + glow,1);
+            half3 colour = (ambient+direct)*orm.r + glow;
+            if (_Portrait > .5) {
+                // Wide softboxes in camera space light the existing material on the title.
+                half3 r = mul((half3x3)UNITY_MATRIX_V,reflect(-v,n));
+                half3 vn = mul((half3x3)UNITY_MATRIX_V,n);
+                half key = pow(saturate(dot(r,normalize(half3(-.72,.67,.34)))),12);
+                half bounce = saturate(dot(vn,normalize(half3(-.9,.45,.2))));
+                half rim = pow(saturate(1-ndv),2.3);
+                half3 studio = half3(.6,.78,1.0)*(key*.64+bounce*.17) +
+                    rim*lerp(half3(.28,.65,.95),half3(1.6,.74,.2),saturate(.5+vn.x*2));
+                colour = (ambient*.51 + direct*.22 + studio*(.21+.72*paint))*orm.r;
+                colour = max(colour-.024,0)*1.1 + 1.7*glow;
+            }
+            return half4(colour,1);
         }
         ENDHLSL
     }

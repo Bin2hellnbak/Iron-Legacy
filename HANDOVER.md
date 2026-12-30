@@ -8,6 +8,10 @@ Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned iss
 
 ## Current test build
 
+**[v0.1.5](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.5) · [TM-012](https://github.com/Bin2hellnbak/Titanium-Man/issues/24)**. Bin2hellnbak (Codex) on `feat/tm-012-mask-and-menu`. Test Play, Controls, cancel quitting and return via Main menu → Continue. Verify the same position, camera and armour state. Use Ruby and Gold to check the narrow brow and jaw during the servo motion, then change trim. The face uses the exact original positions. See [mesh notes](Game/Assets/Harbor/README.md#art-sources) and #24 for retesting. The original shortcut forwarded from v0.1.2 to v0.1.3 and the v0.1.4 patch selection was confirmed. Hosted Unity sign-in is pending on #5.
+
+## Previous motion build
+
 **[v0.1.4](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.4) · [TM-011](https://github.com/Bin2hellnbak/Titanium-Man/issues/22)**. Bin2hellnbak (Codex) on `feat/tm-011-powered-motion`. Check [the test route](PLAYTESTING.md#extract-and-play) and the [armour mesh notes](Game/Assets/Harbor/README.md#art-sources). Test the movement feel, visor clearance, audio balance and native fullscreen on physical hardware. See #22 for Windows checks and release evidence. The v0.1.2 updater opened v0.1.3 in game and all 194 installed files matched. Hosted Unity authentication remains a separate issue under #5.
 
 ## Wearable armour

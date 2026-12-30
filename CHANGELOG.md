@@ -13,6 +13,11 @@ Record changes that matter to players or collaborators. Keep pending entries und
 - A project setup guide, game design questions and a roadmap for the first decisions (TM-001).
 - Git exclusions for common local environment files and private keys.
 
+## v0.1.5 · 30 December 2026
+
+- Added a live title screen, controls reference and a way to continue from the main menu without losing your place.
+- Kept the face at its original size, fitted the helmet around it and removed the external pistons. Only the large gold faceplate rises. The jaw and brow stay in place.
+
 ## v0.1.4 · 30 December 2026
 
 - Raise the faceplate with **H** or **RB / R1** to reveal the character. The latch and servo sounds follow the mechanism.

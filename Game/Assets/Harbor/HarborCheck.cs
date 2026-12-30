@@ -29,8 +29,33 @@ namespace Titanium.Harbor
             var pad=InputSystem.AddDevice<Gamepad>();
             yield return null;
             Expect(p.BuildId!="development" && p.View && p.Body,"startup");
+            var title=p.Title;
+            Expect(title.Visible && p.Paused && title.Selection==0,"start on Play");
+            Vector3 atTitle=p.transform.position;
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.DownArrow,Key.T,Key.Space));
+            yield return null;
+            yield return null;
+            Expect(title.Selection==1 && !p.Rig.Outfit.Equipped && atTitle==p.transform.position,"menu consumes input");
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.Enter));
+            yield return null;
+            yield return null;
+            Expect(title.Controls && p.Paused,"keyboard controls page");
+            InputSystem.QueueStateEvent(keys,new KeyboardState());
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.East));
+            yield return null;
+            yield return null;
+            Expect(!title.Controls && title.Selection==1,"controller back");
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.DpadUp));
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.South));
+            yield return null;
+            yield return null;
+            Expect(!title.Visible && !p.Paused && !p.Rig.Outfit.Equipped && (p.View.cullingMask&1)!=0,"controller play");
+            InputSystem.QueueStateEvent(pad,new GamepadState());
+            yield return null;
             var skin=p.GetComponentInChildren<SkinnedMeshRenderer>();
-            Expect(skin && skin.bones.Length==26 && skin.sharedMesh.vertexCount>10000,"skin");
+            Expect(skin && skin.bones.Length==22 && skin.sharedMesh.vertexCount>10000,"skin");
             // A single long cap between cuff and finger once stretched across each palm.
             var mesh = skin.sharedMesh;
             var vertices = mesh.vertices;
@@ -57,8 +82,30 @@ namespace Titanium.Harbor
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.W,Key.T));
             yield return null;
             yield return null;
-            Expect(suit.Equipped && skin.sharedMesh!=mesh && skin.sharedMesh.bindposes.Length==26 &&
-                skin.sharedMesh.subMeshCount==2 && skin.sharedMesh.GetIndexCount(1)>24000,"armour and bind poses");
+            Expect(suit.Equipped && skin.sharedMesh!=mesh && skin.sharedMesh.bindposes.Length==22 &&
+                skin.sharedMesh.subMeshCount==2 && skin.sharedMesh.GetIndexCount(1)>6000,"armour and bind poses");
+            // Compare against the original skin in bind space. Each visible face
+            // vertex must be identical, including the tip of the nose and chin.
+            var original=new System.Collections.Generic.HashSet<Vector3>(vertices);
+            var fitted=skin.sharedMesh.vertices;
+            var uv=skin.sharedMesh.uv;
+            var skinning=skin.sharedMesh.boneWeights;
+            int faceCount=0,maskCount=0;
+            bool originalFace=true, separated=true;
+            foreach(int index in skin.sharedMesh.GetTriangles(1))
+            {
+                originalFace &= original.Contains(fitted[index]);
+                faceCount++;
+            }
+            for(int i=0;i<uv.Length;i++)
+            {
+                if(uv[i].x<0) continue;
+                bool moving=skinning[i].boneIndex0==21;
+                separated &= moving==(uv[i].x>1.5f && uv[i].x<3.5f);
+                if(moving) maskCount++;
+            }
+            Expect(originalFace && faceCount>6000,"original face size and position");
+            Expect(separated && maskCount>1000,"only the trim plate moves");
             // The headless player can load assets but has no shader property bindings.
             bool graphics = SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null;
             void CheckMap(string property, string resource)
@@ -117,6 +164,26 @@ namespace Titanium.Harbor
             yield return null;
             yield return null;
             Expect(p.Paused,"pause");
+            Vector3 saved=p.transform.position;
+            var menu=p.GetComponent<HarborMenu>();
+            menu.Selection=3;
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.Enter));
+            InputSystem.QueueStateEvent(pad,new GamepadState());
+            yield return null;
+            yield return null;
+            Expect(title.Visible && p.Paused && p.FirstPerson,"return to title");
+            InputSystem.QueueStateEvent(keys,new KeyboardState());
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.Enter));
+            yield return null;
+            yield return null;
+            Expect(!title.Visible && p.FirstPerson && !suit.Equipped &&
+                Vector3.Distance(saved,p.transform.position)<.1f && skin.sharedMesh==mesh,"continue from title");
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.Escape));
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(keys,new KeyboardState());
             Vector3 frozen=p.transform.position;
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));
             yield return null;

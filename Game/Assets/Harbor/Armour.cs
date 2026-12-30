@@ -87,10 +87,21 @@ namespace Titanium.Harbor
         public void Toggle()
         {
             Equipped = !Equipped;
-            var bounds = skin.localBounds;
-            skin.sharedMesh = Equipped ? plates : street;
-            skin.sharedMaterials = Equipped ? suitMaterials : streetMaterials;
+            Dress(Equipped);
             visor.Reset();
+        }
+
+        public void Portrait(bool active)
+        {
+            Dress(active || Equipped);
+            metal.SetFloat("_Portrait", active ? 1 : 0);
+        }
+
+        void Dress(bool plated)
+        {
+            var bounds = skin.localBounds;
+            skin.sharedMesh = plated ? plates : street;
+            skin.sharedMaterials = plated ? suitMaterials : streetMaterials;
             skin.localBounds = bounds;
         }
 

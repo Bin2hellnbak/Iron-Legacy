@@ -8,7 +8,7 @@ namespace Titanium.Harbor
     public sealed class WalkerRig
     {
         readonly Transform root;
-        readonly Transform[] bone = new Transform[26];
+        readonly Transform[] bone = new Transform[22];
         readonly SkinnedMeshRenderer renderer;
         readonly FootPlant[] feet = { new(), new() };
         float pelvisDrop, cycle, elapsed, speed, weight, turn, brake, power;
@@ -43,13 +43,7 @@ namespace Titanium.Harbor
                 Joint(k+6, k+5, side+"ankle", .178f*s, .098f, -.054f);
                 Joint(k+7, k+6, side+"toe", .19f*s, .052f, .081f);
             }
-            Joint(21,4,"Faceplate",-.003f,1.781f,-.007f);
-            for (int i=0; i<2; i++)
-            {
-                int s = 2*i-1;
-                Joint(22+2*i,4,"Temple socket",-.003f+s*.084f,1.763f,-.038f);
-                Joint(23+2*i,21,"Visor piston",-.003f+s*.082f,1.782f,.038f);
-            }
+            Joint(21,4,"Faceplate",.003f,1.767f,-.007f);
             renderer = root.gameObject.AddComponent<SkinnedMeshRenderer>();
             renderer.sharedMesh = ReadMesh("Walker");
             renderer.bones = bone;
