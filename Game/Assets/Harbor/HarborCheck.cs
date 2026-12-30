@@ -58,9 +58,19 @@ namespace Titanium.Harbor
             yield return null;
             yield return null;
             Expect(suit.Equipped && skin.sharedMesh!=mesh && skin.sharedMesh.bindposes.Length==21 &&
-                skin.sharedMesh.triangles.Length==30000 && skin.sharedMaterial.GetTexture("_Relief") &&
-                skin.sharedMaterial.GetTexture("_Alloy") && skin.sharedMaterial.GetTexture("_Plate") &&
-                skin.sharedMaterial.GetTexture("_Sky"),"armour and metal maps");
+                skin.sharedMesh.triangles.Length==30000,"armour and bind poses");
+            // The headless player can load assets but has no shader property bindings.
+            bool graphics = SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null;
+            void CheckMap(string property, string resource)
+            {
+                var map = Resources.Load<Texture2D>("Harbor/"+resource);
+                Expect(map && map.width>0 && map.height>0,"armour texture "+resource);
+                if (graphics) Expect(skin.sharedMaterial.GetTexture(property)==map,"armour binding "+property);
+            }
+            CheckMap("_Relief","Relief");
+            CheckMap("_Alloy","Alloy");
+            CheckMap("_Plate","Plate");
+            CheckMap("_Sky","kloofendal_48d_partly_cloudy_puresky_1k");
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.W,Key.C));
             yield return null;
             yield return null;
