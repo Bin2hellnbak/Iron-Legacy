@@ -2,7 +2,7 @@
 
 ## North Quay · 3D prototype
 
-[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.5/TitaniumMan-Win64-v0.1.5.zip) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.5) for the checksum and any smaller patch. Both players should see `v0.1.5` in the pause menu or `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
+[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.6/TitaniumMan-Win64-v0.1.6.zip) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.6) for the checksum and any smaller patch. Both players should see `v0.1.6` in the pause menu or `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
 
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
@@ -14,6 +14,8 @@
 | Change view | V | Y / Triangle |
 | Equip or remove armour | T | X / Square |
 | Open or close faceplate while equipped | H or pause menu | RB / R1 |
+| Toggle flight in the suit | F | B / Circle |
+| Climb or descend in flight | Hold Space or left Ctrl | Hold A / Cross or LT / L2 |
 | Toggle native fullscreen | F11 | Use the keyboard |
 | Cycle shell colour while equipped | C | D-pad right |
 | Cycle trim colour while equipped | G | D-pad left |
@@ -61,12 +63,15 @@ If the button is missing, check that the workflow has reached `main` and that yo
 
 8. Open the visor while walking, close it while paused and take the suit off mid-lift. Check that only the large gold panel moves. The narrow jaw trim, brow inset and sides stay put. Compare the nose, chin and eyes in both outfits and check for hair sticking through the helmet. Inspect the paint on a bright and a dark colour. Try F11 twice.
 9. Compare standing and sprint jumps in both outfits. Look for bent knees before takeoff, the feet extending before landing and a short compression afterwards. Compare heavy boots on concrete, steel and wood. There should be no extra footsteps in the air.
+10. At eye level, check the centre of the chin against the mouth. With the mask open you should see both eyes and the lining at each cheek. Close it and inspect the eye surrounds, side discs and chest light. Repeat with a second colour pair.
+11. In each outfit, sprint along the lane. Release the controls, turn 90 degrees and reverse in separate runs. Look for sliding past the turn or a delay before pushing off.
+12. Equip the suit and hold climb as you switch flight on. Bank, descend and touch down. Check the controls on foot again.
 
 In the original ZIP, use WASD, arrows or mouse clicks to reach gates **01 → 02 → 03** within 12 seconds. R resets and Q quits. The new executable can still launch that trial with the `-tmTrial` argument. It uses the same best-time record.
 
 ## Update without losing your record
 
-**v0.1.2 and later** check the latest stable GitHub release when you start the game. On v0.1.5 choose **Update & restart** from the main menu when offered. On older 3D versions pause and click **Update & restart** or select it with the D-pad and press A. In the original trial, click the notice. Keep the game open while it downloads and checks the files. It tries the small patch if your version matches, then the full game if needed. It starts the verified version in a new window. Check the version in the pause menu. There is no need to sign in or install Unity.
+**v0.1.2 and later** check the latest stable GitHub release when you start the game. On v0.1.5 and later choose **Update & restart** from the main menu when offered. On older 3D versions pause and click **Update & restart** or select it with the D-pad and press A. In the original trial, click the notice. Keep the game open while it downloads and checks the files. It tries the small patch if your version matches, then the full game if needed. It starts the verified version in a new window. Check the version in the pause menu. There is no need to sign in or install Unity.
 
 Keep using your original shortcut. A local record under `%LOCALAPPDATA%\Titanium Man\Updates` remembers your choice. To run your previous copy directly, launch its executable with `-tmStay`. If an update fails, continue playing and try again later. Check free space, internet access and the build ID when reporting problems. Ordinary commits and prereleases do not trigger an install.
 

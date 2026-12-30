@@ -98,6 +98,8 @@ namespace Titanium.Harbor
             // Its second submesh uses the original face texture and lighting.
             if (resource == "Armour")
             {
+                // The lining follows the undeformed surface through skinning and visor travel.
+                mesh.SetUVs(1, positions);
                 int first = reader.ReadInt32();
                 mesh.subMeshCount = 2;
                 mesh.SetTriangles(triangles, 0, first, 0);
@@ -129,6 +131,8 @@ namespace Titanium.Harbor
             float forwardSpeed = Vector3.Dot(move, root.forward);
             float pivot = Mathf.Clamp01(Mathf.Abs(yawRate) / 400);
             float pace = Mathf.Max(move.magnitude, pivot * 1.23f);
+            // Settle the stance promptly once the controller has stopped.
+            if (grounded && pace < speed) response = 1 - Mathf.Exp(-26 * dt);
             speed = Mathf.Lerp(speed, pace, response);
             weight = Mathf.Lerp(weight, Mathf.SmoothStep(0, 1, speed / 1.24f), response);
             Jump.Step(root,grounded,vertical,cycle,speed,power,dt);
