@@ -16,7 +16,7 @@ namespace Titanium.Harbor
         void Awake() { player = GetComponent<HarborWalk>(); Hints(); }
         public void Hints() => helpUntil=Time.unscaledTime+10;
 
-        int Count => player.Notice == null ? 4 : 5;
+        int Count => player.Notice == null ? 5 : 6;
 
         public void Navigate(Keyboard keys, Gamepad pad)
         {
@@ -41,8 +41,9 @@ namespace Titanium.Harbor
             if (choice==0) player.Pause(false);
             if (choice==1) {player.ToggleView();player.Pause(false);}
             if (choice==2) player.Respawn();
-            if (choice==3) Application.Quit();
-            if (choice==4) player.Updater.Install();
+            if (choice==3) player.Title.Show();
+            if (choice==4 && !player.Updater.Busy) Application.Quit();
+            if (choice==5) player.Updater.Install();
         }
 
         void Fill(Rect r,Color tint)
@@ -104,6 +105,12 @@ namespace Titanium.Harbor
             float h=Screen.height/scale,w=Screen.width/scale;
             GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
             bool pad=player.UsingPad;
+            if (player.Title.Visible)
+            {
+                player.Title.Draw(w,h);
+                GUI.matrix=Matrix4x4.identity;
+                return;
+            }
             if (player.Paused)
             {
                 Fill(new(0,0,w,h),new Color(.02f,.04f,.06f,.25f));
@@ -113,11 +120,11 @@ namespace Titanium.Harbor
                 Type(new(51,181,395,32),"PAUSED     /     "+player.BuildId,15,Color.white);
                 for(int i=0;i<Count;i++)
                 {
-                    var r=new Rect(52,262+i*61,376,52);
+                    var r=new Rect(52,245+i*56,376,48);
                     if (r.Contains(Event.current.mousePosition) && Event.current.type==EventType.MouseMove) Selection=i;
                     bool on=i==Selection;
                     Fill(r,on ? amber : new Color(1,1,1,.055f));
-                    string text=i switch{0=>"Resume",1=>player.FirstPerson?"Switch to third person":"Switch to first person",2=>"Return to start",3=>"Quit game",_=>player.Updater.Busy?"Updating…":"Update & restart"};
+                    string text=i switch{0=>"Resume",1=>player.FirstPerson?"Switch to third person":"Switch to first person",2=>"Return to start",3=>"Main menu",4=>"Quit game",_=>player.Updater.Busy?"Updating…":"Update & restart"};
                     Type(new(r.x+19,r.y,342,r.height),text,20,on?Color.black:Color.white,on);
                     if(GUI.Button(r,GUIContent.none,GUIStyle.none)) Activate(i);
                 }

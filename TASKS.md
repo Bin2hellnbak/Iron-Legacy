@@ -16,6 +16,7 @@ No unassigned milestones. Search Issues for available bugs.
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-012 · Helmet and main menu](https://github.com/Bin2hellnbak/Titanium-Man/issues/24) | Bin2hellnbak (Codex) | Compare the helmet opening and head proportions in v0.1.5. Check Play and Continue on a physical gamepad. |
 | [TM-011 · Powered motion](https://github.com/Bin2hellnbak/Titanium-Man/issues/22) | Bin2hellnbak (Codex) | Retest the visor and jumps in v0.1.4, including the controller shoulder button, surface sounds and paint under different lighting. |
 | [TM-010 · Wearable armour](https://github.com/Bin2hellnbak/Titanium-Man/issues/20) | Bin2hellnbak (Codex) | Test v0.1.3 with a physical controller. Check both finishes after restarting and watch the suit in motion. |
 | [TM-009 · Hands and movement](https://github.com/Bin2hellnbak/Titanium-Man/issues/18) | Bin2hellnbak (Codex) | Retest the palms from below, reverse from a sprint and walk up the ramp in v0.1.2. |

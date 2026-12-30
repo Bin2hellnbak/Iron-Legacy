@@ -2,10 +2,12 @@
 
 ## North Quay · 3D prototype
 
-[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.4/TitaniumMan-Win64-v0.1.4.zip) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.4) for the checksum and any smaller patch. Both players should see `v0.1.4` in the pause menu or `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
+[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.5/TitaniumMan-Win64-v0.1.5.zip) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.5) for the checksum and any smaller patch. Both players should see `v0.1.5` in the pause menu or `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
 
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
+| Navigate and confirm | Arrows or W / S, Enter or click | D-pad or left stick, A / Cross |
+| Back from Controls | Esc or click Back | B / Circle |
 | Walk and look | WASD or arrows, mouse | Left and right sticks |
 | Sprint | Hold Shift | Hold RT / R2 or click the left stick while moving |
 | Jump | Space | A / Cross |
@@ -20,7 +22,7 @@
 | Show controls | F1 | D-pad up |
 | Choose a pause option | Mouse or arrows and Enter | D-pad or left stick and A / Cross |
 
-Start in street clothes. Equip the armour in third person to see the pearl shell and silver trim. You can also click **Equip armour** and either row of colours in the pause menu. The game remembers your colours across launches in `armour.txt` beside the trial record.
+Choose **Play** to start in street clothes. The title shows a preview of the armour in your saved paint. While paused, choose **Main menu** and then **Continue** to return to the same spot in this session. Equip the armour in third person to see the pearl shell and silver trim. You can also click **Equip armour** and either row of colours in the pause menu. The game remembers your colours across launches in `armour.txt` beside the trial record.
 
 Use **Pause → Quit game** to exit. Mobile controls are deferred.
 
@@ -57,14 +59,14 @@ If the button is missing, check that the workflow has reached `main` and that yo
 6. Look up at the palms from below. Sprint forward and reverse direction. Check for stretched fingers, stiff elbows, sudden pivots or shoes hovering over the ramp. Compare footsteps in first and third person.
 7. Switch outfits while sprinting. Look for gaps at the shoulders, hands and knees. Try two different colours. Switch views and outfits again, then relaunch and equip to check both colours were saved.
 
-8. Open the visor while walking, close it while paused and take the suit off mid-lift. Check the jaw, hair, hinges and the motor stops. Inspect the paint on a bright and a dark colour. Try F11 twice.
+8. Open the visor while walking, close it while paused and take the suit off mid-lift. Check that only the large gold panel moves. The narrow jaw trim, brow inset and sides stay put. Compare the nose, chin and eyes in both outfits and check for hair sticking through the helmet. Inspect the paint on a bright and a dark colour. Try F11 twice.
 9. Compare standing and sprint jumps in both outfits. Look for bent knees before takeoff, the feet extending before landing and a short compression afterwards. Compare heavy boots on concrete, steel and wood. There should be no extra footsteps in the air.
 
 In the original ZIP, use WASD, arrows or mouse clicks to reach gates **01 → 02 → 03** within 12 seconds. R resets and Q quits. The new executable can still launch that trial with the `-tmTrial` argument. It uses the same best-time record.
 
 ## Update without losing your record
 
-**v0.1.2 and later** check the latest stable GitHub release when you start the game. Pause and click **Update & restart** or select it with the D-pad and press A. In the original trial, click the notice. Keep the game open while it downloads and checks the files. It tries the small patch if your version matches, then the full game if needed. It starts the verified version in a new window. Check the version in the pause menu. There is no need to sign in or install Unity.
+**v0.1.2 and later** check the latest stable GitHub release when you start the game. On v0.1.5 choose **Update & restart** from the main menu when offered. On older 3D versions pause and click **Update & restart** or select it with the D-pad and press A. In the original trial, click the notice. Keep the game open while it downloads and checks the files. It tries the small patch if your version matches, then the full game if needed. It starts the verified version in a new window. Check the version in the pause menu. There is no need to sign in or install Unity.
 
 Keep using your original shortcut. A local record under `%LOCALAPPDATA%\Titanium Man\Updates` remembers your choice. To run your previous copy directly, launch its executable with `-tmStay`. If an update fails, continue playing and try again later. Check free space, internet access and the build ID when reporting problems. Ordinary commits and prereleases do not trigger an install.
 

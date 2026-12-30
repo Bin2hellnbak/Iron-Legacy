@@ -20,6 +20,7 @@ namespace Titanium.Harbor
         public bool UsingPad { get; private set; }
         public UpdateNotice Updater { get; private set; }
         public string Notice { get; private set; }
+        public MainMenu Title { get; private set; }
         public bool Testing { get; private set; }
 
         Vector3 velocity;
@@ -60,7 +61,9 @@ namespace Titanium.Harbor
             Body.minMoveDistance = 0;
             Rig = new WalkerRig(transform, Testing);
             menu = gameObject.AddComponent<HarborMenu>();
+            Title=new MainMenu(this,menu);
             Respawn();
+            Title.Show();
             if (Testing) gameObject.AddComponent<HarborCheck>();
             else
             {
@@ -90,7 +93,7 @@ namespace Titanium.Harbor
         void OnApplicationFocus(bool value)
         {
             focused = value;
-            if (!value && Body && !Testing) Pause(true);
+            if (!value && Body && !Testing && Title?.Visible!=true) Pause(true);
         }
 
         void OnDisable()
@@ -159,6 +162,7 @@ namespace Titanium.Harbor
                 left.sqrMagnitude > .01f || right.sqrMagnitude > .01f)) UsingPad = true;
             if (kb?.anyKey.isPressed == true || delta.sqrMagnitude > 1) UsingPad = false;
             if (pad == null) { sprinting = false; UsingPad = false; }
+            if (Title.Visible) { Title.Navigate(kb,pad); return; }
             if (kb?.escapeKey.wasPressedThisFrame == true || pad?.startButton.wasPressedThisFrame == true)
             {
                 Pause(!Paused);
@@ -284,6 +288,7 @@ namespace Titanium.Harbor
 
         void LateUpdate()
         {
+            if (Title.Visible) { Title.Frame(); return; }
             if (!Paused) { portrait=0; PlaceView(Time.deltaTime); }
             else if (!FirstPerson) FrameOutfit();
         }
@@ -311,6 +316,8 @@ namespace Titanium.Harbor
             }
             PlaceView(0);
         }
+
+        public void RestoreView() => PlaceView(0);
 
         void PlaceView(float dt)
         {
