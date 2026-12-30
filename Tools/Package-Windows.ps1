@@ -52,9 +52,11 @@ foreach ($part in Get-ChildItem -LiteralPath $source -Force) {
 $unexpected = Get-ChildItem -LiteralPath $staging -Recurse -File -Force |
     Where-Object { $_.Name -match '(^\.env|\.ulf$|\.alf$|\.key$|\.pem$|\.pfx$|\.p12$|\.pdb$)' }
 if ($unexpected) { throw 'Found a credential or debug file in the Windows player.' }
-@($BuildId, "Commit $Commit", 'Windows 10/11 x64', 'Start TitaniumMan.exe. Keep the extracted folder together.') |
+$sourceTime = git show -s --format=%ct $Commit
+if ($LASTEXITCODE -or $sourceTime -notmatch '^[0-9]+$') { throw 'Cannot read source timestamp' }
+@($BuildId, "Commit $Commit", "SourceTime $sourceTime", 'Windows 10/11 x64', 'Start TitaniumMan.exe. Keep the extracted folder together.') |
     Set-Content -LiteralPath (Join-Path $staging 'VERSION.txt') -Encoding utf8NoBOM
-[IO.Compression.ZipFile]::CreateFromDirectory($staging, $zip, [IO.Compression.CompressionLevel]::Fastest, $false)
+[IO.Compression.ZipFile]::CreateFromDirectory($staging, $zip, [IO.Compression.CompressionLevel]::Optimal, $false)
 [IO.Compression.ZipFile]::ExtractToDirectory($zip, $unpacked)
 Test-PlayerLayout $unpacked
 

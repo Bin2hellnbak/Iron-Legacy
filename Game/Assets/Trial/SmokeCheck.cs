@@ -43,6 +43,7 @@ namespace Titanium.Trial
             {
                 Require(moved && paused && run.State == Phase.Ready, $"keyboard input (move {moved}, pause {paused}, reset {run.State})");
                 Require(run.State == Phase.Ready && player.BuildId != "development", "build and startup");
+                CheckUpdates();
                 player.Advance(Vector2.right, 0.1f);
                 Require(run.State == Phase.Running && run.Position.x > Course.Start.x, "movement");
                 run.Pause();
@@ -71,6 +72,18 @@ namespace Titanium.Trial
             yield return null;
             if (!failed) Debug.Log("TM_SMOKE_PASS " + GetComponent<TrialPlayer>().BuildId);
             Application.Quit(failed ? 1 : 0);
+        }
+
+        static void CheckUpdates()
+        {
+            const string sha = "0123456789abcdef0123456789abcdef01234567";
+            string json = "{\"version\":\"v1.2.3\",\"commit\":\"" + sha + "\",\"sourceTime\":12,\"patchFrom\":\"old\"}";
+            Require(UpdateNotice.Message(json, "old", "other", 11)?.Contains("small patch") == true, "patch notice");
+            Require(UpdateNotice.Message(json, "older", "other", 11)?.Contains("View release") == true, "full update");
+            Require(UpdateNotice.Message(json, "old", sha, 10) == null, "identical commit");
+            Require(UpdateNotice.Message(json, "old", "other", 14) == null, "no downgrade");
+            Require(UpdateNotice.Message(null, "old", "other", 11) == null, "offline");
+            Require(UpdateNotice.Message("{}", "old", "other", 11) == null, "invalid manifest");
         }
 
         static void Require(bool ok, string label)

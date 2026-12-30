@@ -15,7 +15,7 @@ namespace Titanium.Trial
         public string RecordPath { get; private set; }
 
         TrackGraphic board;
-        Text timer, record, hint, result, sub, status;
+        Text timer, record, hint, result, sub, status, notice;
         readonly Text[] numbers = new Text[Course.Gates.Length];
         Font font;
         InputAction move, point, click, reset, pause, quit;
@@ -39,10 +39,12 @@ namespace Titanium.Trial
             RecordPath = Path.Combine(Application.persistentDataPath, "trial-v1.txt");
             if (!smoke) Best = LoadRecord(RecordPath);
             string path = Path.Combine(Application.dataPath, "..", "VERSION.txt");
-            BuildId = File.Exists(path) ? File.ReadAllLines(path)[0] : "development";
+            string[] version = File.Exists(path) ? File.ReadAllLines(path) : Array.Empty<string>();
+            BuildId = version.Length > 0 ? version[0] : "development";
             MakeDisplay();
             MakeSound();
             if (smoke) gameObject.AddComponent<SmokeCheck>();
+            else StartCoroutine(UpdateNotice.Check(version, message => notice.text = message));
         }
 
         public static float LoadRecord(string path)
@@ -126,7 +128,12 @@ namespace Titanium.Trial
             {
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(board.rectTransform, pointer, null, out Vector2 pos);
                 bool footer = pos.y < -260;
-                if (pressed && footer && pos.x > 60)
+                if (pressed && pos.y < -312 && pos.x > 190 && pos.x < 585 && notice.text.Length > 0)
+                {
+                    held = false;
+                    Application.OpenURL(UpdateNotice.Releases);
+                }
+                else if (pressed && footer && pos.y >= -312 && pos.x > 60)
                 {
                     if (pos.x > 450) Application.Quit();
                     else if (pos.x > 275) { destination = null; Run.Reset(); }
@@ -211,7 +218,8 @@ namespace Titanium.Trial
             Label("ESC  PAUSE", 189, -291, 16, Slate, 150);
             Label("R  RESET", 365, -291, 16, Slate, 140);
             Label("Q  QUIT", 518, -291, 16, Slate, 110);
-            Label("BUILD  /  " + BuildId, -125, -330, 13, Slate, 905, TextAnchor.MiddleLeft);
+            Label("BUILD  /  " + BuildId, -215, -330, 13, Slate, 725, TextAnchor.MiddleLeft);
+            notice = Label("", 380, -330, 16, Amber, 392, TextAnchor.MiddleRight);
             Refresh();
         }
 
