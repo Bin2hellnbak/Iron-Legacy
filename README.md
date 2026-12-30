@@ -12,6 +12,8 @@ See [Playtesting](PLAYTESTING.md) for build availability, downloads and bug repo
 
 ## Start here
 
+Tell your assistant what you want to change or what went wrong while playing. For example, “The timer kept running when I paused. Can you reproduce it and fix it?” The assistant handles the issue, branch, tests, pull request and [routine merge](AGENTS.md#routine-merges). For a playtest, ask for the latest verified ZIP and its build ID.
+
 - **Directing the game?** Answer the opening question in [Game design](GAME_DESIGN.md). An assistant can record your decisions and break them into tasks.
 - **Joining development?** Read the [shared rules](AGENTS.md), [handover](HANDOVER.md) and [task board](TASKS.md) before claiming work. [Claude instructions](CLAUDE.md) point to the same rules.
 - **Reviewing progress?** See the [roadmap](ROADMAP.md), [changelog](CHANGELOG.md) and [open pull requests](https://github.com/Bin2hellnbak/Titanium-Man/pulls).

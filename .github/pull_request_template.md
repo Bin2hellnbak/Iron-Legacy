@@ -14,3 +14,4 @@
 - [ ] Checked current branches and assignments for overlap.
 - [ ] Reviewed the diff for secrets, generated builds and unintended edits.
 - [ ] Updated shared documents and recorded any outstanding decisions.
+- [ ] Confirmed ownership, reviewed the final diff and checked for pending reviews or failed checks before merging.

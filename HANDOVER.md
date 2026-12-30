@@ -2,6 +2,8 @@
 
 ## Start here
 
+**TM-006** gives both assistants [standing permission for their own tested routine merges](AGENTS.md#routine-merges). Check live issue assignments before acting. Report build availability separately from merge status.
+
 Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) and open pull requests with [TASKS.md](TASKS.md). Both developers can play without Unity. Only the machine exporting the game needs the editor.
 
 ## Current test build
