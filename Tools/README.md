@@ -9,13 +9,13 @@ Start at the repository root on Windows with a licensed editor, Unity CLI and Po
 ```powershell
 $commit = git rev-parse HEAD
 if ($LASTEXITCODE -or (git status --porcelain)) { throw "Commit the reviewed changes first" }
-unity build Game --target StandaloneWindows64 --execute-method Titanium.WindowsBuild.Build --timeout 1250
+unity build (Resolve-Path -LiteralPath Game).Path --target StandaloneWindows64 --execute-method Titanium.WindowsBuild.Build --timeout 1250
 if ($LASTEXITCODE) { throw "Unity export failed" }
 $id = "local-" + $commit.Substring(0,12) + "-" + (Get-Date -Format yyyyMMddHHmmss)
 ./Tools/Package-Windows.ps1 -BuildId $id -Commit $commit
 ```
 
-The script rejects missing or empty runtime files and non-x64 executables. It packages without debugging backups, extracts to an isolated directory and runs `TitaniumMan.exe -batchmode -nographics -tmSmoke`. It requires a clean exit and a success marker for that build before copying the ZIP to `artifacts/`. A failed check reports its log location. A graphics and input playtest on each supported Windows version is still needed.
+Use the absolute project path if multiple checkouts contain a folder named Game. The script rejects missing or empty runtime files and non-x64 executables. It packages without debugging backups, extracts to an isolated directory and runs `TitaniumMan.exe -batchmode -nographics -tmSmoke` once for the 3D map and once with `-tmTrial` for the original game. It requires a clean exit and a success marker for both before copying the ZIP to `artifacts/`. A failed check reports its log location. A graphics and input playtest on each supported Windows version is still needed.
 
 ## Hosted setup for maintainers
 

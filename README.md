@@ -4,13 +4,13 @@ Titanium Man is a game in early planning. Two developers and their AI assistants
 
 ## Current state
 
-We are using **Unity 6 and C#** to build a standalone game for **Windows 10 and 11 x64**. A temporary checkpoint course tests the controls, best-time saving and Windows packaging. The final genre and gameplay are open.
+We are using **Unity 6 and C#** to build a standalone game for **Windows 10 and 11 x64**. The current prototype is a 3D movement test at North Quay. Switch between first and third person while exploring on foot. The setting is temporary and the final genre and gameplay are open.
 
 ## Play on Windows
 
-**[Download Windows Playtest 1 (39.2 MiB)](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.0-playtest.1/TitaniumMan-Win64-local-2e8c2c4f4934.zip)**. Right-click the ZIP, choose **Extract All** and open **TitaniumMan.exe** in the extracted folder. Keep all the files together. No GitHub sign-in, Unity or Git installation is needed to play.
+**[Download the 3D Windows prototype](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.0/TitaniumMan-Win64-v0.1.0.zip)**. Right-click the ZIP, choose **Extract All** and open **TitaniumMan.exe** in the extracted folder. Keep all the files together. You can play without a GitHub account, Unity or Git.
 
-Both testers should see `local-2e8c2c4f4934` in `VERSION.txt`. See [Playtesting](PLAYTESTING.md) for controls, updates and bug reports.
+Walk with **WASD** or the **left stick**. Look with the mouse or right stick. Press **V** or **Y / Triangle** to change camera. Both testers should see `v0.1.0` in the pause menu. See [Playtesting](PLAYTESTING.md) for controls, smaller updates, the previous trial and bug reports.
 
 ## Start here
 
@@ -45,7 +45,7 @@ Once the task is clear and the working tree is clean, follow the [branch and cla
 
 ## Open the project or build locally
 
-For editor work, use Unity Hub to open `Game/` with Unity **6000.7.1f1** and Windows x64 Mono support. Open `Assets/Scenes/SampleScene.unity` and press Play. The temporary course starts at runtime. Use the [Windows build runbook](Tools/README.md) for the command line, package checks, Unity Personal setup and release promotion. A collaborator without Unity can work on source files and request a hosted test build once configured.
+For editor work, use Unity Hub to open `Game/` with Unity **6000.7.1f1** and Windows x64 Mono support. Open `Assets/Scenes/SampleScene.unity` and press Play. The [map and character](Game/Assets/Harbor/README.md) load at runtime. Use the [Windows build runbook](Tools/README.md) for command-line builds, package checks, Unity Personal setup and release promotion.
 
 ## Check a documentation change
 

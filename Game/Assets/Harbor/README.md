@@ -1,0 +1,19 @@
+# North Quay
+
+This is a temporary movement test. The director requested a realistic 3D map, a choice of first or third person, and gamepad support on Windows. The creative brief remains with [TM-002](https://github.com/Bin2hellnbak/Titanium-Man/issues/3).
+
+## Expand the map
+
+- The startup method in `TrialPlayer` launches `HarborWalk` by default. The original checkpoint trial remains available with `-tmTrial`.
+- `HarborMap.Create` builds one section at a time in metres. The main lane runs along positive Z. Spawn is at (0, 0.06, -19). The deck ramp starts near (10, 0, -8).
+- Add a method for a new section and call it before the final flush. Use `Yard.Section` so each section batches meshes by finish. Give structural boxes solid collision or use a matching `Block`. Keep decorative trim clear of the player. The controller and camera use layer 0 for the world.
+- `HarborWalk` owns input, camera and collision. `WalkerRig` blends procedural gait, breathing, weight shift and landing with two-link leg IK. The menu and audio are separate components.
+- Run the [Windows packaging checks](../../../Tools/README.md) after changes. The 3D checks use simulated devices. Also test the camera beside walls, the incline in both directions, and controller reconnect on real hardware.
+
+## Art sources
+
+The director supplied the suited character and approved its inclusion in the repository and public build. The original static mesh was simplified to 70,000 triangles with UV seams preserved. `Tailoring.jpg` is its embedded base color converted for Unity. The 21-joint body rig has four skin influences per vertex. Hands and feet move with their joints. This is a locomotion rig with no facial or individual finger animation.
+
+`Walker.bytes` stores two little-endian 32-bit counts (vertices and indices), eight floats per vertex (position, normal, UV), then four joint bytes and four normalized weight bytes per vertex, then 32-bit triangle indices. The bind pose lives in `WalkerRig`. Update both together if joint order changes.
+
+Surface textures and sky come from Poly Haven under [CC0](https://polyhaven.com/license). See [Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02), [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02), [Aerial Rocks 04](https://polyhaven.com/a/aerial_rocks_04) and [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky).

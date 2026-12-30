@@ -1,0 +1,124 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Titanium.Harbor
+{
+    // One draw per finish in each map section. Only structural pieces receive colliders.
+    sealed class Yard
+    {
+        readonly Dictionary<Material, List<CombineInstance>> groups = new();
+        readonly Mesh box, post;
+        readonly Transform root;
+        readonly Dictionary<string,Material> palette = new();
+        Transform section;
+
+        public Yard()
+        {
+            root = new GameObject("North quay").transform;
+            box = Source(PrimitiveType.Cube);
+            post = Source(PrimitiveType.Cylinder);
+            Section("Foundation");
+        }
+
+        static Mesh Source(PrimitiveType shape)
+        {
+            var temp = GameObject.CreatePrimitive(shape);
+            temp.SetActive(false);
+            Mesh mesh = temp.GetComponent<MeshFilter>().sharedMesh;
+            Object.Destroy(temp);
+            return mesh;
+        }
+
+        public Material Finish(string hex, string texture = "", float sheen=.28f, float metal=0)
+        {
+            string key = hex + texture + sheen + metal;
+            if (palette.TryGetValue(key,out var mat)) return mat;
+            mat = new Material(Resources.Load<Material>(texture=="Slab"?"Harbor/Slab":"Harbor/Base"));
+            if (texture!="" && texture!="Slab") mat.mainTexture = Resources.Load<Texture2D>("Harbor/"+texture);
+            ColorUtility.TryParseHtmlString("#"+hex,out var color);
+            mat.color=color;
+            mat.name=key;
+            mat.SetFloat("_Smoothness",sheen);
+            mat.SetFloat("_Metallic",metal);
+            palette.Add(key,mat);
+            return mat;
+        }
+
+        public void Section(string title)
+        {
+            Flush();
+            section = new GameObject(title).transform;
+            section.SetParent(root,false);
+        }
+
+        public void Flush()
+        {
+            foreach(var (material,items) in groups)
+            {
+                var mesh=new Mesh {indexFormat=IndexFormat.UInt32, name=material.name};
+                mesh.CombineMeshes(items.ToArray(),true,true);
+                Draw(mesh,material);
+            }
+            groups.Clear();
+        }
+
+        public MeshRenderer Draw(Mesh mesh, Material material)
+        {
+            var go=new GameObject(mesh.name);
+            go.transform.SetParent(section,false);
+            go.AddComponent<MeshFilter>().sharedMesh=mesh;
+            var renderer=go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial=material;
+            return renderer;
+        }
+
+        void Piece(Mesh mesh,Material surface,Vector3 p,Quaternion rot,Vector3 size)
+        {
+            if(!groups.TryGetValue(surface,out var pieces)) groups[surface]=pieces=new List<CombineInstance>();
+            pieces.Add(new CombineInstance {mesh=mesh,transform=Matrix4x4.TRS(p,rot,size)});
+        }
+
+        public void Box(Material m,float x,float y,float z,float w,float h,float depth,bool solid=false,float tilt=0)
+        {
+            var p=new Vector3(x,y,z);
+            var rot=Quaternion.Euler(tilt,0,0);
+            var size=new Vector3(w,h,depth);
+            Piece(box,m,p,rot,size);
+            if(solid) Block(p,size,rot);
+        }
+
+        public void Block(Vector3 p,Vector3 size,Quaternion rot)
+        {
+            var c=new GameObject("Collision").AddComponent<BoxCollider>();
+            c.transform.SetParent(section,false);
+            c.transform.SetPositionAndRotation(p,rot);
+            c.size=size;
+        }
+
+        public void Beam(Material m, Vector3 a, Vector3 b, float width, bool round=false)
+        {
+            Vector3 dir=b-a;
+            Piece(round?post:box,m,(a+b)/2,Quaternion.FromToRotation(Vector3.up,dir),
+                new Vector3(width,dir.magnitude*(round?.5f:1),width));
+        }
+
+        public void Sign(string label,Vector3 position,float height,Color color,float yaw=0)
+        {
+            var text=new GameObject(label).AddComponent<TextMesh>();
+            text.transform.SetParent(section,false);
+            text.transform.SetPositionAndRotation(position, Quaternion.Euler(0,yaw,0));
+            text.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var paint=new Material(Resources.Load<Shader>("Harbor/Letter"));
+            paint.mainTexture=text.font.material.mainTexture;
+            text.GetComponent<MeshRenderer>().sharedMaterial=paint;
+            text.fontSize=100;
+            text.fontStyle=FontStyle.Bold;
+            text.anchor=TextAnchor.MiddleCenter;
+            text.alignment=TextAlignment.Center;
+            text.color=color;
+            text.characterSize=height*.13f;
+            text.text=label;
+        }
+    }
+}
