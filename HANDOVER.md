@@ -12,16 +12,16 @@ The director selected **Unity 6 with C#**. The Unity project is in `Game/`. [Bui
 
 | Evidence | Result |
 | --- | --- |
-| Standalone Windows ZIP | Locally built `local-2e8c2c4f4934` from [2e8c2c4](https://github.com/Bin2hellnbak/Titanium-Man/commit/2e8c2c4f493490197497cfb1df582a8c1daf07d9). The ZIP is distributed separately from source. |
+| [Windows Playtest 1](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.0-playtest.1) | [Download the standalone ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.0-playtest.1/TitaniumMan-Win64-local-2e8c2c4f4934.zip). Built locally from [2e8c2c4](https://github.com/Bin2hellnbak/Titanium-Man/commit/2e8c2c4f493490197497cfb1df582a8c1daf07d9). The anonymous download matched the original SHA-256 and all 191 installed files matched the inventory. |
 | Automated Windows 11 x64 | Extracted player passed startup, simulated D, Esc and R keys, course completion, timeout, record persistence and update comparisons. An incomplete package was rejected. |
 | Assistant-controlled window | Observed the course and countdown, pointer steering, timeout, retry and quit during development. |
 | Update test | Applied a 15,088-byte patch to the prior local build. All 191 files matched the 41,084,354-byte target ZIP's contents. The patched player passed its checks. Future sizes depend on changed files. |
-| Outstanding | Human playtests, Windows 10 coverage, hosted ZIP verification and a real release notification. No release has been published. |
+| Outstanding | Human results, Windows 10 coverage, a verified Actions ZIP and a live stable update notice. The public prerelease does not trigger the notice. |
 
 ## Next actions
 
-1. [TM-004](https://github.com/Bin2hellnbak/Titanium-Man/issues/5) is assigned to Bin2hellnbak (Codex). The [first automatic run](https://github.com/Bin2hellnbak/Titanium-Man/actions/runs/52828023892) stopped before export at the Unity Personal check. An account holder must configure Actions secrets privately. Follow the runbook, then verify the latest main and a trusted manual branch. Link the successful downloads here.
-2. Give both testers the same ZIP. Record ID, OS and results in the issue. Use the Playtest bug form for each reproducible defect.
+1. For [TM-003](https://github.com/Bin2hellnbak/Titanium-Man/issues/4), Bin2hellnbak (Codex) documented the verified download on `docs/tm-003-playtest-download`. Give both testers the ZIP above and confirm ID `local-2e8c2c4f4934`. Record the OS and results in the issue. Use the Playtest bug form for each reproducible defect.
+2. [TM-004](https://github.com/Bin2hellnbak/Titanium-Man/issues/5) is assigned to Bin2hellnbak (Codex). The [Actions retry](https://github.com/Bin2hellnbak/Titanium-Man/actions/runs/52829245944/attempts/2) passed the configuration check but Unity rejected sign-in before export. Once the account holder checks Unity sign-in privately, verify the latest main and a trusted manual branch. Link the successful downloads here.
 3. At the first approved stable release, verify the notice and exact previous-build patch in [TM-005](https://github.com/Bin2hellnbak/Titanium-Man/issues/6). Do not publish a release solely to test it.
 
 For the next handover, preserve other contributors' entries. Include the issue, owner, branch, files changed, test evidence and next action. Keep secrets and private logs out of this public repository.

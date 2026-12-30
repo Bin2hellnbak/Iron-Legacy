@@ -6,12 +6,14 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ### Added
 
-- Offline Unity 6 checkpoint trial for Windows x64 with keyboard and mouse controls, a timer, restart and a persistent local best time.
 - Windows packaging checks and a [playtest guide](PLAYTESTING.md) for downloading, reporting bugs and retesting fixes.
 - GitHub task and bug forms plus a pull request checklist.
-- Launch-time update notices and verified file patches for compatible stable releases.
-- Windows build and release workflows. The first hosted export is waiting for Unity Personal configuration.
-
+- Windows build and release workflows with file patches for compatible stable releases. The first successful hosted export is pending.
 - Shared development rules for Codex and Claude, with a task board and handover to coordinate ownership across branches (TM-001).
 - A project setup guide, game design questions and a roadmap for the first decisions (TM-001).
 - Git exclusions for common local environment files and private keys.
+
+## [Windows Playtest 1](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.0-playtest.1) · 30 December 2026
+
+- Published the standalone Windows x64 checkpoint trial as a prerelease. Build `local-2e8c2c4f4934` includes keyboard and mouse controls, a timer, restart and a persistent local best time.
+- The game checks for newer stable releases at launch. Offline play remains available.

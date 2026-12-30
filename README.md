@@ -8,7 +8,9 @@ We are using **Unity 6 and C#** to build a standalone game for **Windows 10 and 
 
 ## Play on Windows
 
-See [Playtesting](PLAYTESTING.md) for build availability, downloads and bug reports. Extract the entire ZIP and run `TitaniumMan.exe`. Players need neither Unity nor Git. Both testers should compare the first line of `VERSION.txt` before starting.
+**[Download Windows Playtest 1 (39.2 MiB)](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.0-playtest.1/TitaniumMan-Win64-local-2e8c2c4f4934.zip)**. Right-click the ZIP, choose **Extract All** and open **TitaniumMan.exe** in the extracted folder. Keep all the files together. No GitHub sign-in, Unity or Git installation is needed to play.
+
+Both testers should see `local-2e8c2c4f4934` in `VERSION.txt`. See [Playtesting](PLAYTESTING.md) for controls, updates and bug reports.
 
 ## Start here
 

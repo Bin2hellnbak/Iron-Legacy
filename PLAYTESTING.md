@@ -1,17 +1,21 @@
 # Windows playtesting
 
-## Build status
+## Playtest 1
 
-The local prototype `local-2e8c2c4f4934` passed automated checks on Windows 11 x64. A successful GitHub Actions download, Windows 10 testing and human playtests are still pending. Until a hosted run succeeds, share the same locally verified ZIP with the other tester. No Unity installation is required to play.
+[Download Windows Playtest 1](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.0-playtest.1/TitaniumMan-Win64-local-2e8c2c4f4934.zip) and [extract and play](#extract-and-play). Both testers can use this link without signing in or installing Unity. Select the game ZIP under **Assets** on the [prerelease page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.0-playtest.1) if you need the checksum. The source code archives do not contain a playable game.
+
+The public download matched the locally built ZIP for `local-2e8c2c4f4934`. Automated checks passed on Windows 11 x64. Windows 10 coverage, human test results and the first successful GitHub Actions export are still pending.
 
 ## Get the same build
+
+For Playtest 1, use the direct link above. For future GitHub Actions builds, follow these steps once a run succeeds.
 
 1. Sign in to GitHub and open [Actions](https://github.com/Bin2hellnbak/Titanium-Man/actions). Choose [Windows playtest](https://github.com/Bin2hellnbak/Titanium-Man/actions/workflows/windows.yml).
 2. Select **Branch → main** and **Status → Success**. Open the newest successful run for the revision you want. Check its commit. A newer failed run means the latest successful download may contain older code.
 3. On the run summary, scroll to **Artifacts**. Download **TitaniumMan-Win64-…zip**. Ignore anything marked `internal-unverified`. If the ZIP is missing or expired, request another run.
 4. Send the exact run URL and ZIP name to the other tester. Use the same run and attempt. Compare the ID on the first line of `VERSION.txt` after extraction. A branch name alone can point to different versions.
 
-For a stable version, open [Releases](https://github.com/Bin2hellnbak/Titanium-Man/releases). Expand **Assets** and choose the full **TitaniumMan-Win64** ZIP for a fresh install. The source code archives do not contain a playable game.
+For a stable version, open [Releases](https://github.com/Bin2hellnbak/Titanium-Man/releases). Expand **Assets** and choose the full **TitaniumMan-Win64** ZIP for a fresh install.
 
 ## Request a build
 
