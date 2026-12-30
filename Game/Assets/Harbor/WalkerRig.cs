@@ -120,7 +120,7 @@ namespace Titanium.Harbor
         }
 
         public void Animate(Vector3 move, bool grounded, float vertical, float dt,
-            float heading, float yawRate, float braking)
+            float heading, float yawRate, float braking, float flightBank = 0, bool flying = false)
         {
             elapsed += dt;
             root.rotation = Quaternion.Euler(0, heading, 0);
@@ -158,13 +158,15 @@ namespace Titanium.Harbor
             float height = .927f + .0035f * breath - weight * sink - .043f * brake - (.103f+.018f*power)*landing
                 - .073f*bend - power*(.008f+.008f*weight*rise) + air*.018f;
             float lean = turn * (4 + 7 * run)*(1-.27f*power);
+            float bank = flying ? flightBank : 0;
+            float flightPose = flying ? 1 : 0;
             float idle = Mathf.Sin(elapsed * 1.23f) * (1 - weight)*(1-.85f*power);
             bone[0].localPosition = new Vector3(-.023f * sway + .009f * idle, height, -.015f - .033f * brake - .037f*(landing+bend));
-            bone[0].localRotation = Quaternion.Euler(0, 6 * swing + 3 * turn, -2.4f * sway - .18f * lean);
-            bone[1].localRotation = Quaternion.Euler(drive * (3 + run * 10) - 6 * brake + 14*landing+12*bend + (9-4*run)*Jump.Tuck + 2*power,
-                -8 * swing + 6 * turn, 3 * sway - .5f * lean);
-            bone[2].localRotation = Quaternion.Euler(-.8f * breath + 3 * air, -7 * swing + 6 * turn + idle,
-                -1.3f * sway - .32f * lean);
+            bone[0].localRotation = Quaternion.Euler(-5 * flightPose, 6 * swing + 3 * turn, -2.4f * sway - .18f * lean + bank * .18f);
+            bone[1].localRotation = Quaternion.Euler(drive * (3 + run * 10) - 6 * brake + 14*landing+12*bend + (9-4*run)*Jump.Tuck + 2*power - 18*flightPose,
+                -8 * swing + 6 * turn, 3 * sway - .5f * lean + bank * .42f);
+            bone[2].localRotation = Quaternion.Euler(-.8f * breath + 3 * air - 12*flightPose, -7 * swing + 6 * turn + idle,
+                -1.3f * sway - .32f * lean + bank * .4f);
             bone[3].localRotation = Quaternion.Euler(-8 * run, 4 * swing + 6 * turn, .3f * lean);
             bone[4].localRotation = Quaternion.Euler(.76f * breath - 3 * run, 4 * swing + 7 * turn + 3 * idle, .24f * lean);
 
@@ -177,11 +179,14 @@ namespace Titanium.Harbor
                 float counter = Mathf.Cos(Tau * (phase - .045f)) * drive;
                 float follow = Mathf.Cos(Tau * (phase - .092f)) * drive;
                 float lift = (2 + 3*weight + 3*power + 4*brake + air*(14-5*power)) * s;
+                lift = Mathf.Lerp(lift, -s * 20, flightPose);
                 // A powered shoulder spends longer at the limits of travel, while
                 // the elbow follows it through a shorter, more deliberate arc.
                 counter = Mathf.Lerp(counter, counter*(1.26f-.26f*counter*counter), power);
                 float arm = counter*(19+14*run)*(1-.19f*power) + run*6 + weight*3 + breath;
+                arm = Mathf.Lerp(arm, -48, flightPose);
                 float elbow = -3-weight*10-run*44 + follow*(4+run*4)*(1-.6f*power) - 5*power;
+                elbow = Mathf.Lerp(elbow, -24, flightPose);
                 float lead = s*Jump.Lead*Jump.Forward;
                 float reach = Mathf.Lerp(16,-31,Jump.Rise) + lead*(26+12*Jump.Tuck) - 9*Jump.Tuck;
                 arm = Mathf.Lerp(arm,reach,air) + 23*bend + 13*landing;

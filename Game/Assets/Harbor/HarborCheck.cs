@@ -303,6 +303,25 @@ namespace Titanium.Harbor
                 Expect(peak>.92f && load>.65f && tuck>.9f && impactMax>.8f &&
                     p.Body.isGrounded && p.Rig.Jump.Impact<.01f,"jump and settle "+outfit);
             }
+            // Flight is suit-gated, momentum-led and returns to the ground controller cleanly.
+            p.Respawn();
+            if (!suit.Equipped) suit.Toggle();
+            p.ToggleFlight();
+            Expect(p.Flying, "suit flight engages");
+            Vector3 flightStart = p.transform.position;
+            for (int i=0;i<90;i++) p.Simulate(Vector2.up,false,false,1/60f,true,false);
+            Expect(p.Flying && p.transform.position.y > flightStart.y + 1.2f &&
+                p.transform.position.z > flightStart.z + .5f, "powered climb and forward flight");
+            Vector3 bankStart = p.transform.position;
+            for (int i=0;i<45;i++) p.Simulate(Vector2.right,true,false,1/60f,false,false);
+            Expect(p.Flying && p.transform.position.x > bankStart.x + .25f, "lateral flight steering");
+            for (int i=0;i<120;i++) p.Simulate(Vector2.zero,false,false,1/60f,false,false);
+            Expect(Mathf.Abs(p.transform.position.y - (bankStart.y + 1.2f)) < 8f, "stabilised flight drift");
+            p.ToggleFlight();
+            Expect(!p.Flying, "flight disengages");
+            suit.Toggle();
+            p.ToggleFlight();
+            Expect(!p.Flying, "flight blocked without suit");
             if(!failed) Debug.Log("TM_SMOKE_PASS "+p.BuildId);
             Application.Quit(failed ? 1 : 0);
         }
