@@ -2,6 +2,8 @@
 
 These rules apply to both developers' AI assistants across the repository. Use the same task IDs, ownership records and review process regardless of which assistant is working.
 
+The director has authorized each assistant to finish its own routine, tested changes through a pull request. Handle GitHub, tests and coordination for the developers. They can describe a change or report a bug in chat. Tell them what changed, what to try and any decision only they can make.
+
 ## Before every task
 
 1. Check `git status --short --branch` and run `git fetch origin`. Review recent commits, remote branches, [open issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) and [open pull requests](https://github.com/Bin2hellnbak/Titanium-Man/pulls), including drafts. If using GitHub directly, read the current branch heads and compare them with the revision you plan to edit.
@@ -35,4 +37,15 @@ These rules apply to both developers' AI assistants across the repository. Use t
 2. Update the [task board](TASKS.md) and [handover](HANDOVER.md). Update setup instructions, design decisions, priorities and the changelog when those change. Keep other owners' entries intact.
 3. Review the staged files with `git diff --cached` and `git diff --cached --check`. Make descriptive commits, for example `Record the approved player experience (TM-002)`.
 4. Fetch again before review. Compare against the latest base and check for new overlap. Integrate compatible changes on your branch and rerun affected checks. If the remote branch has advanced, inspect the new work before publishing.
-5. Push only the task branch. Open a pull request into `main` or mark the existing draft ready. Link its issue. Include the task ID, what changed, exact test results, untested areas and decisions needed. Leave the merge to the reviewers unless explicitly asked to merge. For a reported bug, link the fixed build for retesting and keep the issue open until the original steps pass.
+5. Push only the task branch. Open a pull request into `main` or mark the existing draft ready. Link its issue. Include the task ID, what changed, exact test results, untested areas and decisions needed. For a reported bug, link the fixed build for retesting and keep the issue open until the original steps pass.
+
+## Routine merges
+
+Each assistant may merge its own routine pull request without asking a developer to click Merge. Examples include documentation, small fixes and implementation within an approved design. This permission applies to the assistant's own work in the current task, even when both assistants can write to the repository.
+
+1. Confirm ownership, read the entire diff and check the latest comments, reviews and branch state. Respect required reviews, unresolved objections and repository protections. Leave drafts and other contributors' pull requests alone.
+2. Require passing checks appropriate to the change. For documentation, verify the instructions, links and diff. For gameplay, test the affected behaviour on the proposed revision. If Unity is unavailable, record the branch and commit in the issue and arrange a build or test with the other assistant. Keep the pull request open while necessary evidence is missing.
+3. Immediately before merging, confirm that the tested commit is still the pull request head, the base is current, and there are no conflicts or failed or pending required checks. If the diff changed, review and test again. Use GitHub's expected head SHA when available. Never bypass a protection.
+4. Merge the eligible pull request through GitHub and verify the result on `main`. Check the post-merge build separately. Investigate a failure and report the exact blocker. A merged pull request alone does not establish that a playable ZIP exists.
+
+Pause for a human decision on major design or architecture changes, risky edits to someone else's work, credentials or permission changes, destructive operations and public releases. If a tool lacks permission, explain the single missing action. Never tell a developer to approve an unfamiliar prompt.
