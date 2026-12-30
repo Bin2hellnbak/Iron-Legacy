@@ -13,6 +13,11 @@ Record changes that matter to players or collaborators. Keep pending entries und
 - A project setup guide, game design questions and a roadmap for the first decisions (TM-001).
 - Git exclusions for common local environment files and private keys.
 
+## v0.1.3 · 30 December 2026
+
+- Press **T** or **X / Square** to equip or remove the new metallic armour, even while moving.
+- Choose from eight shell and trim colours in the pause menu. Your choice is saved locally for the next time you equip the suit.
+
 ## v0.1.2 · 30 December 2026
 
 - Repaired the stretched triangles under both hands and rebuilt the wrists and shirt cuffs.

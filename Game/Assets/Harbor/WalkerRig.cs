@@ -18,7 +18,9 @@ namespace Titanium.Harbor
         public float Stride => Mathf.Repeat(cycle * 2, 1);
         public Vector3 Heel(int foot) => bone[11 + 8 * foot].TransformPoint(0, -.098f, -.057f);
 
-        public WalkerRig(Transform player)
+        public Armour Outfit { get; }
+
+        public WalkerRig(Transform player, bool testing)
         {
             root = new GameObject("Walker").transform;
             root.SetParent(player, false);
@@ -41,7 +43,7 @@ namespace Titanium.Harbor
                 Joint(k+7, k+6, side+"toe", .19f*s, .052f, .081f);
             }
             renderer = root.gameObject.AddComponent<SkinnedMeshRenderer>();
-            renderer.sharedMesh = ReadMesh();
+            renderer.sharedMesh = ReadMesh("Walker");
             renderer.bones = bone;
             renderer.rootBone = bone[0];
             renderer.localBounds = new Bounds(Vector3.zero, new Vector3(2.5f, 2.8f, 2.5f));
@@ -49,6 +51,8 @@ namespace Titanium.Harbor
             suit.mainTexture = Resources.Load<Texture2D>("Harbor/Tailoring");
             suit.SetFloat("_Smoothness", .21f);
             renderer.sharedMaterial = suit;
+            // Capture both bind poses before the first animation tick.
+            Outfit = new Armour(renderer, ReadMesh("Armour"), testing);
         }
 
         void Joint(int index, int parent, string name, float x, float y, float z)
@@ -59,9 +63,9 @@ namespace Titanium.Harbor
             if (parent >= 0) t.SetParent(bone[parent], true);
         }
 
-        Mesh ReadMesh()
+        Mesh ReadMesh(string resource)
         {
-            using var reader = new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("Harbor/Walker").bytes));
+            using var reader = new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("Harbor/"+resource).bytes));
             int n = reader.ReadInt32(), count = reader.ReadInt32();
             var positions = new Vector3[n];
             var normals = new Vector3[n];
@@ -84,7 +88,7 @@ namespace Titanium.Harbor
                 };
             for (int i = 0; i < count; i++) triangles[i] = reader.ReadInt32();
             for (int i = 0; i < bone.Length; i++) bind[i] = bone[i].worldToLocalMatrix * root.localToWorldMatrix;
-            var mesh = new Mesh { name = "Suited walker", indexFormat = IndexFormat.UInt32,
+            var mesh = new Mesh { name = resource, indexFormat = IndexFormat.UInt32,
                 vertices = positions, normals = normals, uv = uv, triangles = triangles, bindposes = bind, boneWeights = weights };
             mesh.RecalculateTangents();
             return mesh;

@@ -52,6 +52,23 @@ namespace Titanium.Harbor
             for(int surface=0;surface<3;surface++)
             for(int variant=0;variant<6;variant++)
                 Expect(HarborAudio.Take((Surface)surface,variant)!=null,"footstep sample");
+            var suit=p.Rig.Outfit;
+            Expect(!suit.Equipped && suit.Shell==0 && suit.Trim==1,"street outfit and default paints");
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.W,Key.T));
+            yield return null;
+            yield return null;
+            Expect(suit.Equipped && skin.sharedMesh!=mesh && skin.sharedMesh.bindposes.Length==21 &&
+                skin.sharedMesh.triangles.Length==30000 && skin.sharedMaterial.GetTexture("_Relief") &&
+                skin.sharedMaterial.GetTexture("_Alloy") && skin.sharedMaterial.GetTexture("_Plate") &&
+                skin.sharedMaterial.GetTexture("_Sky"),"armour and metal maps");
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.W,Key.C));
+            yield return null;
+            yield return null;
+            Expect(suit.Shell==1 && suit.Trim==1,"keyboard shell paint");
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.W,Key.G));
+            yield return null;
+            yield return null;
+            Expect(suit.Trim==2 && suit.Shell==1,"keyboard trim paint");
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.W));
             for(int i=0;i<12;i++) yield return null;
             Expect(p.transform.position.z>HarborWalk.Spawn.z,"keyboard movement");
@@ -60,11 +77,30 @@ namespace Titanium.Harbor
             yield return null;
             yield return null;
             Expect(p.FirstPerson,"camera switch");
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));
+            yield return null;
+            yield return null;
+            Expect(!suit.Equipped && skin.sharedMesh==mesh &&
+                skin.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly,"unequip in first person");
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.Start));
             yield return null;
             yield return null;
             Expect(p.Paused,"pause");
             Vector3 frozen=p.transform.position;
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));
+            yield return null;
+            yield return null;
+            Expect(suit.Equipped && suit.Shell==1 && suit.Trim==2 &&
+                skin.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly,"outfit restored while paused");
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.DpadRight));
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.DpadLeft));
+            yield return null;
+            yield return null;
+            Expect(suit.Shell==2 && suit.Trim==3 && p.Paused,"gamepad paint channels");
+            suit.Paint(Armour.Palette.Length,Armour.Palette.Length);
+            Expect(suit.Shell==0 && suit.Trim==0,"palette wraps");
             InputSystem.QueueStateEvent(pad,new GamepadState { leftStick=Vector2.right });
             yield return null;
             yield return null;
@@ -84,7 +120,8 @@ namespace Titanium.Harbor
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.V));
             yield return null;
             yield return null;
-            Expect(!p.FirstPerson,"third person");
+            Expect(!p.FirstPerson && suit.Equipped &&
+                skin.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.On,"armour visible in third person");
             InputSystem.RemoveDevice(keys);
             InputSystem.RemoveDevice(pad);
             p.Respawn();
