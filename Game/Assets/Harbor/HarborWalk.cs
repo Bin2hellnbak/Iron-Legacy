@@ -83,6 +83,9 @@ namespace Titanium.Harbor
             transform.position = Spawn;
             Body.enabled = true;
             velocity = Vector3.zero;
+            flying = false;
+            flightVelocity = Vector3.zero;
+            flightBank = 0;
             vertical = grace = buffered = bob = heading = turnRate = 0;
             pivoting = false;
             sprinting = false;
@@ -140,6 +143,7 @@ namespace Titanium.Harbor
         {
             sound?.StopServo();
             Rig.Outfit.Toggle();
+            if (!Rig.Outfit.Equipped) { flying = false; flightVelocity = Vector3.zero; flightBank = 0; }
             menu.ShowFinish();
         }
 
