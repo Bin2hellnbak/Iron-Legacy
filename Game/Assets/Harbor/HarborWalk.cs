@@ -147,6 +147,24 @@ namespace Titanium.Harbor
             menu.ShowFinish();
         }
 
+        public void ToggleFlight()
+        {
+            if (!Rig.Outfit.Equipped) return;
+            flying = !flying;
+            if (flying)
+            {
+                vertical = 0;
+                flightVelocity = velocity;
+                flightVelocity.y = Mathf.Max(0, flightVelocity.y);
+            }
+            else
+            {
+                vertical = Mathf.Max(vertical, -1.5f);
+                flightVelocity = Vector3.zero;
+                flightBank = 0;
+            }
+        }
+
         public void ChangeVisor()
         {
             if (Rig.Outfit.Equipped && Rig.Visor.Toggle()) sound?.Servo(Rig.Visor);
@@ -193,12 +211,7 @@ namespace Titanium.Harbor
             }
             if (Paused) { menu.Navigate(kb, pad); return; }
             if (kb?.vKey.wasPressedThisFrame == true || pad?.buttonNorth.wasPressedThisFrame == true) ToggleView();
-            if (suit.Equipped && (kb?.fKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true))
-            {
-                flying = !flying;
-                if (flying) { vertical = 0; flightVelocity = velocity + Vector3.up * Mathf.Max(0, vertical); }
-                else { vertical = Mathf.Max(vertical, -1.5f); flightVelocity = Vector3.zero; }
-            }
+            if (kb?.fKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true) ToggleFlight();
             if (kb?.rKey.wasPressedThisFrame == true || pad?.selectButton.wasPressedThisFrame == true)
             { Respawn(); return; }
             if (kb?.f1Key.wasPressedThisFrame == true || pad?.dpad.up.wasPressedThisFrame == true) menu.Hints();
