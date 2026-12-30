@@ -12,6 +12,9 @@ namespace Titanium.Harbor
         readonly SkinnedMeshRenderer renderer;
         float cycle, elapsed, speed, weight, air;
         const float Tau = 2 * Mathf.PI;
+        public int Contact { get; private set; }
+        public float Stride => Mathf.Repeat(cycle * 2, 1);
+        public Vector3 Ankle(int foot) => bone[11 + 8 * foot].position;
 
         public WalkerRig(Transform player)
         {
@@ -106,7 +109,14 @@ namespace Titanium.Harbor
             air = Mathf.Lerp(air, grounded ? 0 : 1, response);
             float run = Mathf.SmoothStep(0,1,Mathf.InverseLerp(2.15f, 5.4f, speed));
             float stride = Mathf.Lerp(1.70f, 3.14f, run);
+            float previous=cycle;
             cycle = Mathf.Repeat(cycle + dt * speed / stride * (1 - air), 1);
+            Contact=-1;
+            if (grounded && move.sqrMagnitude>.06f && air<.16f)
+            {
+                if (previous<.5f && cycle>=.5f) Contact=1;
+                else if (cycle<previous) Contact=0;
+            }
             float breath = Mathf.Sin(2.13f * elapsed);
             float swing = Mathf.Cos(Tau * cycle) * weight;
             float sway = Mathf.Sin(Tau * cycle) * weight;

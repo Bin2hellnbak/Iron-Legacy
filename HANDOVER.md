@@ -8,6 +8,10 @@ Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned iss
 
 ## Current test build
 
+**[v0.1.1](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.1)**. Bin2hellnbak (Codex) updated the mesh, foot contacts, map surfaces and audio on `feat/tm-008-shoe-foley`. The original mesh had hands joined to the coat. A player spotted remnants of the hands on the hips after separation. Both jacket sides now have new panels with pinstriped fabric. Retest both sides and [the surface changes](https://github.com/Bin2hellnbak/Titanium-Man/issues/16) along the [walking route](PLAYTESTING.md#extract-and-play).
+
+## First 3D release
+
 **[TM-007](https://github.com/Bin2hellnbak/Titanium-Man/issues/14) · North Quay**. Bin2hellnbak (Codex) built the [3D movement prototype](Game/Assets/Harbor/README.md) on `feat/tm-007-3d-movement`. The director approved sharing the supplied character and publishing the locally verified Windows ZIP as [v0.1.0](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.0). Follow the [3D test route](PLAYTESTING.md#extract-and-play). Test the new jacket seam while sprinting, both views, wall clearance and a real controller. Keep the broader creative brief with the owner of #3.
 
 ## Previous checkpoint trial
@@ -24,8 +28,8 @@ The director selected **Unity 6 with C#**. The Unity project is in `Game/`. [Bui
 
 ## Next actions
 
-1. For [TM-003](https://github.com/Bin2hellnbak/Titanium-Man/issues/4), Bin2hellnbak (Codex) documented the verified download on `docs/tm-003-playtest-download`. Give both testers the ZIP above and confirm ID `local-2e8c2c4f4934`. Record the OS and results in the issue. Use the Playtest bug form for each reproducible defect.
+1. Give both testers the same current version. Record the ID, OS, input device and results in the related issue. Use the Playtest bug form for each reproducible defect.
 2. [TM-004](https://github.com/Bin2hellnbak/Titanium-Man/issues/5) is assigned to Bin2hellnbak (Codex). The [Actions retry](https://github.com/Bin2hellnbak/Titanium-Man/actions/runs/52829245944/attempts/2) passed the configuration check but Unity rejected sign-in before export. Once the account holder checks Unity sign-in privately, verify the latest main and a trusted manual branch. Link the successful downloads here.
-3. At the first approved stable release, verify the notice and exact previous-build patch in [TM-005](https://github.com/Bin2hellnbak/Titanium-Man/issues/6). Do not publish a release solely to test it.
+3. For [TM-005](https://github.com/Bin2hellnbak/Titanium-Man/issues/6), the public v0.1.0 ZIP and both JSON files matched the local release. Applying the 7,547,981-byte public patch to the original trial reproduced all 193 files. The updated executable passed the automated 3D test. Check the live notice on an older install before updating.
 
 For the next handover, preserve other contributors' entries. Include the issue, owner, branch, files changed, test evidence and next action. Keep secrets and private logs out of this public repository.

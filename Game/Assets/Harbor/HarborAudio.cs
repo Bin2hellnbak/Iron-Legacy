@@ -4,23 +4,33 @@ namespace Titanium.Harbor
 {
     public sealed class HarborAudio : MonoBehaviour
     {
-        AudioSource steps;
-        AudioClip sole;
+        readonly AudioSource[] voices = new AudioSource[4];
+        readonly AudioClip[,] takes = new AudioClip[3,6];
+        readonly int[] previous = { -1, -1, -1 };
+        int voice;
+        float lastImpact=-1;
         readonly System.Random noise=new(75);
 
         void Awake()
         {
-            steps=gameObject.AddComponent<AudioSource>();
-            steps.playOnAwake=false;
-            sole=Clip("Heel and sole",.22f,false);
+            for(int i=0;i<voices.Length;i++)
+            {
+                voices[i]=gameObject.AddComponent<AudioSource>();
+                voices[i].playOnAwake=false;
+            }
+            for(int i=0;i<3;i++)
+            for(int j=0;j<6;j++) takes[i,j]=Take((Surface)i,j);
             AudioSource surf=gameObject.AddComponent<AudioSource>();
-            surf.clip=Clip("Shore wind",9,true);
+            surf.clip=Wind(9);
             surf.volume=.17f;
             surf.loop=true;
             surf.Play();
         }
 
-        AudioClip Clip(string title,float seconds,bool wind)
+        public static AudioClip Take(Surface surface,int index) =>
+            Resources.Load<AudioClip>("Harbor/"+surface+index);
+
+        AudioClip Wind(float seconds)
         {
             const int rate=24000;
             var samples=new float[(int)(seconds*rate)];
@@ -32,18 +42,28 @@ namespace Titanium.Harbor
                 low+=.16f*(n-low);
                 deep+=.047f*(low-deep);
                 float wave=Mathf.Sin(4*Mathf.PI*t/seconds);
-                samples[i]=wind ? (.25f*deep+.055f*low)*(.70f+.3f*wave)*Mathf.Clamp01(Mathf.Min(t,seconds-t)*5) :
-                    Mathf.Sin(528*t)*.29f*Mathf.Exp(-35*t)+low*.55f*Mathf.Exp(-26*t)+n*.09f*Mathf.Exp(-65*Mathf.Abs(t-.078f));
+                samples[i]=(.25f*deep+.055f*low)*(.70f+.3f*wave)*Mathf.Clamp01(Mathf.Min(t,seconds-t)*5);
             }
-            var clip=AudioClip.Create(title,samples.Length,1,rate,false);
+            var clip=AudioClip.Create("Shore wind",samples.Length,1,rate,false);
             clip.SetData(samples,0);
             return clip;
         }
 
-        public void Step(float force)
+        public void Step(Vector3 position,float force,bool landing)
         {
-            steps.pitch=.91f+(float)noise.NextDouble()*.18f;
-            steps.PlayOneShot(sole,.27f+force*.33f);
+            if (!landing && Time.unscaledTime-lastImpact<.14f) return;
+            lastImpact=Time.unscaledTime;
+            int surface=(int)Footing.Below(position);
+            int start=force>.71f?2:0;
+            int index=landing?5:start+noise.Next(3);
+            if(!landing && index==previous[surface]) index=start+(index-start+1)%3;
+            previous[surface]=index;
+            AudioSource source=voices[voice++ % voices.Length];
+            source.clip=takes[surface,index];
+            source.volume=landing?.72f:Mathf.Lerp(.28f,.58f,force);
+            source.pitch=(landing?.93f:.96f+force*.06f)+(float)noise.NextDouble()*.045f;
+            source.panStereo=Mathf.Clamp(Vector3.Dot(position-transform.position,Camera.main.transform.right)*.45f,-.15f,.15f);
+            source.Play();
         }
     }
 }

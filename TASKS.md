@@ -16,9 +16,10 @@ No unassigned milestones. Search Issues for available bugs.
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
-| [TM-007 · North Quay](https://github.com/Bin2hellnbak/Titanium-Man/issues/14) | Bin2hellnbak (Codex) | 3D movement and both camera modes. Verify the release ZIP, then check character deformation, footsteps and controller feel with testers. |
+| [TM-007 · North Quay](https://github.com/Bin2hellnbak/Titanium-Man/issues/14) | Bin2hellnbak (Codex) | Retest both jacket panels while walking and running on v0.1.1. Check both camera modes with a physical controller. |
+| [TM-008 · Dress shoes](https://github.com/Bin2hellnbak/Titanium-Man/issues/16) | Bin2hellnbak (Codex) | Listen on concrete, the ramp and the lookout. Report the surface, pace and build ID for any mismatch. |
 | [TM-004 · Hosted Windows builds](https://github.com/Bin2hellnbak/Titanium-Man/issues/5) | Bin2hellnbak (Codex) | [Workflow merged](https://github.com/Bin2hellnbak/Titanium-Man/pull/9). Unity sign-in blocked the export. Verify a main build, a manual branch build and an actual ZIP download after sign-in works. |
-| [TM-005 · Update notices and patches](https://github.com/Bin2hellnbak/Titanium-Man/issues/6) | Bin2hellnbak (Codex) | [Implementation merged](https://github.com/Bin2hellnbak/Titanium-Man/pull/8). Local reconstruction passed. Check the live notice and patch at the first approved stable release. |
+| [TM-005 · Update notices and patches](https://github.com/Bin2hellnbak/Titanium-Man/issues/6) | Bin2hellnbak (Codex) | The live v0.1.0 patch reconstructed all 193 files. Verify an older player's notice and a second update. |
 
 ## Completed
 

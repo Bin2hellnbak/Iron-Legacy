@@ -94,9 +94,9 @@ namespace Titanium.Harbor
             {
                 float x=player.Paused?512:34;
                 string text=pad?"LS  Move     RS  Look     RT / L3  Run     A  Jump     Y  View     Menu  Pause":
-                    "WASD  Move     Mouse  Look     Shift  Run     Space  Jump     V  View     Esc  Pause";
+                    "WASD  Move    Mouse  Look    Shift  Run    Space  Jump    V  View    Esc  Pause";
                 Fill(new(x,h-76,704,42),ink);
-                Type(new(x+15,h-76,685,42),text,16,Color.white,true);
+                Type(new(x+15,h-76,685,42),text,15,Color.white,true);
             }
             if (player.Notice!=null)
             {
