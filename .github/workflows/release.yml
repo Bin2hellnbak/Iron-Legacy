@@ -1,0 +1,82 @@
+name: Publish verified Windows release
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful main Windows playtest run ID
+        required: true
+        type: string
+      tag:
+        description: New release tag such as v0.1.0
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ inputs.run_id }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Identify the exact successful main artifact
+        id: selected
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[1-9][0-9]*$ && "$TAG" =~ ^v[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}$ ]]
+          path="repos/$GH_REPO/actions/runs/$RUN"
+          result=$(gh api "$path")
+          jq -e --arg repo "$GH_REPO" '.head_repository.full_name == $repo and .head_branch == "main" and .path == ".github/workflows/windows.yml" and (.event == "push" or .event == "workflow_dispatch") and .conclusion == "success"' <<< "$result" >/dev/null
+          sha=$(jq -r .head_sha <<< "$result")
+          attempt=$(jq -r .run_attempt <<< "$result")
+          name="TitaniumMan-Win64-${sha:0:12}-$RUN-$attempt.zip"
+          digest=$(gh api "$path/artifacts?per_page=100" | jq -er --arg name "$name" '.artifacts[] | select(.name == $name and .expired == false) | .digest')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "digest=${digest#sha256:}" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          name: ${{ steps.selected.outputs.name }}
+          skip-decompress: true
+      - name: Verify the original ZIP and compare the last release
+        env:
+          ZIP: ${{ steps.selected.outputs.name }}
+          SHA: ${{ steps.selected.outputs.sha }}
+          DIGEST: ${{ steps.selected.outputs.digest }}
+        run: |
+          set -euo pipefail
+          echo "$DIGEST  $ZIP" | sha256sum --check
+          unzip -p "$ZIP" VERSION.txt | tr -d '\r' | grep -Fx "Commit $SHA"
+          prior=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
+          args=()
+          if [[ -n "$prior" ]]; then
+            gh release download "$prior" --pattern inventory.json
+            args=(-PreviousInventory inventory.json)
+          fi
+          pwsh -NoProfile -File Tools/New-Update.ps1 -Zip "$ZIP" -Tag "$TAG" "${args[@]}"
+      - name: Publish the approved version
+        env:
+          ZIP: ${{ steps.selected.outputs.name }}
+          SHA: ${{ steps.selected.outputs.sha }}
+          DIGEST: ${{ steps.selected.outputs.digest }}
+        run: |
+          set -euo pipefail
+          if gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "::error::This tag already exists. Choose a new version."
+            exit 1
+          fi
+          gh release create "$TAG" "$ZIP" release-files/* --target "$SHA" --title "Titanium Man $TAG" \
+            --notes "Windows x64. Extract the full TitaniumMan ZIP and run TitaniumMan.exe. If your VERSION.txt matches a Patch-from ZIP, you can extract that smaller ZIP over a copy of your old folder instead. Ignore the JSON files. Build $RUN from $SHA. SHA256 $DIGEST."
