@@ -10,3 +10,22 @@
 *.pfx
 id_rsa
 id_ed25519
+*.ulf
+*.alf
+
+# Windows players and distributable archives
+*.exe
+*.pdb
+TitaniumMan-*.zip
+Patch-from-*.zip
+/release-files/
+/[Bb]uild/
+/[Bb]uilds/
+/[Aa]rtifacts/
+/[Dd]ist/
+
+# Local IDE state
+.vs/
+.idea/
+*.suo
+*.user

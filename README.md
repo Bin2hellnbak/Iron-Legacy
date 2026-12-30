@@ -4,7 +4,11 @@ Titanium Man is a game in early planning. Two developers and their AI assistants
 
 ## Current state
 
-The first decision is what the player should experience. The genre, mechanics, target platforms and engine are open. There is no game build to run yet.
+We are using **Unity 6 and C#** to build a standalone game for **Windows 10 and 11 x64**. A temporary checkpoint course tests the controls, best-time saving and Windows packaging. The final genre and gameplay are open.
+
+## Play on Windows
+
+See [Playtesting](PLAYTESTING.md) for build availability, downloads and bug reports. Extract the entire ZIP and run `TitaniumMan.exe`. Players need neither Unity nor Git. Both testers should compare the first line of `VERSION.txt` before starting.
 
 ## Start here
 
@@ -12,7 +16,7 @@ The first decision is what the player should experience. The genre, mechanics, t
 - **Joining development?** Read the [shared rules](AGENTS.md), [handover](HANDOVER.md) and [task board](TASKS.md) before claiming work. [Claude instructions](CLAUDE.md) point to the same rules.
 - **Reviewing progress?** See the [roadmap](ROADMAP.md), [changelog](CHANGELOG.md) and [open pull requests](https://github.com/Bin2hellnbak/Titanium-Man/pulls).
 
-## Get a local copy
+## Get a local source copy
 
 Install [Git](https://git-scm.com/downloads). A GitHub account with write access is needed to publish a branch to this repository. No engine or additional tools are required to read or edit the documents.
 
@@ -33,10 +37,12 @@ git branch --remotes
 
 Read the shared files at the latest `origin/main` and check open work on GitHub. A fetch updates your view of GitHub without changing the files in front of you. For example, `git show origin/main:TASKS.md` shows the shared board.
 
-Once the task is clear and the working tree is clean, follow the [branch and claim process](AGENTS.md#claim-a-task). The assistant handles the branch, tests and pull request.
+Once the task is clear and the working tree is clean, follow the [branch and claim process](AGENTS.md#claim-a-task). The assistant handles the branch, tests and pull request. Use [GitHub Issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) for assignments and bug reports.
+
+## Open the project or build locally
+
+For editor work, use Unity Hub to open `Game/` with Unity **6000.7.1f1** and Windows x64 Mono support. Open `Assets/Scenes/SampleScene.unity` and press Play. The temporary course starts at runtime. Use the [Windows build runbook](Tools/README.md) for the command line, package checks, Unity Personal setup and release promotion. A collaborator without Unity can work on source files and request a hosted test build once configured.
 
 ## Check a documentation change
 
 Preview the changed Markdown, verify its links, and confirm that task ownership and decisions match the handover. Run `git diff --cached --check` after staging the intended files. Include the checks and any gaps in the pull request.
-
-When a toolchain is approved, add its versions, installation steps, run command and tests here with the first runnable project.

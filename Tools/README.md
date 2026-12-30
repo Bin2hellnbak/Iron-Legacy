@@ -31,3 +31,9 @@ Only people trusted with build credentials should have write access. Review all 
 - In a failed run, open the red job and its first failed step. Check license configuration, the first compiler error, export paths and the player log. Rerun all jobs after correcting the problem. Ignore the short-lived internal transfer file. Only the final ZIP is for players.
 - Verify the downloadable ZIP and record the run URL, ID and actual playtest results. Keep failed or missing downloads open in Issue #5.
 - Only after explicit release approval, use **Actions → Publish verified Windows release → Run workflow** on `main`. Enter the numeric run ID from the tested main run URL and a new tag such as `v0.1.0`. The job checks origin, workflow, success, version and SHA256 before attaching the same ZIP to a GitHub Release. No rebuild occurs. Use the release link for players outside the team.
+
+## Small updates
+
+The release job reads the previous release's file hashes from `inventory.json`. For the first release it uses [the local test build inventory](initial-inventory.json). This avoids downloading the previous game to compute changes. The full ZIP remains available for clean installs. `Tools/New-Update.ps1` stages changed files only, checks their combined hashes against the new inventory and omits the patch if files disappeared or it saves less than 20 percent.
+
+The player reads only `update.json` when it starts. It compares the source timestamp and commit with `VERSION.txt`, waits at most five seconds per request in the background and opens only the official release page on a click. Keep the metadata and full player together on the same release. A missing or expired test artifact needs a fresh run before promotion.

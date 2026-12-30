@@ -1,29 +1,29 @@
 # Shared task board
 
-Check the [open pull requests](https://github.com/Bin2hellnbak/Titanium-Man/pulls) and [issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) before claiming a row. A claim may be visible on GitHub before this file changes on `main`. Follow [AGENTS.md](AGENTS.md#claim-a-task) if claims overlap.
+[GitHub Issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) is the live record for assignments and bugs. This board summarizes milestones. Check [open pull requests](https://github.com/Bin2hellnbak/Titanium-Man/pulls) and follow [the claim process](AGENTS.md#claim-a-task) before editing. A live assignment takes priority over a stale row.
 
 ## Available
 
-| ID | Task | Acceptance check |
-| --- | --- | --- |
-| TM-002 | Gather the director's opening brief | The director confirms a plain-language summary in [GAME_DESIGN.md](GAME_DESIGN.md). Unanswered questions remain marked open. |
+| Task | Acceptance check |
+| --- | --- |
+| [TM-002 · Director brief](https://github.com/Bin2hellnbak/Titanium-Man/issues/3) | Confirm the player experience and an initial interaction in [GAME_DESIGN.md](GAME_DESIGN.md). Keep the temporary course separate. |
 
 ## Assigned
 
-No tasks are reserved.
+No reserved work outside the active issues below. Each developer claims their own work.
 
 ## In progress
 
-No active implementation tasks.
+| Task | Owner | Current state and next check |
+| --- | --- | --- |
+| [TM-004 · Hosted Windows builds](https://github.com/Bin2hellnbak/Titanium-Man/issues/5) | Bin2hellnbak (Codex) | [Workflow merged](https://github.com/Bin2hellnbak/Titanium-Man/pull/9). Unity credentials are pending. Verify a main build, a manual branch build and an actual ZIP download. |
+| [TM-005 · Update notices and patches](https://github.com/Bin2hellnbak/Titanium-Man/issues/6) | Bin2hellnbak (Codex) | [Implementation merged](https://github.com/Bin2hellnbak/Titanium-Man/pull/8). Local reconstruction passed. Check the live notice and patch at the first approved release. |
 
 ## Completed
 
-| ID | Outcome | Owner and branch | Verification |
-| --- | --- | --- | --- |
-| TM-001 | Establish shared documentation and a branch review process | Bin2hellnbak (Codex) · `docs/tm-001-collaboration` | Fresh checkout, branch workflow, ignore rules, document links and whitespace checked. |
+| Task | Owner | Verification |
+| --- | --- | --- |
+| [TM-001 · Collaboration and playtesting](https://github.com/Bin2hellnbak/Titanium-Man/issues/2) | Bin2hellnbak (Codex) | Shared guide, links, task forms, bug report fields and ignore rules checked on `docs/tm-001-windows-playtesting`. |
+| [TM-003 · Temporary Windows prototype](https://github.com/Bin2hellnbak/Titanium-Man/issues/4) | Bin2hellnbak (Codex) | [Source merged](https://github.com/Bin2hellnbak/Titanium-Man/pull/7). The local x64 ZIP passed startup, input, finish, timeout, reset and save checks on Windows 11. Human testing remains open. |
 
-## Updating this board
-
-Move the same row between sections and keep its ID. Add the owner, assistant and branch when assigned. Include the issue or pull request when available. For blocked work, record what is needed and who can unblock it under **In progress**.
-
-Move a row to **Completed** in the final tested revision of its pull request. This lets the shared board on `main` show completion when that revision merges. Until then, the pull request shows review status.
+Keep one row per milestone. Use issue numbers for individual bugs. When an owner changes, update GitHub first. Record the branch, acceptance check, blockers and verification in the issue and [handover](HANDOVER.md).
