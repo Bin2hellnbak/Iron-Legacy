@@ -106,6 +106,22 @@ namespace Titanium.Harbor
             }
             Expect(originalFace && faceCount>6000,"original face size and position");
             Expect(separated && maskCount>1000,"only the trim plate moves");
+            // The jaw should straddle the original facial midline. Detect a
+            // disconnected trim fragment or a fit that leaked onto other limbs.
+            float left=float.PositiveInfinity, right=float.NegativeInfinity;
+            var rest=new System.Collections.Generic.List<Vector3>();
+            skin.sharedMesh.GetUVs(1,rest);
+            bool fit=rest.Count==fitted.Length;
+            for (int i=0;i<fitted.Length;i++)
+            {
+                Vector3 v=fitted[i];
+                fit &= i<rest.Count && rest[i]==v && Mathf.Abs(v.z)<.24f &&
+                    Mathf.Abs(v.x)<.4f && v.y>=0 && v.y<1.94f;
+                if (skinning[i].boneIndex0!=21 || v.y>1.650f || uv[i].x<0) continue;
+                left=Mathf.Min(left,v.x);
+                right=Mathf.Max(right,v.x);
+            }
+            Expect(fit && right-left>.08f && Mathf.Abs((left+right)*.5f-.0027f)<.002f,"centred jaw and suit bounds");
             // The headless player can load assets but has no shader property bindings.
             bool graphics = SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null;
             void CheckMap(string property, string resource)
@@ -130,7 +146,14 @@ namespace Titanium.Harbor
             visor.Advance(.21f);
             Expect(panel.localPosition.z > shutPosition.z+.015f,"clear nose before lifting");
             visor.Advance(1);
-            Expect(!visor.Moving && Quaternion.Angle(panel.localRotation,Quaternion.identity)>85,"visor stowed");
+            float lift = Quaternion.Angle(panel.localRotation, Quaternion.identity);
+            Expect(!visor.Moving && lift > 44 && lift < 51, "visor half lift");
+            float lowest = float.PositiveInfinity;
+            Matrix4x4 toHead = skin.bones[4].worldToLocalMatrix * panel.localToWorldMatrix * skin.sharedMesh.bindposes[21];
+            for (int i=0; i<fitted.Length; i++)
+                if (skinning[i].boneIndex0==21)
+                    lowest = Mathf.Min(lowest, toHead.MultiplyPoint3x4(fitted[i]).y);
+            Expect(lowest > .088f, "raised edge above both eyes");
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.RightShoulder));
             yield return null;
             yield return null;
@@ -303,6 +326,47 @@ namespace Titanium.Harbor
                 Expect(peak>.92f && load>.65f && tuck>.9f && impactMax>.8f &&
                     p.Body.isGrounded && p.Rig.Jump.Impact<.01f,"jump and settle "+outfit);
             }
+            foreach (bool powered in new[]{false, true})
+            {
+                if (powered!=suit.Equipped) suit.Toggle();
+                foreach (int hz in new[]{30,60,120})
+                foreach (Vector2 next in new[]{Vector2.zero, Vector2.right, Vector2.down})
+                {
+                    p.Respawn();
+                    float dt=1f/hz;
+                    for (int i=0;i<hz;i++) p.Simulate(Vector2.up,true,false,dt);
+                    Vector3 start=p.transform.position;
+                    float drift=0;
+                    for (int i=0;i<hz/2;i++)
+                    {
+                        p.Simulate(next,true,false,dt);
+                        drift=Mathf.Max(drift,p.transform.position.z-start.z);
+                    }
+                    Vector3 delta=p.transform.position-start;
+                    string sample=$"{powered} {hz} Hz {next}";
+                    Expect(drift < .34f, "sprint traction "+sample);
+                    if (next==Vector2.down) Expect(delta.z<-.2f,"push off after pivot "+sample);
+                    if (next==Vector2.right) Expect(delta.x>1.2f,"sharp turn "+sample);
+                }
+            }
+            var baked=new Mesh();
+            var shell=skin.sharedMesh.GetTriangles(0);
+            float stretch=0;
+            p.Respawn();
+            for (int frame=1; frame<=72; frame++)
+            {
+                p.Simulate(Vector2.up,true,frame==36,1/60f);
+                if (frame%6!=0) continue;
+                skin.BakeMesh(baked);
+                var posed=baked.vertices;
+                for (int i=0;i<shell.Length;i++)
+                {
+                    int a=shell[i], b=shell[i%3==2 ? i-2 : i+1];
+                    stretch=Mathf.Max(stretch,Vector3.Distance(posed[a],posed[b])-Vector3.Distance(fitted[a],fitted[b]));
+                }
+            }
+            Destroy(baked);
+            Expect(stretch < .06f, "armour stretch in sprint and jump");
             // Flight is suit-gated, momentum-led and returns to the ground controller cleanly.
             p.Respawn();
             if (!suit.Equipped) suit.Toggle();

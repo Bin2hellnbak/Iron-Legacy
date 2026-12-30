@@ -47,11 +47,11 @@ namespace Titanium.Harbor
             float unlock = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.055f,.27f,travel));
             float lift = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.19f,.945f,travel));
             float settle = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.87f,1,travel));
-            // Break the seal along the face normal, clear the brow, then seat on the crown.
-            lid.localRotation = Quaternion.Euler(-88*lift + 1.6f*settle,0,0);
-            lid.localPosition = pivot + lid.localRotation*Vector3.forward*(.038f*unlock)
-                + new Vector3(0,.01f*lift-.023f*settle,-.021f*lift);
-
+            // Clear the seal before lifting. Park above the eye line, with the
+            // leading edge still over the forehead instead of behind the crown.
+            lid.localRotation = Quaternion.Euler(-49 * lift + 1.5f * settle, 0, 0);
+            lid.localPosition = pivot + lid.localRotation * Vector3.forward * (.038f * unlock)
+                + new Vector3(0, .005f * lift - .009f * settle, -.004f * lift);
         }
     }
 }

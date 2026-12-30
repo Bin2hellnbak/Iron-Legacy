@@ -38,9 +38,10 @@ SubShader {
             half3 normal : TEXCOORD2;
             half3 tangent : TEXCOORD3;
             half3 bitangent : TEXCOORD4;
+            float3 rest : TEXCOORD5;
         };
 
-        Varyings vert(float3 p:POSITION, float3 n:NORMAL, float4 t:TANGENT, float2 uv:TEXCOORD0) {
+        Varyings vert(float3 p:POSITION, float3 n:NORMAL, float4 t:TANGENT, float2 uv:TEXCOORD0, float3 rest:TEXCOORD1) {
             Varyings o;
             VertexNormalInputs frame = GetVertexNormalInputs(n,t);
             o.normal = frame.normalWS;
@@ -49,6 +50,7 @@ SubShader {
             o.world = TransformObjectToWorld(p);
             o.position = TransformWorldToHClip(o.world);
             o.uv = uv;
+            o.rest = rest;
             return o;
         }
 
@@ -60,6 +62,116 @@ SubShader {
             if (_Reflections < .5) return horizon;
             half3 docks=SAMPLE_TEXTURECUBE_LOD(_Quay,sampler_Quay,d,roughness*5.).rgb;
             return lerp(horizon,min(docks*1.6,4.),.84);
+        }
+
+        // Millimetres on the original surface keep every fastener and cable in
+        // place as the panel moves. Filter the small details at gameplay distance.
+        half lineMask(float distance, float radius, float pixel) {
+            return 1 - smoothstep(radius - pixel, radius + pixel, abs(distance));
+        }
+
+        half3 lining(float2 coord, float pixel, half3 reflection, half exposure) {
+            half3 graphite = half3(.028,.036,.052);
+            half3 steel = half3(.39,.46,.56);
+            half3 brass = half3(.82,.52,.12);
+            // Recessed vent, perforated backing and a machined retaining strip.
+            float2 cell = frac(coord / float2(34,46) + .5) * float2(34,46) - float2(17,23);
+            float2 q = abs(cell);
+            float edge = min(16 - q.x, 22 - q.y) - .36 * max(0, q.x+q.y-28);
+            half vent = lineMask(frac((cell.y-.22*cell.x)/5)*5-2.5, 1.38, pixel);
+            half bore = lineMask(length(frac(coord/4)*4-2), .92, pixel);
+            half3 inner = lerp(graphite, steel*.48, vent) * (1-.83*bore);
+            half3 plate = lerp(steel*.34, inner, smoothstep(3,4,edge));
+            plate += steel * lineMask(edge-2, .58, pixel);
+            plate *= smoothstep(-.4, .85, edge);
+            float pin = length(q - float2(11,17));
+            plate = lerp(plate, steel*.9, lineMask(pin-1.52,.62,pixel));
+            plate *= 1 - .65*lineMask(pin,.8,pixel);
+            // Two gold conduits held together by cross braces between panels.
+            float track = abs(cell.x - 5.5*clamp(cell.y/9,-1,1));
+            plate = lerp(plate, graphite*.4, lineMask(track,4.2,pixel));
+            plate = lerp(plate, brass, lineMask(track-1.84,.85,pixel));
+            plate = lerp(plate, steel*.57, lineMask(cell.y,1.4,pixel)*lineMask(track,5,pixel));
+            plate = lerp(plate, half3(.076,.092,.115), smoothstep(.85,2.3,pixel));
+            return plate * (.38 + reflection*.70 + exposure*.57);
+        }
+
+        // Back of the knee, inside of the elbow, wrist sockets and under the
+        // shoulder caps. Leave the painted outward-facing plates uninterrupted.
+        half jointInset(float3 mm) {
+            float x = abs(mm.x);
+            float elbow = max(abs(mm.y-1221)-18, max(208-x, max(x-319, -mm.z-37)));
+            float knee = max(abs(mm.y-524)-36, max(mm.z+45, abs(x-145)-60));
+            float wrist = max(abs(mm.y-925-.25*(mm.z-46))-8, abs(x-313)-71);
+            float shoulder = max(abs(mm.y-1418)-33, max(abs(x-196)-25, abs(mm.z+35)-54));
+            float neck = max(abs(mm.y-1581-.13*x)-7, max(x-60, 18-mm.z));
+            return 1 - smoothstep(-1,1,min(neck,min(min(elbow,knee),min(wrist,shoulder))));
+        }
+
+        // Engraved edges use a shadow and a fine polished shoulder. Work in
+        // bind-space millimetres so close inspection is independent of atlas size.
+        half3 groove(half3 paint, float d, float width, float pixel, half3 sky) {
+            half core = lineMask(d, width, pixel);
+            half lip = lineMask(d-width-.55,.42,pixel);
+            return paint*(1-.83*core) + lip*(sky*.19+.055);
+        }
+
+        half3 socket(half3 paint, float2 p, float radius, float pixel, half3 sky) {
+            float r = length(p);
+            float a = atan2(p.y,p.x);
+            float turn = frac(a*.95493+.5)-.5;
+            float2 offset = float2(r-radius,turn*radius*1.0472);
+            float fastener = length(offset);
+            half rim = lineMask(fastener-1.95,.55,pixel);
+            half hole = lineMask(fastener,1.5,pixel);
+            return paint*(1-.91*hole)+rim*(.12+.28*sky);
+        }
+
+        half3 machined(float3 p, half3 colour, half3 sky, float pixel, bool mask, bool fixedCap) {
+            float x = abs(p.x-2.7);
+            if (mask) {
+                // The inset light and its alloy bezel share one mirrored contour.
+                float u = x-52;
+                float y = p.y - (1748.8 + .192*u + .003*u*u);
+                float opening = max(abs(y)-3.9, max(-u-24-y*.65,u-22-y*.56));
+                half glass = 1-smoothstep(-pixel,pixel,opening);
+                half3 lens = lerp(half3(.22,.91,1.58),half3(.85,1.9,2.5),saturate(.9-y*.16));
+                colour = groove(colour,opening-1.65,1.55,pixel,sky);
+                colour = lerp(colour,lens,glass);
+                float cheek = x-(44+.42*(p.y-1660));
+                float fade = smoothstep(1652,1660,p.y)*(1-smoothstep(1715,1724,p.y));
+                colour = lerp(colour,groove(colour,cheek,.74,pixel,sky),fade);
+            }
+            if (x>80 && p.z < 0 && p.y>1680 && p.y<1795) {
+                float2 hub = p.yz-float2(1737,-47);
+                float r = length(hub);
+                colour = groove(colour,r-40,1.1,pixel,sky);
+                colour = groove(colour,r-30,.95,pixel,sky);
+                colour = groove(colour,r-25,.43,pixel,sky);
+                colour = socket(colour,hub,35,pixel,sky);
+            }
+            if (fixedCap && p.y<1660 && p.z>85) {
+                float seam = p.y - 1647.3 + 5*smoothstep(32,45,x);
+                colour = groove(colour,seam,.95,pixel,sky);
+            }
+            if (p.z>94 && p.y>1340 && p.y<1520 && x<85) {
+                float2 hub = p.xy-float2(3,1438);
+                float r = length(hub);
+                float notch = abs(r-48)-5;
+                half3 bezel = half3(.045,.06,.078) + .09*sky;
+                colour = lerp(colour,bezel,.64*(1-smoothstep(-pixel,pixel,notch)));
+                colour = groove(colour,r-54,1.4,pixel,sky);
+                colour = socket(colour,hub,48,pixel,sky);
+                colour = groove(colour,r-42,1.25,pixel,sky);
+                half ribs = lineMask(frac(atan2(hub.y,hub.x)*5.72958)-.5,.13,pixel*.13);
+                colour *= 1-.5*ribs*lineMask(r-45,1.9,pixel);
+                half3 lens = lerp(half3(.86,1.7,2.44),half3(.34,1.08,1.68),saturate(r/38));
+                lens *= 1-.12*lineMask(r-33,.49,pixel);
+                colour = lerp(colour,lens,1-smoothstep(38-pixel,38+pixel,r));
+            }
+            // A fine brushed finish disappears once the grain is subpixel.
+            float grain = sin(4.6*p.y+.75*p.z+.24*x)*sin(.64*x+.35*p.y);
+            return colour * (1+.035*grain*(1-smoothstep(.3,.9,pixel)));
         }
 
         half4 frag(Varyings i) : SV_Target {
@@ -75,14 +187,35 @@ SubShader {
             half trim = smoothstep(.13,.48,panel.g) * smoothstep(.005,.09,panel.g-panel.b);
             half lightMask = smoothstep(.64,.90,min(panel.r,min(panel.g,panel.b)));
             half detail = saturate(panel.r / lerp(.57,.78,trim));
-            if (mask) trim = 1;
-            if (fixedCap) trim = 0;
+            if (mask) {
+                trim = 1;
+                lightMask = 0;
+                detail = max(detail,.95);
+            }
+            float3 mm = 1000 * i.rest;
+            float x = abs(mm.x - 2.7);
+            float pixel = max(.23,.46*length(fwidth(mm)));
+            // The original paint wanders to one side under the mouth. Index the
+            // stationary chin trim from the same centreline as the mask cut.
+            if (fixedCap) {
+                float lower = 1628 - 5*smoothstep(22,43,x) + 16*smoothstep(48,66,x);
+                float upper = 1648 - 5*smoothstep(32,45,x) - max(0,x-48)*.24;
+                float band = min(min(mm.y-lower, upper-mm.y),min(63-x,mm.z-73));
+                trim = smoothstep(-pixel,pixel,band);
+                if (mm.y < 1652 && mm.z > 60) detail = .96;
+            }
             half3 coat = lerp(_Shell.rgb,_Trim.rgb,trim);
-            half3 paint = lerp(half3(.013,.018,.023),coat,detail*detail);
+            if (mm.y>1650 && mm.z<1 && x>81) detail = max(detail,.90);
+            if (mm.z>94 && length(mm.xy-float2(3,1438))<60) lightMask = 0;
+            half3 paint = lerp(half3(.013,.018,.023),coat,smoothstep(.13,.96,detail));
             half rough = clamp(orm.g*.57,.115,.55);
             half metal = lerp(.86,.97,orm.b);
             half3 map = SAMPLE_TEXTURE2D(_Relief,sampler_Relief,uv).xyz * 2 - 1;
-            half3 n = normalize(i.normal*max(map.z,.25) + .58*(map.x*i.tangent + map.y*i.bitangent));
+            half3 n = normalize(i.normal*max(map.z,.25) + (mask || fixedCap ? .28 : .46)*(map.x*i.tangent + map.y*i.bitangent));
+            if (i.uv.x < -.5) {
+                n = normalize(i.normal);
+                rough = .32;
+            }
             float3 v = GetWorldSpaceNormalizeViewDir(i.world);
             Light sun = GetMainLight(TransformWorldToShadowCoord(i.world));
             half ndl = saturate(dot(n,sun.direction));
@@ -103,10 +236,18 @@ SubShader {
             half3 glow = lightMask*half3(.38,1.36,2.4);
             if (i.uv.x < -.5)
             {
-                half3 chrome = lerp(half3(.016,.024,.034),half3(.46,.53,.61),i.uv.y*i.uv.y);
-                return half4(chrome*(.36 + ndl*.5 + sky*.72 + lobe*.42),1);
+                float2 panelUV = float2(x-.78*mm.z, mm.y+.26*mm.z);
+                half3 mech = lining(panelUV, pixel, sky, ndl);
+                half3 rim = half3(.33,.39,.47)*(.27+ndl*.5+sky*.73+lobe*.31);
+                rim *= .46+.54*smoothstep(.44,.72,i.uv.y);
+                return half4(i.uv.y > .3 ? rim*.72 : mech*.47,1);
             }
             half3 colour = (ambient+direct)*orm.r + glow;
+            half inset = jointInset(mm);
+            if (inset > 0) {
+                float2 jointUV = float2(x+.68*mm.z,mm.y);
+                colour = lerp(colour,lining(jointUV,pixel,sky,ndl)*.41,inset);
+            }
             if (_Portrait > .5) {
                 // Wide softboxes in camera space light the existing material on the title.
                 half3 r = mul((half3x3)UNITY_MATRIX_V,reflect(-v,n));
@@ -119,6 +260,7 @@ SubShader {
                 colour = (ambient*.51 + direct*.22 + studio*(.21+.72*paint))*orm.r;
                 colour = max(colour-.024,0)*1.1 + 1.7*glow;
             }
+            colour = machined(mm,colour,sky,min(pixel,3),mask,fixedCap);
             return half4(colour,1);
         }
         ENDHLSL

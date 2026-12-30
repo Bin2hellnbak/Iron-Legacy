@@ -236,8 +236,8 @@ namespace Titanium.Harbor
             Simulate(Vector2.ClampMagnitude(keys + left, 1), fast, jump, dt, thrust, descend);
         }
 
-        // Steer the body independently of the camera. Brake on the old heading before
-        // pushing off in the new direction. Small stick corrections stay responsive.
+        // Rotate the shoulders through the turn, but let a planted foot cancel
+        // sideways momentum independently of the push along the new heading.
         float Steer(Vector3 wish, bool grounded, float dt)
         {
             bool moving = wish.sqrMagnitude > .001f;
@@ -245,41 +245,48 @@ namespace Titanium.Harbor
             float error = Mathf.DeltaAngle(heading, goal);
             if (Mathf.Abs(error) > 175 && Mathf.Abs(turnRate) > 30)
                 error = Mathf.Sign(turnRate) * (360 - Mathf.Abs(error));
-            if (!moving || Mathf.Abs(error) < 56) pivoting = false;
-            else if (grounded && Mathf.Abs(error) > 116 && velocity.sqrMagnitude > .8f)
-                pivoting = true;
+            if (!moving || !grounded || Mathf.Abs(error) < 94) pivoting = false;
+            else if (Mathf.Abs(error) > 116 && velocity.sqrMagnitude > .8f) pivoting = true;
 
-            float speed = velocity.magnitude;
-            float limit = pivoting ? Mathf.Lerp(510, 365, speed / 5.65f) : 425;
-            if (Rig.Outfit.Equipped) limit *= .91f;
-            if (!grounded) limit = 235;
-            float aim = Mathf.Clamp(error * 13, -limit, limit);
-            turnRate = Mathf.MoveTowards(turnRate, aim, dt * (moving ? 3550 : 4900) * (Rig.Outfit.Equipped ? .81f : 1));
+            bool powered = Rig.Outfit.Equipped;
+            float limit = !grounded ? 235 : powered ? 560 : 620;
+            float aim = Mathf.Clamp(error * 18, -limit, limit);
+            // A change of mind must not wind the body further into the old turn.
+            if (turnRate * error < 0 || !moving) turnRate = 0;
+            turnRate = Mathf.MoveTowards(turnRate, aim, dt * (powered ? 6900 : 8100));
             float step = turnRate * dt;
-            if (step * error >= 0 && Mathf.Abs(step) >= Mathf.Abs(error))
+            if (Mathf.Abs(step) >= Mathf.Abs(error))
             {
                 step = error;
                 turnRate = 0;
             }
             heading = Mathf.Repeat(heading + step, 360);
-
-            float brake = 0;
-            if (grounded)
+            if (!grounded)
             {
-                float facing = Mathf.Cos(error * Mathf.Deg2Rad);
-                if (pivoting)
-                {
-                    wish = Vector3.zero;
-                    brake = Mathf.Clamp01(speed / 2);
-                }
-                else if (moving)
-                    wish *= Mathf.Lerp(.22f, 1, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.5f, .93f, facing)));
-                else brake = Mathf.Clamp01(speed / 3);
+                velocity = Vector3.MoveTowards(velocity, wish, dt * 7);
+                return 0;
             }
-            float rate = !grounded ? 7 : pivoting ? 24 : !moving ? 18 : speed > wish.magnitude ? 16 : 12.5f;
-            if (grounded && Rig.Outfit.Equipped) rate *= .85f;
-            velocity = Vector3.MoveTowards(velocity, wish, dt * rate);
-            return brake;
+
+            float grip = powered ? 48 : 54;
+            if (!moving)
+            {
+                float brake = Mathf.Clamp01(velocity.magnitude / 3);
+                velocity = Vector3.MoveTowards(velocity, Vector3.zero, dt * grip);
+                return brake;
+            }
+
+            Vector3 direction = wish.normalized;
+            float along = Vector3.Dot(velocity, direction);
+            Vector3 side = velocity - direction * along;
+            float load = Mathf.Clamp01((side.magnitude * .55f - Mathf.Min(0, along)) / 5);
+            side = Vector3.MoveTowards(side, Vector3.zero, grip * dt);
+            float facing = Mathf.Cos((error - step) * Mathf.Deg2Rad);
+            float drive = Mathf.SmoothStep(.35f, 1, Mathf.InverseLerp(-.4f, .82f, facing));
+            float target = pivoting ? 0 : wish.magnitude * drive;
+            float rate = along < 0 ? grip * 1.16f : along > target ? grip : powered ? 17 : 20;
+            along = Mathf.MoveTowards(along, target, dt * rate);
+            velocity = direction * along + side;
+            return load;
         }
 
         public void Simulate(Vector2 input, bool fast, bool jump, float dt, bool thrust = false, bool descend = false)
@@ -308,6 +315,9 @@ namespace Titanium.Harbor
             Vector3 motion = transform.position - before;
             motion.y = 0;
             float speed = motion.magnitude / dt;
+            // Do not bank unused speed while pressing into a wall.
+            if (Body.isGrounded && (hit & CollisionFlags.Sides) != 0 && speed < velocity.magnitude)
+                velocity = motion / dt;
             Rig.Animate(motion / dt, Body.isGrounded, vertical, dt, heading, turnRate, braking);
             if (Body.isGrounded && !landed && vertical < -5)
             {

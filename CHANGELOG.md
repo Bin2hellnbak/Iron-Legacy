@@ -13,6 +13,12 @@ Record changes that matter to players or collaborators. Keep pending entries und
 - A project setup guide, game design questions and a roadmap for the first decisions (TM-001).
 - Git exclusions for common local environment files and private keys.
 
+## v0.1.6 · 30 December 2026
+
+- Centred the chin, shortened faceplate travel and detailed the lining, eye surrounds, side discs and chest light. Refined the mesh at bending joints.
+- Reduced sliding during stops, sharp turns and reversals in both outfits.
+- Included [suit flight](https://github.com/Bin2hellnbak/Titanium-Man/pull/27) and the [clickable title update banner](https://github.com/Bin2hellnbak/Titanium-Man/pull/28). Hold climb as you engage flight.
+
 ## v0.1.5 · 30 December 2026
 
 - Added a live title screen, controls reference and a way to continue from the main menu without losing your place.
