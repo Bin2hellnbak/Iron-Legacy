@@ -1,6 +1,23 @@
 # Windows playtesting
 
-## Playtest 1
+## North Quay · 3D prototype
+
+[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.0/TitaniumMan-Win64-v0.1.0.zip) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.0) for the checksum and any smaller patch. Both players should see `v0.1.0` in the pause menu or `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
+
+| Action | Keyboard and mouse | Controller |
+| --- | --- | --- |
+| Walk and look | WASD or arrows, mouse | Left and right sticks |
+| Sprint | Hold Shift | Hold RT / R2 or click the left stick while moving |
+| Jump | Space | A / Cross |
+| Change view | V | Y / Triangle |
+| Pause or resume | Esc | Menu / Options |
+| Return to start | R | View / Share or pause menu |
+| Show controls | F1 | D-pad up |
+| Choose a pause option | Mouse or arrows and Enter | D-pad or left stick and A / Cross |
+
+Use **Pause → Quit game** to exit. Mobile controls are deferred.
+
+## Original checkpoint trial
 
 [Download Windows Playtest 1](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.0-playtest.1/TitaniumMan-Win64-local-2e8c2c4f4934.zip) and [extract and play](#extract-and-play). Both testers can use this link without signing in or installing Unity. Select the game ZIP under **Assets** on the [prerelease page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.0-playtest.1) if you need the checksum. The source code archives do not contain a playable game.
 
@@ -8,7 +25,7 @@ The public download matched the locally built ZIP for `local-2e8c2c4f4934`. Auto
 
 ## Get the same build
 
-For Playtest 1, use the direct link above. For future GitHub Actions builds, follow these steps once a run succeeds.
+For released builds, share the direct link above. For future GitHub Actions builds, follow these steps once a run succeeds.
 
 1. Sign in to GitHub and open [Actions](https://github.com/Bin2hellnbak/Titanium-Man/actions). Choose [Windows playtest](https://github.com/Bin2hellnbak/Titanium-Man/actions/workflows/windows.yml).
 2. Select **Branch → main** and **Status → Success**. Open the newest successful run for the revision you want. Check its commit. A newer failed run means the latest successful download may contain older code.
@@ -27,12 +44,14 @@ If the button is missing, check that the workflow has reached `main` and that yo
 
 1. On a Windows 10 or 11 x64 PC, right-click the ZIP, choose **Extract All**, and pick a new folder. Keep the executable, DLLs, data and runtime folders together.
 2. Open that folder and double-click **TitaniumMan.exe**. Check the displayed build ID against `VERSION.txt`. If Windows blocks launch, record the message for the team. Leave Windows protection enabled.
-3. Use **WASD**, the **arrow keys** or **click** a destination. Reach gates **01 → 02 → 03** in 12 seconds. Movement starts the clock. **Esc** pauses or resumes, **R** resets and **Q** quits.
-4. Try finishing, timing out and restarting. Close and relaunch after setting a best time. Verify the record remains. These are the prototype checks, separate from future game design.
+3. Walk down the main lane and turn right onto the ramp. Walk up to the lookout, push against the rail and switch cameras next to a wall. Try jumping, sprinting, pausing and returning to the start.
+4. If available, connect a gamepad, leave both sticks centered to check for drift and repeat the route. Unplug it and check that keyboard and mouse still work. Report controller type and Windows version with your results.
+
+In the original ZIP, use WASD, arrows or mouse clicks to reach gates **01 → 02 → 03** within 12 seconds. R resets and Q quits. The new executable can still launch that trial with the `-tmTrial` argument. It uses the same best-time record.
 
 ## Update without losing your record
 
-At launch, the game checks a small file called `update.json` on the latest stable release. Click an update notice to open [GitHub Releases](https://github.com/Bin2hellnbak/Titanium-Man/releases). Ordinary commits and test builds do not trigger the notice. Offline play continues. The game never installs files itself.
+At launch, the game checks a small file called `update.json` on the latest stable release. If a notice appears in the 3D prototype, pause to free the mouse and click the notice. In the original trial, click the notice directly. It opens [GitHub Releases](https://github.com/Bin2hellnbak/Titanium-Man/releases). Ordinary commits and prereleases do not trigger the notice. Offline play continues. The game never installs files itself.
 
 - If a **Patch-from-…** ZIP names your exact build ID, close the game and copy the current game folder. Extract the patch into that copy, replacing matching files. Keep the original until the new copy launches and shows the new ID. A patch contains only changed files and cannot launch by itself.
 - If the IDs differ, files were changed locally, or no patch is offered, extract the full ZIP to a new folder. Leave the JSON files on GitHub.

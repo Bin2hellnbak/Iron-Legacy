@@ -60,22 +60,26 @@ if ($LASTEXITCODE -or $sourceTime -notmatch '^[0-9]+$') { throw 'Cannot read sou
 [IO.Compression.ZipFile]::ExtractToDirectory($zip, $unpacked)
 Test-PlayerLayout $unpacked
 
-$log = Join-Path $check 'smoke.log'
-$process = Start-Process -FilePath (Join-Path $unpacked 'TitaniumMan.exe') -WorkingDirectory $unpacked -WindowStyle Hidden -PassThru -ArgumentList @('-batchmode','-nographics','-tmSmoke','-logFile',('"' + $log + '"'))
-if (!$process.WaitForExit(90000)) {
-    $process.Kill()
-    throw "Startup check timed out. Inspect $log"
-}
-$lines = Get-Content -LiteralPath $log
-if ($process.ExitCode -ne 0 -or $lines -notcontains "TM_SMOKE_PASS $BuildId" -or
-    ($lines -match '(Exception:|Assertion failed|NullReferenceException|MissingMethodException)')) {
-    $lines | Select-Object -Last 55
-    throw "Player check failed with exit code $($process.ExitCode). Inspect $log"
+foreach ($mode in 'harbor','trial') {
+    $log = Join-Path $check "$mode.log"
+    $options = @('-batchmode','-nographics','-tmSmoke','-logFile',('"' + $log + '"'))
+    if ($mode -eq 'trial') { $options += '-tmTrial' }
+    $process = Start-Process -FilePath (Join-Path $unpacked 'TitaniumMan.exe') -WorkingDirectory $unpacked -WindowStyle Hidden -PassThru -ArgumentList $options
+    if (!$process.WaitForExit(90000)) {
+        $process.Kill()
+        throw "Startup check timed out. Inspect $log"
+    }
+    $lines = Get-Content -LiteralPath $log
+    if ($process.ExitCode -ne 0 -or $lines -notcontains "TM_SMOKE_PASS $BuildId" -or
+        ($lines -match '(Exception:|Assertion failed|NullReferenceException|MissingMethodException)')) {
+        $lines | Select-Object -Last 55
+        throw "$mode check failed with exit code $($process.ExitCode). Inspect $log"
+    }
 }
 [IO.Directory]::CreateDirectory($destination) | Out-Null
 [IO.File]::Copy($zip, $final, $false)
 $hash = (Get-FileHash -LiteralPath $final -Algorithm SHA256).Hash
-Write-Output "PASS $BuildId | x64, layout, cold start, movement, pause, win, reset, timeout and save round trip"
+Write-Output "PASS $BuildId | x64, layout, 3D player, simulated keyboard and controller, ramp, collision, legacy trial and saves"
 Write-Output "$final   SHA256 $hash"
 if ($env:GITHUB_STEP_SUMMARY) {
     @("Windows x64 automated checks passed for $BuildId.", '', "SHA256 $hash", '', 'Human playtesting remains separate.') |

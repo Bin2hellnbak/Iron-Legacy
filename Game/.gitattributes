@@ -1,5 +1,6 @@
 # Unity serializes empty YAML values with a trailing space.
 *.asset text eol=lf whitespace=-blank-at-eol
+*.mat text eol=lf whitespace=-blank-at-eol
 *.meta text eol=lf whitespace=-blank-at-eol
 *.unity text eol=lf whitespace=-blank-at-eol
 *.inputactions text eol=lf

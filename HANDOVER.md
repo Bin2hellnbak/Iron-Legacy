@@ -8,6 +8,10 @@ Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned iss
 
 ## Current test build
 
+**[TM-007](https://github.com/Bin2hellnbak/Titanium-Man/issues/14) · North Quay**. Bin2hellnbak (Codex) built the [3D movement prototype](Game/Assets/Harbor/README.md) on `feat/tm-007-3d-movement`. The director approved sharing the supplied character and publishing the locally verified Windows ZIP as [v0.1.0](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.0). Follow the [3D test route](PLAYTESTING.md#extract-and-play). Test the new jacket seam while sprinting, both views, wall clearance and a real controller. Keep the broader creative brief with the owner of #3.
+
+## Previous checkpoint trial
+
 The director selected **Unity 6 with C#**. The Unity project is in `Game/`. [Build instructions](Tools/README.md) cover the editor and [Playtesting](PLAYTESTING.md) covers the ZIP. The checkpoint course exercises technical requirements. The creative brief is still open in [TM-002](https://github.com/Bin2hellnbak/Titanium-Man/issues/3).
 
 | Evidence | Result |

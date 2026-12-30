@@ -13,6 +13,11 @@ Record changes that matter to players or collaborators. Keep pending entries und
 - A project setup guide, game design questions and a roadmap for the first decisions (TM-001).
 - Git exclusions for common local environment files and private keys.
 
+## v0.1.0 · 30 December 2026
+
+- North Quay is the default 3D movement prototype. Walk, run and jump in first or third person with keyboard and mouse or gamepad. The original trial remains available with `-tmTrial`.
+- Added a skinned character, procedural movement and a pause menu. Separated the sleeves from the jacket after a playtester spotted stretching.
+
 ## [Windows Playtest 1](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.0-playtest.1) · 30 December 2026
 
 - Published the standalone Windows x64 checkpoint trial as a prerelease. Build `local-2e8c2c4f4934` includes keyboard and mouse controls, a timer, restart and a persistent local best time.

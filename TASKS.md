@@ -16,6 +16,7 @@ No unassigned milestones. Search Issues for available bugs.
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-007 · North Quay](https://github.com/Bin2hellnbak/Titanium-Man/issues/14) | Bin2hellnbak (Codex) | 3D movement and both camera modes. Verify the release ZIP, then check character deformation, footsteps and controller feel with testers. |
 | [TM-004 · Hosted Windows builds](https://github.com/Bin2hellnbak/Titanium-Man/issues/5) | Bin2hellnbak (Codex) | [Workflow merged](https://github.com/Bin2hellnbak/Titanium-Man/pull/9). Unity sign-in blocked the export. Verify a main build, a manual branch build and an actual ZIP download after sign-in works. |
 | [TM-005 · Update notices and patches](https://github.com/Bin2hellnbak/Titanium-Man/issues/6) | Bin2hellnbak (Codex) | [Implementation merged](https://github.com/Bin2hellnbak/Titanium-Man/pull/8). Local reconstruction passed. Check the live notice and patch at the first approved stable release. |
 

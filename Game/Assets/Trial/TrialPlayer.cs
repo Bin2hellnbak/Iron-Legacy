@@ -28,6 +28,11 @@ namespace Titanium.Trial
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Create()
         {
+            if (!Array.Exists(Environment.GetCommandLineArgs(), s => s == "-tmTrial"))
+            {
+                new GameObject("Harbor walk").AddComponent<Titanium.Harbor.HarborWalk>();
+                return;
+            }
             if (FindAnyObjectByType<TrialPlayer>() == null)
                 new GameObject("Checkpoint trial").AddComponent<TrialPlayer>();
         }
