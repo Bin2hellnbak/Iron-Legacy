@@ -8,11 +8,19 @@ namespace Titanium.Harbor
     {
         public Surface Kind;
 
+        public static bool Contact(Vector3 heel, out RaycastHit hit, out Surface kind)
+        {
+            kind = Surface.Concrete;
+            if (!Physics.Raycast(heel + Vector3.up * .25f, Vector3.down, out hit, .61f,
+                1, QueryTriggerInteraction.Ignore) || hit.normal.y < .64f) return false;
+            if (hit.collider.TryGetComponent<Footing>(out var surface)) kind = surface.Kind;
+            return true;
+        }
+
         public static Surface Below(Vector3 point)
         {
-            if (Physics.Raycast(point+Vector3.up*.38f,Vector3.down,out var hit,1.1f,1,QueryTriggerInteraction.Ignore)
-                && hit.collider.TryGetComponent<Footing>(out var surface)) return surface.Kind;
-            return Surface.Concrete;
+            Contact(point, out _, out var surface);
+            return surface;
         }
     }
 }

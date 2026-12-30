@@ -77,9 +77,14 @@ namespace Titanium.Trial
         static void CheckUpdates()
         {
             const string sha = "0123456789abcdef0123456789abcdef01234567";
-            string json = "{\"version\":\"v1.2.3\",\"commit\":\"" + sha + "\",\"sourceTime\":12,\"patchFrom\":\"old\"}";
+            string hash = new string('A',64);
+            string json = "{\"version\":\"v1.2.3\",\"commit\":\"" + sha + "\",\"sourceTime\":12,\"patchFrom\":\"old\"," +
+                "\"fullName\":\"TitaniumMan-Win64-v1.2.3.zip\",\"fullHash\":\"" + hash +
+                "\",\"patchHash\":\"" + hash + "\",\"inventoryHash\":\"" + hash + "\"}";
+            Require(UpdateNotice.Message(json.Replace(hash,""), "old","other", 11) == null, "missing hashes");
+            Require(UpdateNotice.Message(json.Replace("TitaniumMan-Win64-","../"), "old","other", 11) == null, "bad asset path");
             Require(UpdateNotice.Message(json, "old", "other", 11)?.Contains("small patch") == true, "patch notice");
-            Require(UpdateNotice.Message(json, "older", "other", 11)?.Contains("View release") == true, "full update");
+            Require(UpdateNotice.Message(json, "older", "other", 11)?.Contains("full game") == true, "full update");
             Require(UpdateNotice.Message(json, "old", sha, 10) == null, "identical commit");
             Require(UpdateNotice.Message(json, "old", "other", 14) == null, "no downgrade");
             Require(UpdateNotice.Message(null, "old", "other", 11) == null, "offline");

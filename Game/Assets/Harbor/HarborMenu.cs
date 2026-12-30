@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Titanium.Trial;
 
 namespace Titanium.Harbor
 {
@@ -16,6 +15,8 @@ namespace Titanium.Harbor
         void Awake() { player = GetComponent<HarborWalk>(); Hints(); }
         public void Hints() => helpUntil=Time.unscaledTime+10;
 
+        int Count => player.Notice == null ? 4 : 5;
+
         public void Navigate(Keyboard keys, Gamepad pad)
         {
             if (pad?.buttonEast.wasPressedThisFrame==true) {player.Pause(false);return;}
@@ -28,7 +29,7 @@ namespace Titanium.Harbor
             if (step!=0)
             {
                 nextNavigation=Time.unscaledTime+.22f;
-                Selection=(Selection+step+4)%4;
+                Selection=(Selection+step+Count)%Count;
             }
             if (keys?.enterKey.wasPressedThisFrame==true || pad?.buttonSouth.wasPressedThisFrame==true)
                 Activate(Selection);
@@ -40,6 +41,7 @@ namespace Titanium.Harbor
             if (choice==1) {player.ToggleView();player.Pause(false);}
             if (choice==2) player.Respawn();
             if (choice==3) Application.Quit();
+            if (choice==4) player.Updater.Install();
         }
 
         void Fill(Rect r,Color tint)
@@ -72,13 +74,13 @@ namespace Titanium.Harbor
                 Type(new(50,78,370,30),"T I T A N I U M    M A N      /      0 7",15,amber,true);
                 Type(new(49,115,390,66),"North Quay",50,Color.white,true);
                 Type(new(51,181,395,32),"PAUSED     /     "+player.BuildId,15,Color.white);
-                for(int i=0;i<4;i++)
+                for(int i=0;i<Count;i++)
                 {
                     var r=new Rect(52,262+i*61,376,52);
                     if (r.Contains(Event.current.mousePosition) && Event.current.type==EventType.MouseMove) Selection=i;
                     bool on=i==Selection;
                     Fill(r,on ? amber : new Color(1,1,1,.055f));
-                    string text=i switch{0=>"Resume",1=>player.FirstPerson?"Switch to third person":"Switch to first person",2=>"Return to start",_=>"Quit game"};
+                    string text=i switch{0=>"Resume",1=>player.FirstPerson?"Switch to third person":"Switch to first person",2=>"Return to start",3=>"Quit game",_=>player.Updater.Busy?"Updating…":"Update & restart"};
                     Type(new(r.x+19,r.y,342,r.height),text,20,on?Color.black:Color.white,on);
                     if(GUI.Button(r,GUIContent.none,GUIStyle.none)) Activate(i);
                 }
@@ -103,7 +105,7 @@ namespace Titanium.Harbor
                 Rect r=new(w-485,30,452,51);
                 Fill(r,amber);
                 Type(new(r.x+14,r.y,428,51),player.Notice+(player.Paused?"":"   (pause)"),15,Color.black,true);
-                if (player.Paused && GUI.Button(r,GUIContent.none,GUIStyle.none)) Application.OpenURL(UpdateNotice.Releases);
+                if (player.Paused && GUI.Button(r,GUIContent.none,GUIStyle.none)) player.Updater.Install();
             }
             GUI.matrix=Matrix4x4.identity;
         }

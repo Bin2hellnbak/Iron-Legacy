@@ -13,6 +13,13 @@ Record changes that matter to players or collaborators. Keep pending entries und
 - A project setup guide, game design questions and a roadmap for the first decisions (TM-001).
 - Git exclusions for common local environment files and private keys.
 
+## v0.1.2 · 30 December 2026
+
+- Repaired the stretched triangles under both hands and rebuilt the wrists and shirt cuffs.
+- Added braking before a reversal, independent body turning, revised walk and sprint cycles and slope-aware foot placement.
+- Lowered footstep gain by half and placed each 3D sound at the shoe impact point.
+- Added **Update & restart** for future stable releases. Older builds need one manual upgrade.
+
 ## v0.1.1 · 30 December 2026
 
 - Reconstructed both jacket side panels and remapped the pinstripes at the hips to remove fragments of the original fused hands.

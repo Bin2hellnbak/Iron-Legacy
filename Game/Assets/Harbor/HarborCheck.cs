@@ -31,6 +31,21 @@ namespace Titanium.Harbor
             Expect(p.BuildId!="development" && p.View && p.Body,"startup");
             var skin=p.GetComponentInChildren<SkinnedMeshRenderer>();
             Expect(skin && skin.bones.Length==21 && skin.sharedMesh.vertexCount>10000,"skin");
+            // A single long cap between cuff and finger once stretched across each palm.
+            var mesh = skin.sharedMesh;
+            var vertices = mesh.vertices;
+            var weights = mesh.boneWeights;
+            var triangles = mesh.triangles;
+            int handEdges = 0;
+            float longest = 0;
+            for(int j=0;j<triangles.Length;j++)
+            {
+                int a = triangles[j], b = triangles[j%3==2 ? j-2 : j+1];
+                if (vertices[a].y > 1.055f || weights[a].boneIndex0 is not (7 or 8 or 15 or 16)) continue;
+                handEdges++;
+                longest = Mathf.Max(longest,Vector3.Distance(vertices[a],vertices[b]));
+            }
+            Expect(handEdges > 2000 && longest < .035f,"palm and cuff continuity");
             Expect(Footing.Below(HarborWalk.Spawn)==Surface.Concrete,"concrete footsteps");
             Expect(Footing.Below(new Vector3(10,1.6f,-2))==Surface.Steel,"steel footsteps");
             Expect(Footing.Below(new Vector3(15,3.2f,12))==Surface.Wood,"wood footsteps");
@@ -75,18 +90,46 @@ namespace Titanium.Harbor
             p.Respawn();
             for(int i=0;i<60;i++) p.Simulate(Vector2.zero,false,false,1/60f);
             Expect(p.Body.isGrounded && Mathf.Abs(p.transform.position.y)<.09f,"solid ground");
+            var shoeAudio = p.gameObject.AddComponent<HarborAudio>();
+            var heel = p.Rig.Heel(0);
+            shoeAudio.Step(heel, .35f, false);
+            var sound = GameObject.Find("Shoe contact 0").GetComponent<AudioSource>();
+            Vector3 impact = sound.transform.position;
+            Expect(sound.spatialBlend == 1 && sound.volume < .23f && sound.clip &&
+                Mathf.Abs(impact.y)<.025f && Vector3.Distance(impact,heel)<.055f,"spatial heel strike");
             int contacts=0;
             for(int i=0;i<120;i++)
             {
                 p.Simulate(Vector2.up,true,false,1/60f);
                 if (p.Rig.Contact>=0) contacts++;
             }
+            Expect(sound.transform.position == impact,"audio stays at impact");
             Expect(contacts>=5 && contacts<=8,"running contacts");
             Expect(p.transform.position.z>-10,"sprint");
+            Vector3 reversal = p.transform.position;
+            for(int i=0;i<6;i++) p.Simulate(Vector2.down,true,false,1/60f);
+            Expect(p.transform.position.z > reversal.z && Mathf.Abs(Mathf.DeltaAngle(0,p.Heading)) < 55,
+                "brake before reversal");
+            for(int i=0;i<48;i++) p.Simulate(Vector2.down,true,false,1/60f);
+            Expect(p.transform.position.z < reversal.z && Mathf.Abs(Mathf.DeltaAngle(180,p.Heading)) < 5,
+                "complete reversal and push off");
+            p.Respawn();
             p.Body.enabled=false;
             p.transform.position=new Vector3(10,.1f,-9);
             p.Body.enabled=true;
-            for(int i=0;i<200;i++) p.Simulate(Vector2.up,true,false,1/60f);
+            for(int i=0;i<180;i++) p.Simulate(Vector2.up,false,false,1/60f);
+            for(int i=0;i<50;i++) p.Simulate(Vector2.zero,false,false,1/60f);
+            var joints = skin.bones;
+            foreach(int ankle in new[]{11,19})
+            {
+                Transform shoe = joints[ankle];
+                bool hit = Physics.Raycast(shoe.position + Vector3.up*.2f,Vector3.down,out var g,.65f,1);
+                Expect(hit && g.normal.z < -.15f && Vector3.Dot(shoe.up,g.normal)>.99f,
+                    "shoe alignment on ramp");
+                Expect(Mathf.Abs(Vector3.Dot(shoe.position - g.point,g.normal)-.098f)<.026f,
+                    "planted sole height");
+            }
+            for(int i=0;i<132;i++) p.Simulate(Vector2.up,true,false,1/60f);
             Expect(Mathf.Abs(p.transform.position.y-3.2f)<.09f,"ramp");
             for(int i=0;i<180;i++) p.Simulate(Vector2.right,true,false,1/60f);
             Expect(p.transform.position.x<20 && p.transform.position.x>18,"deck rail collision");
