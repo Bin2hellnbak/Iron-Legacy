@@ -1,0 +1,12 @@
+# Local environment files may contain credentials.
+.env
+.env.*
+!.env.example
+
+# Private keys and signing credentials
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa
+id_ed25519
