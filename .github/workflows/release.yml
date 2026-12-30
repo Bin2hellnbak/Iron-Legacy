@@ -61,7 +61,8 @@ jobs:
           echo "$DIGEST  $ZIP" | sha256sum --check
           unzip -p "$ZIP" VERSION.txt | tr -d '\r' | grep -Fx "Commit $SHA"
           prior=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
-          args=()
+          # Only the initial release needs the inventory of the first shared local ZIP.
+          args=(-PreviousInventory Tools/initial-inventory.json)
           if [[ -n "$prior" ]]; then
             gh release download "$prior" --pattern inventory.json
             args=(-PreviousInventory inventory.json)

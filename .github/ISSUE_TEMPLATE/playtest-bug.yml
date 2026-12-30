@@ -1,0 +1,50 @@
+name: Playtest bug
+description: Report a problem in a specific Windows build.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Search existing reports first. This repository is public. Remove personal paths, account details and secrets from attachments.
+  - type: input
+    id: version
+    attributes:
+      label: Tested build ID
+      description: Copy the first line of VERSION.txt from the extracted folder. Add the run or release link if available.
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows version
+      options:
+        - Windows 10 x64
+        - Windows 11 x64
+        - Other or unknown
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start at launch. List each action, including whether you used an existing save.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Include any error and how often it happens.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional evidence
+      description: Include relevant hardware, a screenshot or a short redacted log excerpt.

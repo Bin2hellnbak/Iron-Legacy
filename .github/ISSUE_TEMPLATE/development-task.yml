@@ -1,0 +1,23 @@
+name: Development task
+description: Define a small piece of work that either developer can claim.
+title: "[Task] "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What should change?
+      description: Describe the outcome in plain language. Flag decisions that still need approval.
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: How will we know it works?
+      description: Describe one or more observable checks. Separate automated checks from human playtests.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and dependencies
+      description: Note related issues and files likely to overlap. Use Assignees to claim the task.

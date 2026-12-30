@@ -12,11 +12,15 @@ A short answer in everyday language is enough to begin. The assistant will turn 
 | Genre and presentation | Open | How should the game look, sound and feel? |
 | Core actions | Open | What can the player do, and how does the game respond? |
 | Goals and progression | Open | What, if anything, gives the player a reason to continue? |
-| Platforms and controls | Open | Where and how should people play? |
+| Controls | Open | Which controls make the intended experience easiest to learn? |
 | First playable scope | Open | What is the smallest experiment that would tell us whether the idea works? |
 
 ## Decision record
 
 Keep proposals separate from approved decisions. For each approval, record the date, decision, reason, who approved it and the related task or pull request. When a decision changes, link the replacement and preserve the original reasoning.
 
-No gameplay or technology choices have been approved. Choose an engine only after the team understands the experience and constraints. See the [roadmap](ROADMAP.md) for the order of work.
+On 30 December 2026 the director chose **Unity 6 with C#** and standalone Windows 10/11 x64 distribution. The team needs downloadable test builds that run without the editor. See [the prototype task](https://github.com/Bin2hellnbak/Titanium-Man/issues/4).
+
+The director also requested [small optional updates](https://github.com/Bin2hellnbak/Titanium-Man/issues/6). Check for a new stable release at launch, keep playing possible offline and let the player decide whether to download.
+
+The three-checkpoint trial is a temporary way to test the build, controls and save location. It leaves the final game design open.
