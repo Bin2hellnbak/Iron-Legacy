@@ -29,6 +29,10 @@ namespace Titanium.Harbor
         float pitch, vertical, grace, buffered, distance, bob;
         float heading, turnRate;
         bool pivoting;
+        bool flying;
+        float flightBank;
+        Vector3 flightVelocity;
+        public bool Flying => flying;
         public float Heading => heading;
         bool sprinting, focused = true;
         HarborMenu menu;
@@ -185,6 +189,12 @@ namespace Titanium.Harbor
             }
             if (Paused) { menu.Navigate(kb, pad); return; }
             if (kb?.vKey.wasPressedThisFrame == true || pad?.buttonNorth.wasPressedThisFrame == true) ToggleView();
+            if (suit.Equipped && (kb?.fKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true))
+            {
+                flying = !flying;
+                if (flying) { vertical = 0; flightVelocity = velocity + Vector3.up * Mathf.Max(0, vertical); }
+                else { vertical = Mathf.Max(vertical, -1.5f); flightVelocity = Vector3.zero; }
+            }
             if (kb?.rKey.wasPressedThisFrame == true || pad?.selectButton.wasPressedThisFrame == true)
             { Respawn(); return; }
             if (kb?.f1Key.wasPressedThisFrame == true || pad?.dpad.up.wasPressedThisFrame == true) menu.Hints();
@@ -204,7 +214,9 @@ namespace Titanium.Harbor
             pitch = Mathf.Clamp(pitch - look.y, -74, 78);
             bool fast = kb?.shiftKey.isPressed == true || sprinting || pad?.rightTrigger.isPressed == true;
             bool jump = kb?.spaceKey.wasPressedThisFrame == true || pad?.buttonSouth.wasPressedThisFrame == true;
-            Simulate(Vector2.ClampMagnitude(keys + left, 1), fast, jump, dt);
+            bool thrust = kb?.spaceKey.isPressed == true || pad?.buttonSouth.isPressed == true;
+            bool descend = kb?.leftCtrlKey.isPressed == true || pad?.leftTrigger.isPressed == true;
+            Simulate(Vector2.ClampMagnitude(keys + left, 1), fast, jump, dt, thrust, descend);
         }
 
         // Steer the body independently of the camera. Brake on the old heading before
@@ -253,8 +265,13 @@ namespace Titanium.Harbor
             return brake;
         }
 
-        public void Simulate(Vector2 input, bool fast, bool jump, float dt)
+        public void Simulate(Vector2 input, bool fast, bool jump, float dt, bool thrust = false, bool descend = false)
         {
+            if (flying && Rig.Outfit.Equipped)
+            {
+                SimulateFlight(input, fast, thrust, descend, dt);
+                return;
+            }
             bool landed = Body.isGrounded;
             grace = landed ? .105f : grace - dt;
             buffered = jump ? .13f : buffered - dt;
@@ -284,6 +301,43 @@ namespace Titanium.Harbor
             else if (Rig.Contact>=0)
                 sound?.Step(Rig.Heel(Rig.Contact), Mathf.Clamp01(speed / 5.65f), false, Rig.Outfit.Equipped);
             bob = Mathf.Lerp(bob, Mathf.Sin(Rig.Stride * 2 * Mathf.PI) * .012f * Mathf.Clamp01(speed / 2), dt * 14);
+        }
+
+        void SimulateFlight(Vector2 input, bool fast, bool thrust, bool descend, float dt)
+        {
+            // Flight is deliberately momentum-led: thrust changes velocity, while
+            // aerodynamic drag and counter-steering gently settle the suit.
+            Vector3 forward = Quaternion.Euler(pitch, Yaw, 0) * Vector3.forward;
+            Vector3 right = Quaternion.Euler(0, Yaw, 0) * Vector3.right;
+            Vector3 wish = (right * input.x + Vector3.ProjectOnPlane(forward, Vector3.up).normalized * input.y);
+            wish = Vector3.ClampMagnitude(wish, 1) * (fast ? 13.5f : 8.2f);
+            float lift = (thrust ? 19f : 0f) - (descend ? 15f : 0f) - 2.8f;
+            flightVelocity += (wish * 3.8f + Vector3.up * lift) * dt;
+            float drag = Mathf.Exp(-(thrust ? 0.42f : 1.05f) * dt);
+            flightVelocity *= drag;
+            flightVelocity = Vector3.ClampMagnitude(flightVelocity, fast ? 19f : 13f);
+            // Keep a little hover authority even when the player releases thrust.
+            if (!thrust && !descend)
+                flightVelocity.y = Mathf.MoveTowards(flightVelocity.y, 0, dt * 2.4f);
+            float targetBank = Mathf.Clamp(-input.x * (8f + flightVelocity.magnitude * 1.05f), -30f, 30f);
+            flightBank = Mathf.Lerp(flightBank, targetBank, 1 - Mathf.Exp(-3.8f * dt));
+            Vector3 before = transform.position;
+            CollisionFlags hit = Body.Move(flightVelocity * dt);
+            if ((hit & CollisionFlags.Above) != 0) flightVelocity.y = Mathf.Min(0, flightVelocity.y);
+            if ((hit & CollisionFlags.Below) != 0)
+            {
+                flightVelocity.y = Mathf.Max(0, flightVelocity.y);
+                if (flightVelocity.y < .7f && !thrust) { flying = false; flightVelocity = Vector3.zero; }
+            }
+            if (transform.position.y < -3.7f) { Respawn(); return; }
+            velocity = new Vector3(flightVelocity.x, 0, flightVelocity.z);
+            Vector3 motion = (transform.position - before) / dt;
+            float targetHeading = motion.sqrMagnitude > .4f ? Mathf.Atan2(motion.x, motion.z) * Mathf.Rad2Deg : heading;
+            float yawError = Mathf.DeltaAngle(heading, targetHeading);
+            heading = Mathf.Repeat(heading + Mathf.Clamp(yawError, -150 * dt, 150 * dt), 360);
+            turnRate = Mathf.Lerp(turnRate, Mathf.Clamp(yawError / Mathf.Max(dt, .001f), -300, 300), dt * 2);
+            Rig.Animate(motion, false, flightVelocity.y, dt, heading, turnRate, 0, flightBank, true);
+            bob = Mathf.Lerp(bob, 0, dt * 8);
         }
 
         void LateUpdate()
