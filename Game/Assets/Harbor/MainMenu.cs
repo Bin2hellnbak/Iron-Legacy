@@ -228,8 +228,20 @@ namespace Titanium.Harbor
             label.alignment=TextAnchor.MiddleLeft;
             if (player.Notice!=null)
             {
-                Bar(new Rect(w-531,35,496,45),dark);
-                Text(w-514,43,player.Notice,16,gold,true);
+                // Keep update status in the open space above the suit portrait.
+                // The whole banner is a direct shortcut to the existing updater.
+                float updateX=w-531;
+                var updateRect=new Rect(updateX,96,496,66);
+                bool busy=player.Updater?.Busy==true;
+                Bar(updateRect,new Color(.025f,.055f,.073f,.94f));
+                Bar(new Rect(updateX,96,4,66),gold);
+                Text(updateX+18,101,busy?"INSTALLING UPDATE":"UPDATE AVAILABLE",15,gold,true);
+                Text(updateX+18,125,player.Notice,14,soft);
+                var actionRect=new Rect(updateX+354,108,126,40);
+                Bar(actionRect,busy?new Color(1,1,1,.08f):gold);
+                Text(actionRect.x+12,actionRect.y+7,busy?"PLEASE WAIT":"UPDATE  ›",14,busy?soft:dark,true);
+                if (!busy && GUI.Button(updateRect,GUIContent.none,GUIStyle.none))
+                    player.Updater?.Install();
             }
             if(selected>=0) Activate(selected);
         }
