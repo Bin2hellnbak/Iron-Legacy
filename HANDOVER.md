@@ -8,9 +8,13 @@ Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned iss
 
 ## Current test build
 
+**[v0.1.3](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.3) · [TM-010](https://github.com/Bin2hellnbak/Titanium-Man/issues/20)**. Bin2hellnbak (Codex) on `feat/tm-010-wearable`. The director approved public distribution of the supplied armour. See [the rig and maps](Game/Assets/Harbor/README.md#art-sources) and [test route](PLAYTESTING.md#extract-and-play). HarborCheck exercises a mid-stride swap, camera visibility, pause and both colour channels with virtual devices. Test a real controller, Windows 10 and colour persistence separately. Verify Update & restart from v0.1.2 and reopen the original shortcut.
+
+## Hands and movement
+
 **[v0.1.2](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.2)** includes the work on `fix/tm-009-hands-and-stride` by Bin2hellnbak (Codex) for #18, #16 and #6. A player saw triangles joining the fingertips to the sleeves when looking up from below. The replacement closes separate openings, rebuilds wrists and cuffs and corrects upper head weights. Check both hands and the jacket during a full-speed reversal. Test both camera modes and the steel ramp.
 
-The director approved Update & restart. Use [Playtesting](PLAYTESTING.md#update-without-losing-your-record) and [the packaging guide](Tools/README.md#small-updates). Older copies need one manual upgrade. On the next approved stable release verify the live transition from v0.1.2 and the original shortcut. Keep hosted Unity sign-in on #5 separate from locally tested downloads.
+The director approved Update & restart. Use [Playtesting](PLAYTESTING.md#update-without-losing-your-record) and [the packaging guide](Tools/README.md#small-updates). Older copies need one manual upgrade. Keep hosted Unity sign-in on #5 separate from locally tested downloads.
 
 ## First shoe audio update
 

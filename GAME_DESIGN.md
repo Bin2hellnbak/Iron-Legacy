@@ -26,3 +26,5 @@ The director also requested [small optional updates](https://github.com/Bin2hell
 The three-checkpoint trial is a temporary way to test the build, controls and save location. It leaves the final game design open.
 
 On 30 December 2026 the director requested more weight in the [walk, sprint and reversal](https://github.com/Bin2hellnbak/Titanium-Man/issues/18), quieter [shoe impacts](https://github.com/Bin2hellnbak/Titanium-Man/issues/16) at each foot and a [one-click update](https://github.com/Bin2hellnbak/Titanium-Man/issues/6). Players choose when to download and restart. Preserve the previous installation and keep saves separate.
+
+On 30 December 2026 the director requested a [wearable metallic suit](https://github.com/Bin2hellnbak/Titanium-Man/issues/20) with a neutral finish so players can recolour it in game. The prototype shares the walking rig and lets players change the main plates and trim independently. This is a cosmetic change.

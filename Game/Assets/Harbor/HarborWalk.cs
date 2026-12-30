@@ -53,7 +53,7 @@ namespace Titanium.Harbor
             Body.stepOffset = .28f;
             Body.slopeLimit = 48;
             Body.minMoveDistance = 0;
-            Rig = new WalkerRig(transform);
+            Rig = new WalkerRig(transform, Testing);
             menu = gameObject.AddComponent<HarborMenu>();
             Respawn();
             if (Testing) gameObject.AddComponent<HarborCheck>();
@@ -123,6 +123,7 @@ namespace Titanium.Harbor
             Vector2 right = pad?.rightStick.ReadValue() ?? Vector2.zero;
             Vector2 delta = mouse?.delta.ReadValue() ?? Vector2.zero;
             if (pad != null && (pad.startButton.wasPressedThisFrame || pad.buttonNorth.wasPressedThisFrame || pad.buttonSouth.wasPressedThisFrame ||
+                pad.buttonWest.wasPressedThisFrame || pad.dpad.ReadValue().sqrMagnitude > .01f ||
                 left.sqrMagnitude > .01f || right.sqrMagnitude > .01f)) UsingPad = true;
             if (kb?.anyKey.isPressed == true || delta.sqrMagnitude > 1) UsingPad = false;
             if (pad == null) { sprinting = false; UsingPad = false; }
@@ -130,6 +131,22 @@ namespace Titanium.Harbor
             {
                 Pause(!Paused);
                 return;
+            }
+            var suit = Rig.Outfit;
+            if (kb?.tKey.wasPressedThisFrame == true || pad?.buttonWest.wasPressedThisFrame == true)
+            {
+                suit.Toggle();
+                menu.ShowFinish();
+            }
+            if (suit.Equipped)
+            {
+                bool shell = kb?.cKey.wasPressedThisFrame == true || pad?.dpad.right.wasPressedThisFrame == true;
+                bool trim = kb?.gKey.wasPressedThisFrame == true || pad?.dpad.left.wasPressedThisFrame == true;
+                if (shell || trim)
+                {
+                    suit.Paint(suit.Shell + (shell ? 1 : 0), suit.Trim + (trim ? 1 : 0));
+                    menu.ShowFinish();
+                }
             }
             if (Paused) { menu.Navigate(kb, pad); return; }
             if (kb?.vKey.wasPressedThisFrame == true || pad?.buttonNorth.wasPressedThisFrame == true) ToggleView();
@@ -235,6 +252,28 @@ namespace Titanium.Harbor
         void LateUpdate()
         {
             if (!Paused) PlaceView(Time.deltaTime);
+            else if (!FirstPerson) FrameOutfit();
+        }
+
+        // Face the player for colour selection when there is room. Keep the
+        // gameplay yaw, pitch and boom distance intact for the first frame back.
+        void FrameOutfit()
+        {
+            if (Rig.Outfit.Equipped)
+            {
+                var focus = transform.position + Vector3.up*.94f;
+                var boom = Quaternion.Euler(0,heading+19,0)*new Vector3(0,.26f,3.25f);
+                if (!Physics.SphereCast(focus,.20f,boom.normalized,out _,boom.magnitude,1,QueryTriggerInteraction.Ignore))
+                {
+                    View.fieldOfView = 44;
+                    // The usable space between pause panels is slightly right of centre.
+                    var rotation = Quaternion.LookRotation(-boom);
+                    View.transform.SetPositionAndRotation(focus+boom-rotation*Vector3.right*.19f,rotation);
+                    Rig.Show(true);
+                    return;
+                }
+            }
+            PlaceView(0);
         }
 
         void PlaceView(float dt)

@@ -8,7 +8,8 @@ namespace Titanium.Harbor
         public int Selection { get; set; }
         HarborWalk player;
         GUIStyle label;
-        float helpUntil, nextNavigation;
+        float helpUntil, nextNavigation, finishUntil;
+        public void ShowFinish() => finishUntil=Time.unscaledTime+3;
         readonly Color ink = new(.032f,.062f,.078f,.89f);
         readonly Color amber = new(1,.735f,.22f,1);
 
@@ -59,6 +60,37 @@ namespace Titanium.Harbor
             GUI.Label(r,text,label);
         }
 
+        void Swatches(Armour suit, float x, float y, bool trim, string shortcut)
+        {
+            int selected = trim ? suit.Trim : suit.Shell;
+            Type(new(x,y,160,28),shortcut+(trim?"    Trim":"    Shell"),16,Color.white,true);
+            Type(new(x+185,y,120,28),Armour.Palette[selected].Name,16,amber);
+            for (int i=0; i<Armour.Palette.Length; i++)
+            {
+                var r = new Rect(x+i*37,y+33,33,33);
+                if (i==selected) Fill(r,amber);
+                else if (r.Contains(Event.current.mousePosition)) Fill(r,Color.white);
+                Fill(new(r.x+3,r.y+3,27,27),ink);
+                Fill(new(r.x+5,r.y+5,23,23),Armour.Palette[i].Paint);
+                if (GUI.Button(r,GUIContent.none,GUIStyle.none))
+                    suit.Paint(trim?suit.Shell:i,trim?i:suit.Trim);
+            }
+        }
+
+        void PaintPanel(float x, bool pad)
+        {
+            var suit = player.Rig.Outfit;
+            Fill(new(x,118,342,suit.Equipped?286:112),ink);
+            Type(new(x+24,132,300,28),"A R M O U R",15,amber,true);
+            Rect button = new(x+24,171,294,40);
+            Fill(button,new Color(1,1,1,.1f));
+            Type(new(x+39,171,267,40),(pad?"X":"T")+(suit.Equipped?"    Remove armour":"    Equip armour"),17,Color.white,true);
+            if (GUI.Button(button,GUIContent.none,GUIStyle.none)) suit.Toggle();
+            if (!suit.Equipped) return;
+            Swatches(suit,x+24,224,false,pad?"D-pad →":"C");
+            Swatches(suit,x+24,309,true,pad?"D-pad ←":"G");
+        }
+
         void OnGUI()
         {
             if (player.Testing) return;
@@ -84,6 +116,7 @@ namespace Titanium.Harbor
                     Type(new(r.x+19,r.y,342,r.height),text,20,on?Color.black:Color.white,on);
                     if(GUI.Button(r,GUIContent.none,GUIStyle.none)) Activate(i);
                 }
+                PaintPanel(w-376,pad);
                 Type(new(51,h-80,390,30),pad?"D-pad   Select       A   Confirm       B   Back":"↑ ↓   Select      Enter   Confirm      Esc   Back",15,Color.white);
             }
             else if (Time.unscaledTime<helpUntil)
@@ -99,6 +132,16 @@ namespace Titanium.Harbor
                     "WASD  Move    Mouse  Look    Shift  Run    Space  Jump    V  View    Esc  Pause";
                 Fill(new(x,h-76,704,42),ink);
                 Type(new(x+15,h-76,685,42),text,15,Color.white,true);
+            }
+            if (!player.Paused && Time.unscaledTime < Mathf.Max(helpUntil,finishUntil))
+            {
+                var suit = player.Rig.Outfit;
+                string action = (pad?"X":"T")+(suit.Equipped?"   Remove armour":"   Equip armour");
+                if (suit.Equipped) action += (pad?"      D-pad →   Shell   ":"      C   Shell   ")+Armour.Palette[suit.Shell].Name+
+                    (pad?"      D-pad ←   Trim   ":"      G   Trim   ")+Armour.Palette[suit.Trim].Name;
+                float y = Time.unscaledTime<helpUntil ? h-120 : h-76;
+                Fill(new(34,y,suit.Equipped?550:176,42),ink);
+                Type(new(49,y,534,42),action,15,amber,true);
             }
             if (player.Notice!=null)
             {
