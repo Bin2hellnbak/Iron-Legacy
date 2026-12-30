@@ -392,7 +392,7 @@ namespace Titanium.Harbor
 
         void PlaceView(float dt)
         {
-            Quaternion rot = Quaternion.Euler(pitch, Yaw, 0);
+            Quaternion rot = Quaternion.Euler(pitch, Yaw, flying ? -flightBank * .42f : 0);
             View.fieldOfView = FirstPerson ? 73 : 59;
             Vector3 focus = transform.position + Vector3.up * (FirstPerson ? 1.74f + bob : 1.36f);
             if (!FirstPerson)
