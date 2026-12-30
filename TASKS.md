@@ -16,12 +16,13 @@ No unassigned milestones. Search Issues for available bugs.
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-011 · Powered motion](https://github.com/Bin2hellnbak/Titanium-Man/issues/22) | Bin2hellnbak (Codex) | Retest the visor and jumps in v0.1.4, including the controller shoulder button, surface sounds and paint under different lighting. |
 | [TM-010 · Wearable armour](https://github.com/Bin2hellnbak/Titanium-Man/issues/20) | Bin2hellnbak (Codex) | Test v0.1.3 with a physical controller. Check both finishes after restarting and watch the suit in motion. |
 | [TM-009 · Hands and movement](https://github.com/Bin2hellnbak/Titanium-Man/issues/18) | Bin2hellnbak (Codex) | Retest the palms from below, reverse from a sprint and walk up the ramp in v0.1.2. |
 | [TM-007 · North Quay](https://github.com/Bin2hellnbak/Titanium-Man/issues/14) | Bin2hellnbak (Codex) | Retest both jacket panels while walking and running on v0.1.2. Check both camera modes with a physical controller. |
 | [TM-008 · Dress shoes](https://github.com/Bin2hellnbak/Titanium-Man/issues/16) | Bin2hellnbak (Codex) | Compare quieter 3D heel strikes on concrete, the ramp and the lookout. Report the surface, pace and build ID for any mismatch. |
 | [TM-004 · Hosted Windows builds](https://github.com/Bin2hellnbak/Titanium-Man/issues/5) | Bin2hellnbak (Codex) | [Workflow merged](https://github.com/Bin2hellnbak/Titanium-Man/pull/9). Unity sign-in blocked the export. Verify a main build, a manual branch build and an actual ZIP download after sign-in works. |
-| [TM-005 · Update notices and patches](https://github.com/Bin2hellnbak/Titanium-Man/issues/6) | Bin2hellnbak (Codex) | The v0.1.1 patch reconstructed all 194 files. Test Update & restart from v0.1.2 to v0.1.3, then launch from the old shortcut. |
+| [TM-005 · Update notices and patches](https://github.com/Bin2hellnbak/Titanium-Man/issues/6) | Bin2hellnbak (Codex) | The v0.1.1 patch reconstructed all 194 files. Verified the live v0.1.2 to v0.1.3 restart. Check the next upgrade and relaunch from the original shortcut. |
 
 ## Completed
 

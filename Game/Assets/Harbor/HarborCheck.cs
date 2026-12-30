@@ -30,7 +30,7 @@ namespace Titanium.Harbor
             yield return null;
             Expect(p.BuildId!="development" && p.View && p.Body,"startup");
             var skin=p.GetComponentInChildren<SkinnedMeshRenderer>();
-            Expect(skin && skin.bones.Length==21 && skin.sharedMesh.vertexCount>10000,"skin");
+            Expect(skin && skin.bones.Length==26 && skin.sharedMesh.vertexCount>10000,"skin");
             // A single long cap between cuff and finger once stretched across each palm.
             var mesh = skin.sharedMesh;
             var vertices = mesh.vertices;
@@ -57,8 +57,8 @@ namespace Titanium.Harbor
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.W,Key.T));
             yield return null;
             yield return null;
-            Expect(suit.Equipped && skin.sharedMesh!=mesh && skin.sharedMesh.bindposes.Length==21 &&
-                skin.sharedMesh.triangles.Length==30000,"armour and bind poses");
+            Expect(suit.Equipped && skin.sharedMesh!=mesh && skin.sharedMesh.bindposes.Length==26 &&
+                skin.sharedMesh.subMeshCount==2 && skin.sharedMesh.GetIndexCount(1)>24000,"armour and bind poses");
             // The headless player can load assets but has no shader property bindings.
             bool graphics = SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null;
             void CheckMap(string property, string resource)
@@ -71,6 +71,25 @@ namespace Titanium.Harbor
             CheckMap("_Alloy","Alloy");
             CheckMap("_Plate","Plate");
             CheckMap("_Sky","kloofendal_48d_partly_cloudy_puresky_1k");
+            if (graphics) Expect(skin.sharedMaterial.GetTexture("_Plate").width==4096 &&
+                skin.sharedMaterial.GetTexture("_Relief").width==4096,"4K armour textures");
+            var visor = p.Rig.Visor;
+            Transform panel = skin.bones[21];
+            Vector3 shutPosition = panel.localPosition;
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.W,Key.H));
+            yield return null;
+            yield return null;
+            Expect(visor.Open && visor.Moving && !visor.Toggle(),"keyboard latch and interlock");
+            visor.Advance(.21f);
+            Expect(panel.localPosition.z > shutPosition.z+.015f,"clear nose before lifting");
+            visor.Advance(1);
+            Expect(!visor.Moving && Quaternion.Angle(panel.localRotation,Quaternion.identity)>85,"visor stowed");
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.RightShoulder));
+            yield return null;
+            yield return null;
+            Expect(!visor.Open && visor.Moving,"controller retracts visor");
+            visor.Advance(1);
+            Expect(Vector3.Distance(panel.localPosition,shutPosition)<.0001f,"latch returns to seal");
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.W,Key.C));
             yield return null;
             yield return null;
@@ -87,10 +106,12 @@ namespace Titanium.Harbor
             yield return null;
             yield return null;
             Expect(p.FirstPerson,"camera switch");
+            p.ChangeVisor();
+            visor.Advance(.4f);
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));
             yield return null;
             yield return null;
-            Expect(!suit.Equipped && skin.sharedMesh==mesh &&
+            Expect(!suit.Equipped && !visor.Open && !visor.Moving && skin.sharedMesh==mesh &&
                 skin.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly,"unequip in first person");
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.Start));
             yield return null;
@@ -125,7 +146,8 @@ namespace Titanium.Harbor
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.South));
             yield return null;
             yield return null;
-            Expect(p.transform.position.y>frozen.y,"jump");
+            for (int j=0;j<80 && p.transform.position.y<frozen.y+.02f;j++) yield return null;
+            Expect(p.transform.position.y>frozen.y+.01f,"jump");
             InputSystem.QueueStateEvent(pad,new GamepadState());
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.V));
             yield return null;
@@ -144,6 +166,13 @@ namespace Titanium.Harbor
             Vector3 impact = sound.transform.position;
             Expect(sound.spatialBlend == 1 && sound.volume < .23f && sound.clip &&
                 Mathf.Abs(impact.y)<.025f && Vector3.Distance(impact,heel)<.055f,"spatial heel strike");
+            for (int i=0;i<6;i++) Expect(Resources.Load<AudioClip>("Harbor/Boot"+i),"boot contact");
+            Expect(Resources.Load<AudioClip>("Harbor/VisorOpen") && Resources.Load<AudioClip>("Harbor/VisorClose"),
+                "servo sounds");
+            shoeAudio.Step(heel,1,true,true);
+            var boot=GameObject.Find("Shoe contact 1").GetComponent<AudioSource>();
+            Expect(boot.spatialBlend==1 && boot.volume>sound.volume &&
+                Vector3.Distance(boot.transform.position,impact)<.015f,"boot landing at heel");
             int contacts=0;
             for(int i=0;i<120;i++)
             {
@@ -187,6 +216,26 @@ namespace Titanium.Harbor
             }
             p.Respawn();
             yield return null;
+            // Check anticipation, independent knee lift, extension and recovery.
+            for (int outfit=0;outfit<2;outfit++)
+            {
+                if (suit.Equipped!=(outfit==1)) suit.Toggle();
+                p.Respawn();
+                for(int i=0;i<18;i++) p.Simulate(Vector2.zero,false,false,1/60f);
+                float load=0, tuck=0, impactMax=0, peak=0;
+                for(int i=0;i<90;i++)
+                {
+                    p.Simulate(Vector2.zero,false,i==0,1/60f);
+                    var jump=p.Rig.Jump;
+                    load=Mathf.Max(load,jump.Load);
+                    tuck=Mathf.Max(tuck,jump.Tuck);
+                    peak=Mathf.Max(peak,p.transform.position.y);
+                    impactMax=Mathf.Max(impactMax,jump.Impact);
+                    if (!p.Body.isGrounded) Expect(p.Rig.Contact<0,"silent flight");
+                }
+                Expect(peak>.92f && load>.65f && tuck>.9f && impactMax>.8f &&
+                    p.Body.isGrounded && p.Rig.Jump.Impact<.01f,"jump and settle "+outfit);
+            }
             if(!failed) Debug.Log("TM_SMOKE_PASS "+p.BuildId);
             Application.Quit(failed ? 1 : 0);
         }

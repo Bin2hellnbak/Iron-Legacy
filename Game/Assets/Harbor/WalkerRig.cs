@@ -8,16 +8,17 @@ namespace Titanium.Harbor
     public sealed class WalkerRig
     {
         readonly Transform root;
-        readonly Transform[] bone = new Transform[21];
+        readonly Transform[] bone = new Transform[26];
         readonly SkinnedMeshRenderer renderer;
         readonly FootPlant[] feet = { new(), new() };
-        float pelvisDrop, cycle, elapsed, speed, weight, air, turn, brake, landing;
-        bool wasGrounded;
+        float pelvisDrop, cycle, elapsed, speed, weight, turn, brake, power;
+        public JumpMotion Jump { get; } = new();
         const float Tau = 2 * Mathf.PI;
         public int Contact { get; private set; }
         public float Stride => Mathf.Repeat(cycle * 2, 1);
         public Vector3 Heel(int foot) => bone[11 + 8 * foot].TransformPoint(0, -.098f, -.057f);
 
+        public Faceplate Visor { get; }
         public Armour Outfit { get; }
 
         public WalkerRig(Transform player, bool testing)
@@ -42,6 +43,13 @@ namespace Titanium.Harbor
                 Joint(k+6, k+5, side+"ankle", .178f*s, .098f, -.054f);
                 Joint(k+7, k+6, side+"toe", .19f*s, .052f, .081f);
             }
+            Joint(21,4,"Faceplate",-.003f,1.781f,-.007f);
+            for (int i=0; i<2; i++)
+            {
+                int s = 2*i-1;
+                Joint(22+2*i,4,"Temple socket",-.003f+s*.084f,1.763f,-.038f);
+                Joint(23+2*i,21,"Visor piston",-.003f+s*.082f,1.782f,.038f);
+            }
             renderer = root.gameObject.AddComponent<SkinnedMeshRenderer>();
             renderer.sharedMesh = ReadMesh("Walker");
             renderer.bones = bone;
@@ -52,7 +60,9 @@ namespace Titanium.Harbor
             suit.SetFloat("_Smoothness", .21f);
             renderer.sharedMaterial = suit;
             // Capture both bind poses before the first animation tick.
-            Outfit = new Armour(renderer, ReadMesh("Armour"), testing);
+            var armour = ReadMesh("Armour");
+            Visor = new Faceplate(bone);
+            Outfit = new Armour(renderer, armour, testing, Visor);
         }
 
         void Joint(int index, int parent, string name, float x, float y, float z)
@@ -90,6 +100,15 @@ namespace Titanium.Harbor
             for (int i = 0; i < bone.Length; i++) bind[i] = bone[i].worldToLocalMatrix * root.localToWorldMatrix;
             var mesh = new Mesh { name = resource, indexFormat = IndexFormat.UInt32,
                 vertices = positions, normals = normals, uv = uv, triangles = triangles, bindposes = bind, boneWeights = weights };
+            // Armour appends the first head index after the triangle stream.
+            // Its second submesh uses the original face texture and lighting.
+            if (resource == "Armour")
+            {
+                int first = reader.ReadInt32();
+                mesh.subMeshCount = 2;
+                mesh.SetTriangles(triangles, 0, first, 0);
+                mesh.SetTriangles(triangles, first, count-first, 1);
+            }
             mesh.RecalculateTangents();
             return mesh;
         }
@@ -99,8 +118,9 @@ namespace Titanium.Harbor
 
         public void Reset()
         {
-            pelvisDrop = cycle = elapsed = speed = weight = air = turn = brake = landing = 0;
-            wasGrounded = true;
+            pelvisDrop = cycle = elapsed = speed = weight = turn = brake = 0;
+            power = Outfit.Equipped ? 1 : 0;
+            Jump.Reset();
             foreach (var foot in feet) foot.Release();
             Animate(Vector3.zero, true, 0, 0, 0, 0, 0);
         }
@@ -110,24 +130,24 @@ namespace Titanium.Harbor
         {
             elapsed += dt;
             root.rotation = Quaternion.Euler(0, heading, 0);
-            float response = 1 - Mathf.Exp(-16 * dt);
+            power = Mathf.MoveTowards(power,Outfit.Equipped ? 1 : 0,dt*5);
+            float response = 1 - Mathf.Exp((-16 + 4*power) * dt);
             float forwardSpeed = Vector3.Dot(move, root.forward);
             float pivot = Mathf.Clamp01(Mathf.Abs(yawRate) / 400);
             float pace = Mathf.Max(move.magnitude, pivot * 1.23f);
             speed = Mathf.Lerp(speed, pace, response);
             weight = Mathf.Lerp(weight, Mathf.SmoothStep(0, 1, speed / 1.24f), response);
-            air = Mathf.Lerp(air, grounded ? 0 : 1, response);
+            Jump.Step(root,grounded,vertical,cycle,speed,power,dt);
+            float air = Jump.Flight;
+            float landing = Jump.Impact;
+            float bend = Jump.Load;
             turn = Mathf.Lerp(turn, Mathf.Clamp(yawRate / 400, -1, 1), response);
             brake = Mathf.Lerp(brake, braking, response);
-            if (grounded && !wasGrounded && vertical < -3.5f)
-                landing = Mathf.InverseLerp(3.5f, 7, -vertical);
-            landing *= Mathf.Exp(-10 * dt);
-            wasGrounded = grounded;
 
             float run = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.1f, 5.55f, speed));
-            float stride = Mathf.Lerp(Mathf.Lerp(.87f, 1.5f, Mathf.Clamp01(pace / 1.83f)), 3.18f, run);
+            float stride = Mathf.Lerp(Mathf.Lerp(.87f, 1.5f, Mathf.Clamp01(pace / 1.83f)), 3.18f, run) * (1+.032f*power);
             float previous = cycle;
-            cycle = Mathf.Repeat(cycle + dt * Mathf.Min(2.05f, pace / stride) * (1 - air), 1);
+            cycle = Mathf.Repeat(cycle + dt * Mathf.Min(2.05f, pace / stride) * (grounded ? 1 : 0), 1);
             Contact = -1;
             if (grounded && move.sqrMagnitude > .06f && air < .16f)
             {
@@ -136,17 +156,18 @@ namespace Titanium.Harbor
             }
 
             float drive = weight * Mathf.Lerp(.26f, 1, Mathf.InverseLerp(0, 1.45f, forwardSpeed));
-            float breath = Mathf.Sin(2.13f * elapsed);
-            float swing = Mathf.Cos(Tau * cycle) * drive;
-            float sway = Mathf.Sin(Tau * cycle) * weight;
+            float breath = Mathf.Sin(2.13f * elapsed)*(1-.72f*power);
+            float swing = Mathf.Cos(Tau * cycle) * drive * (1-.44f*power)*(1-.77f*air);
+            float sway = Mathf.Sin(Tau * cycle) * weight * (1-.28f*power)*(1-air);
             float rise = Mathf.Cos(2 * Tau * (cycle - .035f - .092f * run));
             float sink = Mathf.Lerp(.034f, .058f, run) + rise * Mathf.Lerp(.017f, .038f, run);
-            float height = .927f + .0035f * breath - weight * sink - .043f * brake - .073f * landing;
-            float lean = turn * (4 + 7 * run);
-            float idle = Mathf.Sin(elapsed * 1.23f) * (1 - weight);
-            bone[0].localPosition = new Vector3(-.023f * sway + .009f * idle, height, -.015f - .033f * brake);
+            float height = .927f + .0035f * breath - weight * sink - .043f * brake - (.103f+.018f*power)*landing
+                - .073f*bend - power*(.008f+.008f*weight*rise) + air*.018f;
+            float lean = turn * (4 + 7 * run)*(1-.27f*power);
+            float idle = Mathf.Sin(elapsed * 1.23f) * (1 - weight)*(1-.85f*power);
+            bone[0].localPosition = new Vector3(-.023f * sway + .009f * idle, height, -.015f - .033f * brake - .037f*(landing+bend));
             bone[0].localRotation = Quaternion.Euler(0, 6 * swing + 3 * turn, -2.4f * sway - .18f * lean);
-            bone[1].localRotation = Quaternion.Euler(drive * (3 + run * 10) - 6 * brake + 7 * landing,
+            bone[1].localRotation = Quaternion.Euler(drive * (3 + run * 10) - 6 * brake + 14*landing+12*bend + (9-4*run)*Jump.Tuck + 2*power,
                 -8 * swing + 6 * turn, 3 * sway - .5f * lean);
             bone[2].localRotation = Quaternion.Euler(-.8f * breath + 3 * air, -7 * swing + 6 * turn + idle,
                 -1.3f * sway - .32f * lean);
@@ -161,15 +182,23 @@ namespace Titanium.Harbor
                 float phase = Mathf.Repeat(cycle + i * .5f, 1);
                 float counter = Mathf.Cos(Tau * (phase - .045f)) * drive;
                 float follow = Mathf.Cos(Tau * (phase - .092f)) * drive;
-                float lift = (2 + 3 * weight + 11 * air + 4 * brake) * s;
-                bone[k].localRotation = Quaternion.Euler(0, 3 * s * counter, s * (.68f * breath + 1.8f * run));
-                bone[k+1].localRotation = Quaternion.Euler(counter * (19 + 14 * run) + run * 6 + weight * 3 + breath,
-                    s * (2 + 6 * run), lift);
-                bone[k+2].localRotation = Quaternion.Euler(-3 - weight * 10 - run * 44 + follow * (4 + run * 4) - 12 * air, 0, 0);
-                bone[k+3].localRotation = Quaternion.Euler(4 * follow - 2, -5 * s, -s * 2);
+                float lift = (2 + 3*weight + 3*power + 4*brake + air*(14-5*power)) * s;
+                // A powered shoulder spends longer at the limits of travel, while
+                // the elbow follows it through a shorter, more deliberate arc.
+                counter = Mathf.Lerp(counter, counter*(1.26f-.26f*counter*counter), power);
+                float arm = counter*(19+14*run)*(1-.19f*power) + run*6 + weight*3 + breath;
+                float elbow = -3-weight*10-run*44 + follow*(4+run*4)*(1-.6f*power) - 5*power;
+                float lead = s*Jump.Lead*Jump.Forward;
+                float reach = Mathf.Lerp(16,-31,Jump.Rise) + lead*(26+12*Jump.Tuck) - 9*Jump.Tuck;
+                arm = Mathf.Lerp(arm,reach,air) + 23*bend + 13*landing;
+                elbow = Mathf.Lerp(elbow,-22-22*Jump.Tuck+lead*14,air) - 8*landing;
+                bone[k].localRotation = Quaternion.Euler(0, 3*s*counter, s*(.68f*breath+1.8f*run));
+                bone[k+1].localRotation = Quaternion.Euler(arm,s*(2+6*run),lift);
+                bone[k+2].localRotation = Quaternion.Euler(elbow,0,0);
+                bone[k+3].localRotation = Quaternion.Euler((4*follow-2)*(1-.85f*power),-5*s,-s*2);
 
                 drop = Mathf.Max(drop, feet[i].Pose(root, bone[k+4], bone[k+5], bone[k+6], s,
-                    phase, weight, drive, stride, run, air, vertical, grounded, pivot));
+                    phase, weight, drive, stride, run, Jump, power, grounded, pivot));
             }
             // A downhill supporting leg can run out of reach. Lower both hips before
             // solving either leg and ease back up once the shoe leaves the surface.

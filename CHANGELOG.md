@@ -13,6 +13,13 @@ Record changes that matter to players or collaborators. Keep pending entries und
 - A project setup guide, game design questions and a roadmap for the first decisions (TM-001).
 - Git exclusions for common local environment files and private keys.
 
+## v0.1.4 · 30 December 2026
+
+- Raise the faceplate with **H** or **RB / R1** to reveal the character. The latch and servo sounds follow the mechanism.
+- Added weight to armoured turns and steps. Each metallic impact keeps the underlying ground sound.
+- Both outfits now bend before takeoff, tuck the legs in flight and absorb the landing.
+- Added sharper 4K armour maps, coloured metal reflections and **F11** for native fullscreen.
+
 ## v0.1.3 · 30 December 2026
 
 - Press **T** or **X / Square** to equip or remove the new metallic armour, even while moving.

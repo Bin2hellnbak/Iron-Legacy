@@ -23,6 +23,8 @@ namespace Titanium.Harbor
         public bool Testing { get; private set; }
 
         Vector3 velocity;
+        int windowWidth, windowHeight;
+        float portrait;
         float pitch, vertical, grace, buffered, distance, bob;
         float heading, turnRate;
         bool pivoting;
@@ -40,7 +42,10 @@ namespace Titanium.Harbor
             BuildId = version.Length > 0 ? version[0] : "development";
             Application.targetFrameRate = Testing ? 120 : 100;
             View = Camera.main;
-            View.GetUniversalAdditionalCameraData().antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+            View.GetUniversalAdditionalCameraData().antialiasing = AntialiasingMode.None;
+            View.allowMSAA = true;
+            if (!Testing && UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset pipeline)
+                pipeline.msaaSampleCount = 4;
             View.nearClipPlane = .035f;
             View.farClipPlane = 1450;
             HarborMap.Create();
@@ -112,18 +117,45 @@ namespace Titanium.Harbor
             PlaceView(.016f);
         }
 
+        void ToggleScreen()
+        {
+            if (!Screen.fullScreen)
+            {
+                windowWidth=Screen.width;
+                windowHeight=Screen.height;
+                Resolution desktop=Screen.currentResolution;
+                Screen.SetResolution(desktop.width,desktop.height,FullScreenMode.FullScreenWindow);
+            }
+            else Screen.SetResolution(windowWidth>0?windowWidth:1280,windowHeight>0?windowHeight:720,FullScreenMode.Windowed);
+        }
+
+        public void ChangeOutfit()
+        {
+            sound?.StopServo();
+            Rig.Outfit.Toggle();
+            menu.ShowFinish();
+        }
+
+        public void ChangeVisor()
+        {
+            if (Rig.Outfit.Equipped && Rig.Visor.Toggle()) sound?.Servo(Rig.Visor);
+        }
+
         void Update()
         {
+            Rig.Outfit.FinishCapture();
+            Rig.Visor.Advance(Time.deltaTime);
             if (!Testing && !focused) return;
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             var pad = Gamepad.current;
             float dt = Mathf.Clamp(Time.deltaTime, .0001f, .05f);
+            if (!Testing && kb?.f11Key.wasPressedThisFrame==true) ToggleScreen();
             Vector2 left = pad?.leftStick.ReadValue() ?? Vector2.zero;
             Vector2 right = pad?.rightStick.ReadValue() ?? Vector2.zero;
             Vector2 delta = mouse?.delta.ReadValue() ?? Vector2.zero;
             if (pad != null && (pad.startButton.wasPressedThisFrame || pad.buttonNorth.wasPressedThisFrame || pad.buttonSouth.wasPressedThisFrame ||
-                pad.buttonWest.wasPressedThisFrame || pad.dpad.ReadValue().sqrMagnitude > .01f ||
+                pad.buttonWest.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame || pad.dpad.ReadValue().sqrMagnitude > .01f ||
                 left.sqrMagnitude > .01f || right.sqrMagnitude > .01f)) UsingPad = true;
             if (kb?.anyKey.isPressed == true || delta.sqrMagnitude > 1) UsingPad = false;
             if (pad == null) { sprinting = false; UsingPad = false; }
@@ -134,12 +166,11 @@ namespace Titanium.Harbor
             }
             var suit = Rig.Outfit;
             if (kb?.tKey.wasPressedThisFrame == true || pad?.buttonWest.wasPressedThisFrame == true)
-            {
-                suit.Toggle();
-                menu.ShowFinish();
-            }
+                ChangeOutfit();
             if (suit.Equipped)
             {
+                if (kb?.hKey.wasPressedThisFrame == true || pad?.rightShoulder.wasPressedThisFrame == true)
+                    ChangeVisor();
                 bool shell = kb?.cKey.wasPressedThisFrame == true || pad?.dpad.right.wasPressedThisFrame == true;
                 bool trim = kb?.gKey.wasPressedThisFrame == true || pad?.dpad.left.wasPressedThisFrame == true;
                 if (shell || trim)
@@ -187,9 +218,10 @@ namespace Titanium.Harbor
 
             float speed = velocity.magnitude;
             float limit = pivoting ? Mathf.Lerp(510, 365, speed / 5.65f) : 425;
+            if (Rig.Outfit.Equipped) limit *= .91f;
             if (!grounded) limit = 235;
             float aim = Mathf.Clamp(error * 13, -limit, limit);
-            turnRate = Mathf.MoveTowards(turnRate, aim, dt * (moving ? 3550 : 4900));
+            turnRate = Mathf.MoveTowards(turnRate, aim, dt * (moving ? 3550 : 4900) * (Rig.Outfit.Equipped ? .81f : 1));
             float step = turnRate * dt;
             if (step * error >= 0 && Mathf.Abs(step) >= Mathf.Abs(error))
             {
@@ -212,6 +244,7 @@ namespace Titanium.Harbor
                 else brake = Mathf.Clamp01(speed / 3);
             }
             float rate = !grounded ? 7 : pivoting ? 24 : !moving ? 18 : speed > wish.magnitude ? 16 : 12.5f;
+            if (grounded && Rig.Outfit.Equipped) rate *= .85f;
             velocity = Vector3.MoveTowards(velocity, wish, dt * rate);
             return brake;
         }
@@ -224,7 +257,7 @@ namespace Titanium.Harbor
             Vector3 target = Quaternion.Euler(0, Yaw, 0) * new Vector3(input.x, 0, input.y) * (fast ? 5.65f : 1.83f);
             float braking = Steer(target, landed, dt);
             if (landed && vertical < 0) vertical = -3;
-            if (buffered > 0 && grace > 0)
+            if (Rig.Jump.PushOff(buffered > 0 && grace > 0,landed,Rig.Outfit.Equipped,dt))
             {
                 vertical = 6.3f;
                 buffered = grace = 0;
@@ -242,16 +275,16 @@ namespace Titanium.Harbor
             {
                 var leftHeel = Rig.Heel(0);
                 var rightHeel = Rig.Heel(1);
-                sound?.Step(leftHeel.y < rightHeel.y ? leftHeel : rightHeel, 1, true);
+                sound?.Step(leftHeel.y < rightHeel.y ? leftHeel : rightHeel, 1, true, Rig.Outfit.Equipped);
             }
             else if (Rig.Contact>=0)
-                sound?.Step(Rig.Heel(Rig.Contact), Mathf.Clamp01(speed / 5.65f), false);
+                sound?.Step(Rig.Heel(Rig.Contact), Mathf.Clamp01(speed / 5.65f), false, Rig.Outfit.Equipped);
             bob = Mathf.Lerp(bob, Mathf.Sin(Rig.Stride * 2 * Mathf.PI) * .012f * Mathf.Clamp01(speed / 2), dt * 14);
         }
 
         void LateUpdate()
         {
-            if (!Paused) PlaceView(Time.deltaTime);
+            if (!Paused) { portrait=0; PlaceView(Time.deltaTime); }
             else if (!FirstPerson) FrameOutfit();
         }
 
@@ -259,16 +292,19 @@ namespace Titanium.Harbor
         // gameplay yaw, pitch and boom distance intact for the first frame back.
         void FrameOutfit()
         {
+            portrait=Mathf.MoveTowards(portrait,Rig.Outfit.Equipped && Rig.Visor.Open ? 1 : 0,Time.unscaledDeltaTime*1.36f);
             if (Rig.Outfit.Equipped)
             {
-                var focus = transform.position + Vector3.up*.94f;
-                var boom = Quaternion.Euler(0,heading+19,0)*new Vector3(0,.26f,3.25f);
+                float close=Mathf.SmoothStep(0,1,portrait);
+                var focus=Vector3.Lerp(transform.position+Vector3.up*.94f,Rig.Visor.Head.position+Vector3.up*.028f,close);
+                var boom=Quaternion.Euler(0,heading+19,0)*Vector3.Lerp(new Vector3(0,.26f,3.25f),
+                    new Vector3(0,.072f,.98f),close);
                 if (!Physics.SphereCast(focus,.20f,boom.normalized,out _,boom.magnitude,1,QueryTriggerInteraction.Ignore))
                 {
-                    View.fieldOfView = 44;
+                    View.fieldOfView = 44-6*close;
                     // The usable space between pause panels is slightly right of centre.
                     var rotation = Quaternion.LookRotation(-boom);
-                    View.transform.SetPositionAndRotation(focus+boom-rotation*Vector3.right*.19f,rotation);
+                    View.transform.SetPositionAndRotation(focus+boom-rotation*Vector3.right*Mathf.Lerp(.19f,.047f,close),rotation);
                     Rig.Show(true);
                     return;
                 }
