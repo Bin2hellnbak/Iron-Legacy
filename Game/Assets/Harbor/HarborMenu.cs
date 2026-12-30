@@ -153,7 +153,7 @@ namespace Titanium.Harbor
                 if (suit.Equipped) action += (pad?"      D-pad →   Shell   ":"      C   Shell   ")+Armour.Palette[suit.Shell].Name+
                     (pad?"      D-pad ←   Trim   ":"      G   Trim   ")+Armour.Palette[suit.Trim].Name;
                 float y = Time.unscaledTime<helpUntil ? h-120 : h-76;
-                if (suit.Equipped) action += pad?"      RB   Visor":"      H   Visor";
+                if (suit.Equipped) action += pad?"      RB   Visor      B   Flight":"      H   Visor      F   Flight";
                 Fill(new(34,y,suit.Equipped?686:176,42),ink);
                 Type(new(49,y,662,42),action,15,amber,true);
             }
