@@ -126,7 +126,8 @@ SubShader {
                 colour = groove(colour,opening-1.65,1.55,pixel,sky);
                 lens += half3(3.8,22,39)*night;
                 colour = lerp(colour,lens,glass);
-                colour += half3(.014,.45,1.04)*night*exp2(-.115*abs(opening));
+                colour += half3(.014,.45,1.04)*night*exp2(-.115*abs(opening))
+                    * (1-smoothstep(16,37,abs(opening)));
                 float cheek = x-(44+.42*(p.y-1660));
                 float fade = smoothstep(1652,1660,p.y)*(1-smoothstep(1715,1724,p.y));
                 colour = lerp(colour,groove(colour,cheek,.74,pixel,sky),fade);
@@ -158,7 +159,8 @@ SubShader {
                 lens *= 1-.12*lineMask(r-33,.49,pixel);
                 lens += half3(2.3,13,25)*night*(1-.32*saturate(r/38));
                 colour = lerp(colour,lens,1-smoothstep(38-pixel,38+pixel,r));
-                colour += half3(.019,.30,.78)*night*exp2(-.051*abs(r-38));
+                colour += half3(.019,.30,.78)*night*exp2(-.051*abs(r-38))
+                    * (1-smoothstep(50,78,r)) * smoothstep(94,104,p.z);
             }
             // Recessed emitters stay on the original skinned surface even when
             // the gloves open and the flight layer rotates the entire limb.
