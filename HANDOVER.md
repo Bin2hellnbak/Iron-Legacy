@@ -6,6 +6,12 @@
 
 Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) and open pull requests with [TASKS.md](TASKS.md). Both developers can play without Unity. Only the machine exporting the game needs the editor.
 
+## Flight balance · TM-023
+
+[Issue #47](https://github.com/Bin2hellnbak/Titanium-Man/issues/47) · Bin2hellnbak on `feat/tm-023-flight-balance`. Test [step 12](PLAYTESTING.md#extract-and-play) on a build containing this change. The release below predates the new animation. Ownership of #31 and #45 is unchanged.
+
+`FlightBalance` reads velocity without changing the controller. The chest leads the pelvis into the turn and the legs follow. `FlightPorts` shares the outlet centres with the exhaust and fits the luminous patches in the open-glove blend. Keep these centres aligned with `TitaniumFinish` when changing the mesh. `FlightCheck` samples the deformed surface at 30, 60 and 120 Hz. Human controller feedback and Windows 10 coverage remain open.
+
 ## Current test build · v0.1.9
 
 [TM-022](https://github.com/Bin2hellnbak/Titanium-Man/issues/45) · gider44p2 on `feat/tm-022-vector-jets`. Check [step 12](PLAYTESTING.md#extract-and-play) in third person and from inside the visor. The palm direction uses the glove bind pose. Keep the wrist pivot, glove opening and emitter locations together if the mesh changes. Check the first sunset after 39 seconds of play, pause through part of the night and verify the suit lights fade again at dawn.

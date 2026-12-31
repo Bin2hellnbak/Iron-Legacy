@@ -142,13 +142,15 @@ namespace Titanium.Harbor
 
         public void DrawThrust(Transform camera)
         {
-            if (FlightBlend < .01f || !Outfit.Equipped || renderer.shadowCastingMode == ShadowCastingMode.ShadowsOnly)
+            // Leave the jets dark until the outlets have unfolded clear of the legs.
+            float plume = Mathf.InverseLerp(.57f,1,FlightBlend);
+            if (plume < .01f || !Outfit.Equipped || renderer.shadowCastingMode == ShadowCastingMode.ShadowsOnly)
             {
                 jets?.Hide();
                 return;
             }
             jets ??= new SuitJets(root,bone,Outfit.Finish);
-            jets.Draw(camera, FlightBlend, Cruise, flight.Throttle, elapsed);
+            jets.Draw(camera, plume, Cruise, flight.Throttle, elapsed, flight.Correction);
         }
 
         public void Reset()
@@ -265,7 +267,7 @@ namespace Titanium.Harbor
                 feet[i].Apply(root, bone[k], bone[k+1], bone[k+2], bone[k+3]);
             }
             flight.Apply(bone, move, flying, flightBank, grounded, dt, elapsed);
-            if (Outfit.Equipped) renderer.SetBlendShapeWeight(0, 100 * FlightBlend);
+            if (Outfit.Equipped) renderer.SetBlendShapeWeight(0, 100 * Mathf.Clamp01(FlightBlend / .57f));
         }
     }
 }
