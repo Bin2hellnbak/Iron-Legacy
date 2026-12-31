@@ -10,6 +10,12 @@ Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned iss
 
 [Issue #58](https://github.com/Bin2hellnbak/Titanium-Man/issues/58) · gider44p2 on `feat/tm-029-iron-legacy`. Preserve the company, product, executable and release paths when editing the visible brand. `BayPose` holds the tool clock for the lift. The suit is baked with the final arm pose before the live pilot lowers his arms for the first stroke. `BayCassette` reuses drive parts across strokes within a fitting. Check [step 7](PLAYTESTING.md#extract-and-play) including cancellation during the lift.
 
+## MK3 close-ups and score · TM-028
+
+[Issue #57](https://github.com/Bin2hellnbak/Titanium-Man/issues/57) covers the 40 seconds on the pad. `BayPose` maps the original mechanical strokes onto two bars per station. `BayTools` runs the original stereo instrumental *Cold Steel* only on the pad. The player follows the audio position, with a simulation clock for silent tests and fixed-rate recording. The final chord is at 36 seconds. Keep the four-second tail for the reveal.
+
+`FitCamera` frames the eleven shots, including the arm lift. `FitCloth` shapes a temporary copy of the clothing. Keep the full head until the helmet surrounds it. Recheck the hem, wrists and hair in [step 7](PLAYTESTING.md#extract-and-play) after changes to either model. Windows exports check both Unity splash settings. No save changes.
+
 ## MK3 gantry · TM-027
 
 [Issue #55](https://github.com/Bin2hellnbak/Titanium-Man/issues/55) · gider44p2 on `feat/tm-027-mk3-gantry`. See [step 7](PLAYTESTING.md#extract-and-play). `BayRoute` checks the quay and observation ramp. High roofs require a return to the quay. `Mk3Gantry` owns the approach and fitting clock. `BayPanels` partitions the posed metal submesh in bind space, keeps the pilot’s original face and hands control back to the wearable rig at the seal. Recheck the cut positions if the shell changes. No save migration.

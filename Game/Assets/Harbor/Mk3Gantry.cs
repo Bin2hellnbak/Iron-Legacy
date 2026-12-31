@@ -12,7 +12,8 @@ namespace Titanium.Harbor
         BayPanels panels;
         int next;
         float pace, jam, time;
-        const float Brace=1.18f, Seal=Brace+BayPose.Duration, End=Seal+1.15f;
+        const float Brace=BayPose.Shot, Seal=Brace+BayPose.Duration;
+        public const float Duration=Seal+BayPose.Shot;
         public bool Active { get; private set; }
         public bool OnPad => Active && next==path.Count;
         public float Remaining => Vector3.Distance(pilot.transform.position,ServiceBay.Pad);
@@ -70,6 +71,7 @@ namespace Titanium.Harbor
             if(!Active) return;
             Release();
             Active=false;
+            pilot.Rig.Outfit.Finish.SetFloat("_Portrait",0);
             tools.Park();
             pilot.EndApproach();
         }
@@ -99,7 +101,8 @@ namespace Titanium.Harbor
                 return;
             }
 
-            time+=dt;
+            if(!skip) tools.StartScore();
+            time=tools.ScoreTime(time+dt);
             if(skip || time>=Seal)
             {
                 if(!pilot.Rig.Outfit.Equipped)
@@ -107,10 +110,11 @@ namespace Titanium.Harbor
                     panels?.Release();
                     panels=null;
                     pilot.Rig.Outfit.Toggle();
+                    pilot.Rig.Outfit.Finish.SetFloat("_Portrait",1);
                 }
-                if(skip) time=End;
+                if(skip) time=Duration;
             }
-            float brace=S(.25f,Brace,time)*(1-S(Seal,End,time));
+            float brace=S(.85f,Brace-.25f,time)*(1-S(Seal+.6f,Duration-.25f,time));
             pilot.Align(dt,brace,skip);
             if(time>=Brace && time<Seal)
             {
@@ -125,26 +129,14 @@ namespace Titanium.Harbor
                 panels.Sample(Clock,tools);
             }
             BayPose.Arms(pilot.Rig.Bones,Fitting,brace);
-            if(time>=End) Cancel();
+            if(time>=Seal) tools.Sample(8*BayTools.Beat);
+            if(time>=Duration) Cancel();
         }
 
         public void Frame()
         {
-            var camera=pilot.View;
             pilot.Rig.Show(true);
-            const float stop=Brace+8*BayTools.Beat;
-            float shot=Fitting<0 ? time : time>=Seal ? stop+(time-Seal) : Brace+Clock;
-            float wide=S(BayPose.Raise-.54f,BayPose.Ready-.65f,Fitting)*(1-S(BayPose.Ready+.8f,BayPose.Ready+1.61f,Fitting));
-            float scan=S(Brace,Brace+6.8f,shot);
-            float close=S(Brace+5.95f,Brace+7.18f,shot)*(1-S(stop-.1f,stop+1.15f,shot));
-            float inspect=S(.7f,1.94f,shot)*(1-S(stop-.13f,stop+1.15f,shot));
-            float sweep=Sin(scan*PI*2-.23f);
-            var focus=ServiceBay.Pad-Vector3.up*(wide*.09f)+Vector3.up*(1.04f+inspect*Lerp(-.69f,.46f,scan)+.216f*close);
-            float distance=4.4f+.49f*wide-1.92f*inspect-1.45f*close;
-            Vector3 offset=Quaternion.Euler(0,24*sweep+close*15,0)*Vector3.back*distance;
-            offset.y=.56f-.41f*scan-.11f*close;
-            camera.fieldOfView=36+3*inspect-8*close;
-            camera.transform.SetPositionAndRotation(focus+offset,Quaternion.LookRotation(-offset));
+            FitCamera.Frame(pilot.View,time);
         }
     }
 }

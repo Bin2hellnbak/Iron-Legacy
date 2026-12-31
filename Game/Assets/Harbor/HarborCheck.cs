@@ -123,9 +123,13 @@ namespace Titanium.Harbor
             var mark=TitleArt.Wordmark();
             Expect(mark.width==1494 && mark.height==426,"Iron Legacy title");
             Destroy(mark);
-            for(int frame=0;frame<2200 && bay.Active;frame++)
+            var score=Resources.Load<AudioClip>("Harbor/ColdSteel");
+            Expect(score && Mathf.Abs(score.length-Mk3Gantry.Duration)<.1f,"full fitting score");
+            int padFrames=0;
+            for(int frame=0;frame<60*(15+Mk3Gantry.Duration) && bay.Active;frame++)
             {
                 Vector3 from=p.transform.position;
+                if(bay.OnPad) padFrames++;
                 bay.Step(1/60f);
                 Expect(Vector3.Distance(from,p.transform.position)<.3f,"continuous gantry walk");
                 if(bay.Count>0)
@@ -141,6 +145,7 @@ namespace Titanium.Harbor
                     Expect(bay.Indices==(int)suit.Plates.GetIndexCount(0),"complete MK3 shell");
                 }
             }
+            Expect(Mathf.Abs(padFrames-60*Mk3Gantry.Duration)<=2,"full length fitting on pad");
             Debug.Log("MK3 panels "+pieces+" at "+p.transform.position+" equipped "+suit.Equipped);
             Expect(!bay.Active && locked && lifted && catches && pieces==72 && bay.Remaining<.1f,"walk inside and lock each plate");
             p.ToggleFlight();

@@ -23,10 +23,8 @@ namespace Titanium.Harbor
         readonly Mesh clothes, liner;
         readonly GameObject rack;
         readonly Mesh face;
-        readonly GameObject head;
-        readonly List<int> visible=new();
-        readonly int[][] layers;
-        int covered;
+        readonly FitCloth tailoring;
+        bool covered;
         public int Count => parts.Count;
         public int Seated { get; private set; }
         public int IndexCount { get; private set; }
@@ -134,35 +132,14 @@ namespace Titanium.Harbor
                     rate=1+.025f*(id*11%7), arc=.046f+.013f*(id*5%8),
                     start=group*BayTools.Beat+.028f*detail+(side>0?.054f:0)});
             }
-            // Use the same unscaled face as the wearable open helmet.
-            face=pose;
+            Object.Destroy(pose);
+            // Keep the renderer skinned across the final handoff. Rendering an
+            // empty submesh can leave the whole player culled for one frame.
+            face=Object.Instantiate(suit);
             face.subMeshCount=1;
-            face.SetTriangles(suit.GetTriangles(1),0);
-            head=new GameObject("Inside helmet");
-            head.transform.SetParent(rack.transform,false);
-            head.AddComponent<MeshFilter>().sharedMesh=face;
-            head.AddComponent<MeshRenderer>().sharedMaterial=skin.sharedMaterial;
-            head.SetActive(false);
-            // Retire covered fabric under the metal without distorting the
-            // pilot, the eyes or the source mesh. Keep overlap at the seams.
+            face.SetTriangles(suit.GetTriangles(1),0,false);
             liner=Object.Instantiate(clothes);
-            var dressed=liner.vertices;
-            var w=liner.boneWeights;
-            var layer=new List<int>[8];
-            for(int j=0;j<layer.Length;j++) layer[j]=new List<int>();
-            var cloth=liner.triangles;
-            for(int i=0;i<cloth.Length;i+=3)
-            {
-                int a=cloth[i],b=cloth[i+1],c=cloth[i+2];
-                var centre=(dressed[a]+dressed[b]+dressed[c])/3;
-                int bone=w[a].boneIndex0;
-                int part=Cut(bone,centre)/16;
-                if(bone==0 && centre.y<.837f) part=2;
-                if(part==1 && centre.y<.165f) part=0;
-                layer[part].Add(a); layer[part].Add(b); layer[part].Add(c);
-            }
-            layers=new int[8][];
-            for(int i=0;i<8;i++) layers[i]=layer[i].ToArray();
+            tailoring=new FitCloth(liner);
             skin.sharedMesh=liner;
         }
 
@@ -191,20 +168,28 @@ namespace Titanium.Harbor
                 float curve=Mathf.Sin(Mathf.PI*slide);
                 var pass=p.group==7 ? Vector3.forward*.19f :
                     Vector3.up*p.arc + Vector3.forward*(p.normal.z*.31f);
+                // Route torso plates in front of or behind the forearms.
+                if(p.group is 3 or 4)
+                {
+                    feed.z=p.normal.z*.37f;
+                    pass.z=p.normal.z*.52f;
+                }
                 var offset=feed*slide+clearance+pass*curve;
+
                 p.pivot.localPosition=p.centre+offset;
                 p.pivot.localRotation=Quaternion.AngleAxis(p.angle*turn+seat*1.1f,p.axis);
                 p.pivot.localScale=Vector3.one*Ease(0,.095f,t);
                 if(!p.drive.Closed) p.drive.Advance(t,tools.Feed(p.side,p.group==7));
                 if(p.drive.Closed) Latched++;
             }
-            while(covered<7 && time>=covered*BayTools.Beat+(covered==5?1f:.94f))
+            if(covered) return;
+            tailoring.Tuck(skin,time);
+            if(time>=6*BayTools.Beat+.925f)
             {
-                covered++;
-                visible.Clear();
-                for(int i=covered;i<layers.Length;i++) visible.AddRange(layers[i]);
-                liner.SetTriangles(visible,0,false);
-                if(covered==7) head.SetActive(true);
+                // Only swap to the cropped face when the helmet hides its edges.
+                covered=true;
+                skin.sharedMesh=face;
+                skin.SetBlendShapeWeight(0,0);
             }
         }
         static float Ease(float a,float b,float t)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));

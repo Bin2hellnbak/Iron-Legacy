@@ -17,6 +17,8 @@ Shader "Titanium/Eyes"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -74,6 +76,18 @@ Shader "Titanium/Eyes"
                 half3 normal = TransformObjectToWorldNormal(half3(.16*side,.03,1));
                 half3 fill = max(SampleSH(normal),.045);
                 half3 diffuse = fill + sun.color*sun.shadowAttenuation*saturate(dot(normal,sun.direction));
+                // The face receives local lights indoors. Match that illumination
+                // on the curved lids and sclera, including in clustered forward.
+                #if defined(_ADDITIONAL_LIGHTS)
+                InputData inputData = (InputData)0;
+                inputData.positionWS = i.world;
+                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.pos);
+                uint lightCount = GetAdditionalLightsCount();
+                LIGHT_LOOP_BEGIN(lightCount)
+                    Light lamp = GetAdditionalLight(lightIndex,i.world);
+                    diffuse += LightingLambert(lamp.color*lamp.distanceAttenuation,lamp.direction,normal);
+                LIGHT_LOOP_END
+                #endif
                 half3 upper = SAMPLE_TEXTURE2D(_Skin,sampler_Skin,i.skin.xy).rgb;
                 half3 lower = SAMPLE_TEXTURE2D(_Skin,sampler_Skin,i.skin.zw).rgb;
                 half3 lid = lerp(lower,upper,smoothstep(-4,3,p.y));
