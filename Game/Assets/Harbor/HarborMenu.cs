@@ -13,7 +13,8 @@ namespace Titanium.Harbor
         {
             var visor=player.Rig.Visor;
             Helmet.Advance(player.Rig.Outfit.Equipped,player.FirstPerson,player.Title.Visible,
-                player.Paused,visor.Open,visor.Travel,Time.deltaTime);
+                player.Paused,visor.Open,visor.Travel,Time.deltaTime,player.Flying);
+            if (!player.Testing) Helmet.Pose(player);
         }
 
         void OnDestroy() => Helmet.Release();
@@ -102,6 +103,7 @@ namespace Titanium.Harbor
             var suit = player.Rig.Outfit;
             Fill(new(x,118,342,suit.Equipped?345:112),ink);
             Type(new(x+24,132,300,28),"A R M O U R",15,amber,true);
+            Type(new(x+211,132,130,28),Helmet.PowerLabel,15,Color.white,true);
             Rect button = new(x+24,171,294,40);
             Fill(button,new Color(1,1,1,.1f));
             Type(new(x+39,171,267,40),(pad?"X":"T")+(suit.Equipped?"    Remove armour":"    Equip armour"),17,Color.white,true);
@@ -121,11 +123,8 @@ namespace Titanium.Harbor
             if (player.Testing) return;
             if (Helmet.Visible && !player.Paused && !player.Title.Visible)
             {
-                if (Helmet.Clock < VisorDisplay.Duration || Time.unscaledTime >= manualUntil)
-                {
-                    Helmet.Draw(player);
-                    return;
-                }
+                Helmet.Draw(player);
+                if ((Helmet.Powered && Helmet.Clock < VisorDisplay.Duration) || Time.unscaledTime >= manualUntil) return;
             }
             label ??= new GUIStyle(GUI.skin.label) { alignment=TextAnchor.MiddleLeft };
             float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
@@ -181,8 +180,9 @@ namespace Titanium.Harbor
                     (pad?"      D-pad ←   Trim   ":"      G   Trim   ")+Armour.Palette[suit.Trim].Name;
                 float y = Time.unscaledTime<helpUntil ? h-120 : h-76;
                 if (suit.Equipped) action += pad?"      RB   Visor      B   Flight":"      H   Visor      F   Flight";
-                Fill(new(34,y,suit.Equipped?686:176,42),ink);
-                Type(new(49,y,662,42),action,15,amber,true);
+                if (suit.Equipped && player.FirstPerson) action += pad?"      D-pad ↓   HUD":"      F2   HUD";
+                Fill(new(34,y,suit.Equipped?790:176,42),ink);
+                Type(new(49,y,764,42),action,15,amber,true);
             }
             if (player.Notice!=null)
             {

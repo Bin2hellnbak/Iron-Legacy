@@ -4,7 +4,7 @@ Shader "Titanium/VisorGlass"
     {
         _MainTex ("Blit",2D) = "white" {}
         _Panel ("Width, height, scale, seconds",Vector) = (1280,720,1,0)
-        _Rails ("Bearing, mode, travel, opacity",Vector) = (55,669,0,1)
+        _Rails ("Bearing, mode, shutdown, opacity",Vector) = (55,669,0,1)
         _Dials ("Speed and altitude centres",Vector) = (128,599,1152,599)
         _Data ("Speed, height, bearing, flight",Vector) = (0,0,0,0)
     }
@@ -19,11 +19,10 @@ Shader "Titanium/VisorGlass"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
-            float4 _Panel, _Rails, _Dials, _Data;
+            float4 _Panel, _Rails, _Dials, _Data, _Optics;
+            float _Charge;
             float4 vert(float4 vertex:POSITION) : SV_POSITION { return UnityObjectToClipPos(vertex); }
             float stroke(float d,float halfWidth) {return 1-smoothstep(halfWidth-.55,halfWidth+.55,abs(d));}
-            // Distances in a 1280 x 720 design space. Mirror the same machined
-            // channels on the two cheeks, with a raised inner lip around each slot.
             float cutBox(float2 p,float2 b,float cut)
             {
                 float2 d=abs(p)-b;
@@ -38,46 +37,11 @@ Shader "Titanium/VisorGlass"
                 float2 q=abs(dot(a,a)<dot(b,b)?a:b);
                 return smoothstep(.446,.491,max(dot(q,float2(.5,.866025)),q.x));
             }
-            float seam(float d)
+            float noise(float2 q)
             {
-                return .26*stroke(d-2,1.25)-.31*stroke(d,1.6)+.18*stroke(d+2.5,.7);
-            }
-            float3 metal(float2 m,float2 e,float slot)
-            {
-                float bevel=max(abs(e.y+e.x*.125)-83,abs(e.x)-210);
-                float brow=m.y+175-.23*max(m.x-180,0);
-                float jaw=m.y-84-.29*max(0,355-m.x);
-                float nose=m.x-42-.36*max(0,m.y-26);
-                float cheek=m.x-461+.24*m.y;
-                float lo=cutBox(float2(m.x-247,jaw-79),float2(137,52),24);
-                float groove=cutBox(float2(m.x-213,brow+39),float2(122,13),11);
-                float rim=pow(saturate(1-abs(slot-11)/16),2);
-                float brush=.5+.5*sin(m.y*2.3+sin(m.x*.16)*.46);
-                float steel=.126+.055*cos(m.x*.017)+.048*sin(brow*.033)+.008*brush;
-                steel+=.39*rim+.053*ridge(jaw,19)+.098*ridge(nose,28);
-                steel+=.44*seam(brow)+.31*seam(brow+9)+.38*seam(jaw)+.45*seam(jaw-9);
-                steel+=.31*seam(cheek)+.27*seam(cheek-10)+.29*seam(nose)*smoothstep(-5,60,m.y);
-                steel+=.51*seam(slot-13)+.47*seam(slot-22)+.21*seam(slot-29);
-                steel+=.23*seam(lo)+.33*seam(groove);
-                steel+=.07*ridge(bevel,26);
-                steel*=1-.65*step(lo,0)*smoothstep(.24,.35,abs(frac((m.x-.42*m.y)*.066)-.5));
-                steel*=1-.71*step(groove,0)*smoothstep(.16,.29,abs(frac(m.x*.095)-.5));
-                float fastener=min(length(float2(e.x-190,e.y+20)),length(float2(m.x-63,brow+37)));
-                // Separate retaining blocks and fine, recessed wiring tracks.
-                float bus=abs(cheek-45)-19;
-                steel+=.31*seam(bus)-.065*step(bus,0);
-                float clipPlate=cutBox(float2(cheek-45,frac((m.y+51)/155)*155-77),float2(27,14),8);
-                steel+=.24*seam(clipPlate)+.038*step(clipPlate,0);
-                float screw=min(fastener,length(float2(m.x-390,jaw-19)));
-                fastener=screw;
-                steel+=.45*seam(fastener-8)-.14*step(fastener,4);
-                float3 c=max(.018,steel)*float3(.52,.72,.91);
-                c+=float3(.39,.118,.019)*ridge(abs(brow-10)-1,1.9)*step(83,m.x);
-                c+=float3(.35,.155,.041)*ridge(jaw-17,1.2)*step(215,m.x);
-                c+=float3(.19,.097,.025)*stroke(abs(cheek-45)-7,1.7)*step(1,clipPlate);
-                c+=float3(.08,.21,.32)*ridge(clipPlate+9,2);
-                c*=.28+.72*smoothstep(.5,8,slot);
-                return c;
+                float3 a=frac(q.xyx*float3(.1031,.1030,.0973));
+                a+=dot(a,a.yzx+33.33);
+                return frac((a.x+a.y)*a.z);
             }
             float dial(float2 d,float ratio,float flip)
             {
@@ -100,6 +64,25 @@ Shader "Titanium/VisorGlass"
             {
                 float2 dim=_Panel.xy, pos=position.xy/_Panel.z, p=pos-dim*.5;
                 float t=_Panel.w;
+                // An interrupted signal tears in bands then breaks into pixels.
+                // Only the electronics shift. Camera and armour stay fixed.
+                float powerOff=_Rails.z;
+                float dropout=1, fail=0, streak=0;
+                if(powerOff>0)
+                {
+                    float frame=floor(powerOff*17);
+                    float strip=noise(float2(floor(pos.y/13),frame));
+                    float grain=noise(floor(pos/float2(3,2))+frame);
+                    float tear=step(.58,strip)*powerOff;
+                    float shift=(strip-.68)*tear*195+(grain-.5)*powerOff*12;
+                    pos.x+=shift;
+                    p.x+=shift;
+                    dropout=step(powerOff*.83,grain)*step(powerOff*.72,strip);
+                    fail=tear*step(.60,grain)*(.4+.6*grain);
+                    float stripe=noise(float2(floor(pos.y/2),frame));
+                    float chunks=noise(float2(floor(pos.x/58)+frame,floor(pos.y/8)));
+                    streak=step(.86,stripe)*step(.50,chunks)*(.36+.64*grain)*saturate(powerOff*4);
+                }
                 float3 blue=float3(.033,.47,1);
                 float3 ice=float3(.35,.91,1);
                 float2 corner=dim*.5-abs(p);
@@ -107,45 +90,27 @@ Shader "Titanium/VisorGlass"
                 float2 dist=abs(p)/(dim*.5);
                 float vignette=smoothstep(.54,1.45,length(dist));
 
-                // Opaque interior, then two projected wavefronts. No scene copy
-                // is required. Cleared pixels show the real camera underneath.
+                // The mesh renders the entire physical view. The glass only
+                // contributes the two expanding light fields and instruments.
                 float4 projection=0;
                 if(t<.62)
                 {
-                    float travel=_Rails.z;
-                    float lift=smoothstep(.17,.94,travel);
-                    float2 m=float2(abs(p.x),p.y+lift*dim.y*1.31);
-                    m*=1+.12*smoothstep(.055,.27,travel);
-                    float2 e=m-float2(219,-33);
-                    float slot=cutBox(float2(e.x,e.y+.126*e.x),float2(157,34),26);
-                    float chin=dim.y*.55+.24*max(0,m.x-115);
-                    float plate=smoothstep(-1,1,chin-m.y);
-                    float3 surface=metal(m,e,slot);
-                    float ignition=smoothstep(.05,.151,t);
-                    float3 emit=blue*exp(-abs(slot)/29)*ignition;
-                    float d=length(float2(max(0,abs(e.x)-108),e.y+.11*e.x));
-                    float wave=saturate((t-.114)/.43)*(length(dim)*.55-112);
+                    float2 q=float2(abs(p.x),p.y)-_Optics.xy;
+                    float d=length(q);
+                    float ignition=smoothstep(.05,.151,t)*(1-smoothstep(.151,.285,t));
+                    float bloom=exp(-length(q/float2(142,32)))*ignition;
+                    float wave=saturate((t-.114)/.43)*length(dim)*.60;
                     float delta=d-wave;
                     float clearView=smoothstep(-75,48,-delta)*smoothstep(.116,.235,t);
                     float fringe=ridge(delta,81)*smoothstep(.116,.176,t);
                     float spark=stroke(delta,1.6)*smoothstep(.116,.17,t);
-                    float cover=smoothstep(-1,1,slot);
-                    float wires=hexWire(m/21);
-                    float3 face=surface*cover + emit + ignition*blue*(1-cover);
-                    float alpha=plate*max(cover,ignition);
-                    float blend=saturate(1-clearView+fringe*.42);
-                    if(travel>0 || t<.117)
-                       return float4(face+ice*stroke(slot,1.5)*ignition,alpha*_Rails.w);
-                    float sweep=saturate(1-smoothstep(.35,.62,t));
-                    float3 glow=ice*spark+blue*(fringe*.65+wires*fringe*.56);
-                    float haze=sweep*(.16+.34*wires)*clearView;
-                    if(t<.62)
-                    {
-                        float a=saturate(alpha*blend+haze+fringe);
-                        float3 c=lerp(blue*.47,face,blend)+glow;
-                        projection=float4(c,a*sweep);
-                        if(t<.25) return float4(c,a*_Rails.w);
-                    }
+                    float wires=hexWire(p/21);
+                    float sweep=1-smoothstep(.35,.62,t);
+                    float3 glow=ice*(spark+bloom)+blue*(fringe*.76+wires*fringe*.62);
+                    float haze=(.16+.34*wires)*clearView;
+                    float cover=saturate(haze+fringe+bloom*2);
+                    projection=float4(blue*.47+glow,cover*sweep);
+                    if(t<.25) return float4(projection.rgb,projection.a*_Rails.w*dropout);
                 }
 
                 // Projected glass. Preserve a clear view along the centreline.
@@ -184,6 +149,10 @@ Shader "Titanium/VisorGlass"
                 float charge=smoothstep(.27,.84,t);
                 float dots=step(a,61)*step(.3,frac(p.x/10))*stroke(low+25,1.6);
                 ink+=dots*mode*step(p.x,charge*130-65)*(1-live);
+                float meter=smoothstep(.92,1.22,t);
+                float track=stroke(low+19,1.44)*step(a,60)*step(.24,frac((p.x+60)/8));
+                ink+=meter*track*(.20+.8*step(p.x,_Charge*120-60));
+                back=max(back,meter*(1-smoothstep(5,17,abs(low+32)))*(1-smoothstep(43,70,a)));
                 float crosshair=max(stroke(abs(p.x)-14,3.5)*stroke(p.y,.75),stroke(abs(p.y)-14,3.5)*stroke(p.x,.75));
                 ink+=live*(.7*crosshair+.92*stroke(radius,1.75));
                 if(boot>0)
@@ -215,7 +184,9 @@ Shader "Titanium/VisorGlass"
                 float3 added=lerp(color,ice,saturate(ink));
                 float remain=projection.a*(1-aOut);
                 float3 result=(projection.rgb*remain+added*aOut)/max(.0001,aOut+remain);
-                return float4(result,(aOut+remain)*_Rails.w);
+                float signal=saturate(ink*3+rim*.46+back*.4+projection.a);
+                float fleck=fail*signal+streak*(.29+signal);
+                return float4(result+ice*fleck+blue*streak*.8,saturate((aOut+remain)*dropout+fleck)*_Rails.w);
             }
             ENDHLSL
         }

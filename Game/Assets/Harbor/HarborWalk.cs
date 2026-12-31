@@ -212,6 +212,9 @@ namespace Titanium.Harbor
                 }
             }
             if (Paused) { menu.Navigate(kb, pad); return; }
+            if (FirstPerson && suit.Equipped && !Rig.Visor.Open &&
+                (kb?.f2Key.wasPressedThisFrame == true || pad?.dpad.down.wasPressedThisFrame == true))
+                menu.Helmet.Toggle();
             if (kb?.vKey.wasPressedThisFrame == true || pad?.buttonNorth.wasPressedThisFrame == true) ToggleView();
             if (kb?.fKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true) ToggleFlight();
             if (kb?.rKey.wasPressedThisFrame == true || pad?.selectButton.wasPressedThisFrame == true)

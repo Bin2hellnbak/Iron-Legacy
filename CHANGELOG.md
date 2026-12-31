@@ -4,7 +4,7 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
-- First-person suit preview ([TM-017](https://github.com/Bin2hellnbak/Titanium-Man/issues/35)). The faceplate drops over the view, light spreads from the eye slots and the display moves into place. Heading, speed, height above the quay and movement mode stay visible while the visor is down.
+- First-person suit preview ([TM-017](https://github.com/Bin2hellnbak/Titanium-Man/issues/35)). The faceplate drops over the view, light spreads from the eye slots and the display moves into place. A power gauge joins heading, speed, height above the quay and movement mode. Opening the mask or switching the HUD off with F2 or D-pad down breaks the image into static and reveals the rigged lining.
 
 ### Added
 

@@ -8,9 +8,17 @@ namespace Titanium.Harbor
         internal const float Duration = 1.46f;
         internal float Clock { get; private set; }
         internal bool Visible { get; private set; }
-        internal float Travel { get; private set; }
-        internal float Opacity { get; private set; }
-        bool started;
+        internal float Shutdown { get; private set; }
+        internal bool Powered { get; private set; }
+        internal float Charge => (float)charge;
+        internal string PowerLabel { get; private set; } = "PWR  100.0%";
+        // One session starts full. Depletion only turns off the display.
+        const float Fizzle = .185f;
+        double charge = 1; // double keeps the small drain at high frame rates
+        int tenths = 1000;
+        bool disabled, inside;
+        float Opacity => 1 - Ramp(.14f,1,Shutdown);
+        readonly HelmetInterior interior = new();
         Material glass;
         GUIStyle text;
         readonly GUIContent caption = new();
@@ -18,38 +26,56 @@ namespace Titanium.Harbor
         int speedValue=-1, heightValue=int.MinValue, bearingValue=-1;
         string speedLabel, heightLabel, bearingLabel;
 
+        internal void Toggle() => disabled = !disabled;
+
         internal void Advance(bool equipped, bool first, bool menu, bool paused,
-            bool opening, float travel, float dt)
+            bool opening, float travel, float dt, bool flying=false)
         {
-            Visible = false;
-            Travel = travel;
-            if (!equipped || menu)
+            dt=Mathf.Max(0,dt);
+            Visible=inside=false;
+            if (menu)
             {
-                started = false;
-                Clock = 0;
+                disabled=Powered=false;
+                Clock=Shutdown=0;
                 return;
             }
-            if (opening)
+            if (paused) return;
+            charge=System.Math.Clamp(charge+dt*(equipped ? (flying ? -2d : -1d) : 12d)/86400d,0,1);
+            int level=(int)System.Math.Ceiling(charge*1000);
+            if (level!=tenths)
             {
-                // Keep the current optical image during unlatching. Never put a
-                // second opaque plate over an already transparent projection.
-                started = false;
-                if (Clock>0) Travel=0;
-                Opacity = 1 - Ramp(.015f,.23f,travel);
-                Visible = first && !paused && Opacity>0;
+                tenths=level;
+                PowerLabel="PWR  "+(level/10)+"."+(level%10)+"%";
+            }
+            if (!equipped || opening) disabled=false;
+            inside=equipped && first && travel<1;
+            bool requested=equipped && !opening && travel==0 && !disabled && charge>0;
+            if (!requested)
+            {
+                // Only decay the last visible frame. An external camera or menu
+                // never inherits fragments from an earlier point of view.
+                if (first && Clock>.05f && (Powered || Shutdown>0))
+                {
+                    Shutdown=Mathf.Max(Shutdown+dt/Fizzle,opening ? travel*.79f/Fizzle : 0);
+                    if (Shutdown>=1) Clock=Shutdown=0;
+                }
+                else Clock=Shutdown=0;
+                Powered=false;
+                Visible=inside || Shutdown>0;
                 return;
             }
-            Opacity = 1;
-            if (travel>0)
-            {
-                started = false;
-                Clock = 0;
-            }
-            if (!first || paused) return;
-            Visible = true;
-            if (travel>0) return;
-            if (!started) { Clock = 0; started = true; }
-            else Clock = Mathf.Min(Duration, Clock + Mathf.Max(0,dt));
+            if (!first) return;
+            Visible=true;
+            Clock=Powered ? Mathf.Min(Duration,Clock+dt) : 0;
+            Shutdown=0;
+            Powered=true;
+        }
+
+        internal void Pose(HarborWalk player)
+        {
+            // During shutdown the real surface is uncovered under the failing image.
+            float inView=1-Ramp(.66f,.98f,player.Rig.Visor.Travel);
+            interior.Pose(player,inside,Powered ? Clock : 0,inView*(Shutdown>0 ? 1-Opacity : 1));
         }
 
         static float Ramp(float start,float end,float t) =>
@@ -57,6 +83,7 @@ namespace Titanium.Harbor
 
         public void Release()
         {
+            interior.Release();
             if (glass) Object.Destroy(glass);
         }
 
@@ -77,7 +104,7 @@ namespace Titanium.Harbor
 
         internal void Draw(HarborWalk player)
         {
-            if (!Visible || Event.current.type != EventType.Repaint) return;
+            if (!Visible || Clock<=.05f || Event.current.type != EventType.Repaint) return;
             if (!glass)
             {
                 var shader=Resources.Load<Shader>("Harbor/VisorGlass");
@@ -91,6 +118,7 @@ namespace Titanium.Harbor
             float width=w/scale, height=h/scale;
             var center=new Vector2(width,height)*.5f;
             float t=Clock;
+            float jitter=Shutdown>0 ? Mathf.Sin(Mathf.Floor(Shutdown*16)*17)*Shutdown*17 : 0;
             float spread=Ramp(.78f,1.39f,t);
             Vector2 left=Vector2.Lerp(center+new Vector2(-169,0),new Vector2(128,height-121),spread);
             Vector2 right=Vector2.Lerp(center+new Vector2(169,0),new Vector2(width-128,height-121),Ramp(.82f,Duration,t));
@@ -105,10 +133,13 @@ namespace Titanium.Harbor
             if (bearingValue!=yaw) {bearingValue=yaw;bearingLabel=points[((yaw+22)/45)%8]+"  "+yaw.ToString("000")+"°";}
             glass.SetVector("_Panel",new Vector4(width,height,scale,t));
             glass.SetVector("_Dials",new Vector4(left.x,left.y,right.x,right.y));
-            glass.SetVector("_Rails",new Vector4(top,bottom,Travel,Opacity));
+            glass.SetVector("_Rails",new Vector4(top,bottom,Shutdown,Opacity));
             glass.SetVector("_Data",new Vector4(speed,heightAboveQuay,player.Yaw,player.Flying?1:0));
+            glass.SetVector("_Optics",interior.Optics);
+            glass.SetFloat("_Charge",Charge);
             Graphics.DrawTexture(new Rect(0,0,w,h),Texture2D.whiteTexture,glass);
             if(t<.25f)return;
+            left.x+=jitter; right.x-=jitter; center.x+=jitter*.6f;
             float boot=Ramp(.25f,.43f,t)*(1-Ramp(.78f,1.1f,t))*Opacity;
             Label(center*scale-Vector2.up*7*scale,"T I T A N I U M",14*scale,boot,true);
             Label(center*scale+Vector2.up*15*scale,t<.71f?"OS   /   BOOT":"OS   /   ONLINE",12*scale,boot);
@@ -118,6 +149,7 @@ namespace Titanium.Harbor
             Label((right-Vector2.up*5)*scale,heightLabel,30*scale,r,true);
             Label((right+Vector2.up*21)*scale,"ALT   M",13*scale,r,true);
             Label(new Vector2(center.x,top)*scale,bearingLabel,17*scale,Opacity*Ramp(.38f,.53f,t),true);
+            Label(new Vector2(center.x,bottom-32)*scale,PowerLabel,13*scale,Opacity*Ramp(.92f,1.24f,t),true);
             string mode=player.Flying?"F L I G H T":player.Body.isGrounded?"G R O U N D":"A I R";
             Label(new Vector2(center.x,bottom)*scale,mode,14*scale,Opacity*Ramp(.56f,.72f,t),true);
         }

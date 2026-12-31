@@ -140,6 +140,10 @@ namespace Titanium.Harbor
                 skin.sharedMaterial.GetTexture("_Relief").width==4096,"4K armour textures");
             var visor = p.Rig.Visor;
             foreach (int hz in new[]{30,60,120}) Expect(VisorCheck.Cycle(hz),"visor timeline "+hz);
+            Expect(VisorCheck.Battery(),"battery discharge, reserve, pause and recharge");
+            Expect(VisorCheck.Lining(suit.Plates),"original moving interior triangles");
+            var lining=Resources.Load<Shader>("Harbor/Interior");
+            Expect(lining && (!graphics || lining.isSupported),"interior shader");
             var glass=Resources.Load<Shader>("Harbor/VisorGlass");
             Expect(glass && (!graphics || glass.isSupported),"visor projection shader");
             var display=p.GetComponent<HarborMenu>().Helmet;
@@ -186,6 +190,15 @@ namespace Titanium.Harbor
             Expect(p.FirstPerson,"camera switch");
             Expect(display.Visible,"sealed first person projection");
             Expect(EyeCheck.Visible(skin,false),"no eyes in first person");
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.DpadDown));
+            yield return null;
+            yield return null;
+            Expect(!display.Powered && display.Visible && !visor.Open,"controller display off, seal intact");
+            InputSystem.QueueStateEvent(pad,new GamepadState());
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.F2));
+            yield return null;
+            yield return null;
+            Expect(display.Powered && !visor.Open,"keyboard restarts display");
             p.ChangeVisor();
             visor.Advance(.4f);
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));

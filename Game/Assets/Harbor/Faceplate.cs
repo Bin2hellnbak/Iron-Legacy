@@ -10,6 +10,8 @@ namespace Titanium.Harbor
         readonly Vector3 pivot;
         float travel;
         internal float Travel => travel;
+        internal Transform Panel => lid;
+        internal Vector3 Pivot => pivot;
         public bool Open { get; private set; }
         public bool Moving => travel != (Open ? 1 : 0);
         public Transform Head => bones[4];
