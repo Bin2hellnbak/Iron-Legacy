@@ -2,7 +2,7 @@
 
 ## North Quay · 3D prototype
 
-[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.10) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.10) for the checksum and any smaller patch. Choose the ZIP starting with `TitaniumMan-Win64-`. Both players should see the same build ID in the pause menu and `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
+[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/latest) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/latest) for the checksum and any smaller patch. Choose the ZIP starting with `TitaniumMan-Win64-`. Both players should see the same build ID in the pause menu and `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
 
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
@@ -16,7 +16,7 @@
 | Open or close faceplate while equipped | H or pause menu | RB / R1 |
 | Toggle flight in the suit | F | B / Circle |
 | Climb or descend in flight | Hold Space or left Ctrl | Hold A / Cross or LT / L2 |
-| Toggle native fullscreen | F11 | Use the keyboard |
+| Toggle fullscreen | F11 | Open Settings and change Window mode |
 | Cycle shell colour while equipped | C | D-pad right |
 | Cycle trim colour while equipped | G | D-pad left |
 | Pause or resume | Esc | Menu / Options |
@@ -56,6 +56,14 @@ Either collaborator with write access can choose **Actions → Windows playtest 
 
 If the button is missing, check that the workflow has reached `main` and that you have write access. If a job turns red, share the run URL and first failing step with an assistant. Never include secrets in a report. See GitHub's [manual run](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) and [artifact download](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts) guides.
 
+## Display settings and update checks
+
+On builds with [TM-026](https://github.com/Bin2hellnbak/Titanium-Man/issues/53), select **Settings** from the title or press **Esc** or **Menu** during play and choose **Settings**. Use the mouse, arrow keys or D-pad. Press Enter or A to change a value and Esc or B to go back. The game saves changes immediately.
+
+1. Check the defaults on a fresh profile. VSync is on. Auto uses the monitor resolution in fullscreen and leaves room for window borders in windowed mode.
+2. Choose another resolution, switch VSync off, press F11 and restart. Check all three choices from both menus. Your suit colours and position should stay unchanged when navigating the pause settings.
+3. Use **Check for updates**. A failed check should allow a retry while the game stays playable. Select **Update & restart** when available. On older clients with no prompt, relaunch or use the latest full ZIP.
+
 ## Extract and play
 
 1. On a Windows 10 or 11 x64 PC, right-click the ZIP, choose **Extract All**, and pick a new folder. Keep the executable, DLLs, data and runtime folders together.
@@ -70,7 +78,7 @@ If the button is missing, check that the workflow has reached `main` and that yo
 9. Compare standing and sprint jumps in both outfits. Look for bent knees before takeoff, the feet extending before landing and a short compression afterwards. Compare heavy boots on concrete, steel and wood. There should be no extra footsteps in the air.
 10. At eye level, check the centre of the chin against the mouth. With the mask open you should see both eyes and the lining at each cheek. Close it and inspect the eye surrounds, side discs and chest light. Repeat with a second colour pair.
 11. In each outfit, sprint along the lane. Release the controls, turn 90 degrees and reverse in separate runs. Look for sliding past the turn or a delay before pushing off.
-12. Equip the suit and hold climb as you switch flight on. In third person, look up from below as the fingers open. Both palms and soles should face down. Accelerate and bank both ways. The blue jets should tilt together, stay attached and brighten as you climb. Switch to first person and pause to check that the flames and glow disappear. Return to third person, descend and check the hands, boots and controls on foot.
+12. Equip the suit and hold climb as you switch flight on. In third person, look up from below as the fingers open. Both palms and soles should face down. Accelerate and bank both ways. The white-hot jets with orange edges should tilt together, stay attached and brighten as you climb. Switch to first person and pause to check that the flames and glow disappear. Return to third person, descend and check the hands, boots and controls on foot.
     - In [TM-023 builds](https://github.com/Bin2hellnbak/Titanium-Man/issues/47), release the controls at altitude. Check the staggered knees, level palms and small balancing movements from the front, side and below. Fly forward and steer with the camera alone, then reverse into the opposite bank and brake. The head should stay steady, the limbs should settle smoothly and each plume should leave its glowing pad at a right angle.
     - For [Ember](https://github.com/Bin2hellnbak/Titanium-Man/issues/49), wear headphones. Press T to equip, hold Space and tap F. Listen for a quick ignition, then release Space high above the quay. Orbit the suit and listen for the quieter burn as it settles. Hold W and Shift over clear ground, then let go. The jets should get louder with speed and settle back without changing pitch. Press V for first person. Pause and resume without a second ignition. Tap F to hear one pressure release. Repeat with a gentle landing using left Ctrl and check for the same cutoff with no lingering loop.
 13. In third person, look at the eyes in street clothes. Equip the suit, open the mask and pause for a portrait. Watch for 20 seconds. Check both eyes follow the same direction, the eyelids fully meet and the gaps between blinks vary. Switch to first person and close the plate. Watch for stray highlights or eye shapes.

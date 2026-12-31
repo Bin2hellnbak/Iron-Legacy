@@ -174,7 +174,7 @@ SubShader {
                 float heel = max(length(float2((abs(p.x)-181)*.54,p.y-36))-7,p.z+135);
                 float edge = min(palmDisc,min(bootDisc,heel));
                 half led = 1-smoothstep(-pixel,pixel,edge);
-                colour += night*(half3(1.7,13,23)*led + half3(.016,.36,.97)*exp2(-.14*abs(edge)));
+                colour += night*(half3(23,12,3.6)*led + half3(.97,.22,.012)*exp2(-.14*abs(edge)));
             }
             // A fine brushed finish disappears once the grain is subpixel.
             float grain = sin(4.6*p.y+.75*p.z+.24*x)*sin(.64*x+.35*p.y);
@@ -288,7 +288,7 @@ SubShader {
                 colour = max(colour-.024,0)*1.1 + 1.7*glow;
             }
             colour = machined(mm,colour,sky,min(pixel,3),mask,fixedCap);
-            // Blue spill from the moving nozzles on nearby gauntlets and greaves.
+            // Hot spill from the moving nozzles on nearby gauntlets and greaves.
             if (_JetPower > 0 && _Portrait < .5 && _EyeView.w < .5) {
                 half spill = 0;
                 [unroll] for (int j=0; j<4; j++) {
@@ -298,7 +298,7 @@ SubShader {
                     half influence = saturate(1-d2*8);
                     spill += _JetLights[j].w*influence*influence*(.14+facing)/(1+d2*70);
                 }
-                colour += half3(.016,.61,2.1)*spill*_JetPower;
+                colour += half3(2.27,.58,.086)*spill*_JetPower;
             }
             return half4(colour,1);
         }

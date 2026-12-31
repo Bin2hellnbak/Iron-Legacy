@@ -28,7 +28,8 @@ namespace Titanium.Harbor
         public bool Testing { get; private set; }
 
         Vector3 velocity;
-        int windowWidth, windowHeight;
+        internal DisplayOptions Display { get; private set; }
+        internal SettingsMenu Settings { get; private set; }
         float portrait;
         float pitch, vertical, grace, buffered, distance, bob;
         float heading, turnRate;
@@ -51,7 +52,9 @@ namespace Titanium.Harbor
             string file = Path.Combine(Application.dataPath, "..", "VERSION.txt");
             var version = File.Exists(file) ? File.ReadAllLines(file) : Array.Empty<string>();
             BuildId = version.Length > 0 ? version[0] : "development";
-            Application.targetFrameRate = Testing ? 120 : 100;
+            if (Testing) Application.targetFrameRate = 120;
+            Display = new DisplayOptions(Testing);
+            Settings = new SettingsMenu(this,Display);
             View = Camera.main;
             View.GetUniversalAdditionalCameraData().antialiasing = AntialiasingMode.None;
             View.allowMSAA = true;
@@ -146,18 +149,6 @@ namespace Titanium.Harbor
             PlaceView(.016f);
         }
 
-        void ToggleScreen()
-        {
-            if (!Screen.fullScreen)
-            {
-                windowWidth=Screen.width;
-                windowHeight=Screen.height;
-                Resolution desktop=Screen.currentResolution;
-                Screen.SetResolution(desktop.width,desktop.height,FullScreenMode.FullScreenWindow);
-            }
-            else Screen.SetResolution(windowWidth>0?windowWidth:1280,windowHeight>0?windowHeight:720,FullScreenMode.Windowed);
-        }
-
         public void ChangeOutfit()
         {
             if (Falls.Locked) return;
@@ -200,7 +191,8 @@ namespace Titanium.Harbor
             var mouse = Mouse.current;
             var pad = Gamepad.current;
             float dt = Mathf.Clamp(Time.deltaTime, .0001f, .05f);
-            if (!Testing && kb?.f11Key.wasPressedThisFrame==true) ToggleScreen();
+            Display.Refresh();
+            if (kb?.f11Key.wasPressedThisFrame==true) Display.ToggleWindow();
             Vector2 left = pad?.leftStick.ReadValue() ?? Vector2.zero;
             Vector2 right = pad?.rightStick.ReadValue() ?? Vector2.zero;
             Vector2 delta = mouse?.delta.ReadValue() ?? Vector2.zero;
@@ -209,6 +201,7 @@ namespace Titanium.Harbor
                 left.sqrMagnitude > .01f || right.sqrMagnitude > .01f)) UsingPad = true;
             if (kb?.anyKey.isPressed == true || delta.sqrMagnitude > 1) UsingPad = false;
             if (pad == null) { sprinting = false; UsingPad = false; }
+            if (Settings.Visible) { Settings.Navigate(kb,pad); return; }
             if (Title.Visible) { Title.Navigate(kb,pad); return; }
             if (kb?.escapeKey.wasPressedThisFrame == true || pad?.startButton.wasPressedThisFrame == true)
             {

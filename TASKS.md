@@ -16,6 +16,7 @@ No unassigned milestones. Search Issues for available bugs.
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-026 · Display settings and warm jets](https://github.com/Bin2hellnbak/Titanium-Man/issues/53) | Bin2hellnbak (Codex) | Retest both menus, persistence, a slow update check and the white-orange jets in hover and boost. |
 | [TM-025 · Flight boost](https://github.com/Bin2hellnbak/Titanium-Man/issues/50) | gider44p2 | Check the tuck, push, steering in both directions, speed effects and reset. |
 | [TM-023 · Active flight balance](https://github.com/Bin2hellnbak/Titanium-Man/issues/47) | Bin2hellnbak (Codex) | Retest hover, roll into a turn, reverse steering, brake and check the four outlets in motion. |
 | [TM-024 · Ember flight audio](https://github.com/Bin2hellnbak/Titanium-Man/issues/49) | Bin2hellnbak (Codex) | Retest ignition, hover, speed changes, pause and pressure release from all four outlets with headphones. |

@@ -27,24 +27,34 @@ namespace Titanium.Trial
         }
 
         Release offer;
-        string localId;
+        string localId, localCommit;
+        long localTime;
+        public bool Checking { get; private set; }
+        public string Status { get; private set; } = "";
         readonly Action<string> show;
         public bool Busy { get; private set; }
 
         public UpdateNotice(Action<string> display) => show = display;
 
-        static Release Read(string json, string commit, long sourceTime)
+        static Release Parse(string json)
         {
-            if (string.IsNullOrEmpty(json) || json.Length > 1024 || sourceTime <= 0) return null;
+            if (string.IsNullOrEmpty(json) || json.Length > 1024) return null;
             Release latest;
             try { latest = JsonUtility.FromJson<Release>(json); }
             catch (ArgumentException) { return null; }
-            if (latest == null || latest.sourceTime <= sourceTime || latest.commit == commit ||
+            if (latest == null || latest.sourceTime <= 0 ||
                 !Regex.IsMatch(latest.commit ?? "", @"\A[0-9a-f]{40}\z") ||
                 !Regex.IsMatch(latest.version ?? "", @"\Av[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\z") ||
                 !Regex.IsMatch(latest.fullName ?? "", @"\ATitaniumMan-Win64-[a-zA-Z0-9._-]{1,64}\.zip\z") ||
                 !ValidHash(latest.inventoryHash) || !ValidHash(latest.fullHash)) return null;
             return latest;
+        }
+
+        static Release Read(string json,string commit,long sourceTime)
+        {
+            var release = Parse(json);
+            return release!=null && sourceTime>0 && release.sourceTime>sourceTime &&
+                release.commit!=commit ? release : null;
         }
 
         static bool HasPatch(Release r, string id) => ValidId(id) && r.patchFrom == id && ValidHash(r.patchHash);
@@ -62,7 +72,8 @@ namespace Titanium.Trial
                 !lines[2].StartsWith("SourceTime ") || !long.TryParse(lines[2].Substring(11), out var time))
                 return;
             localId = lines[0];
-            string commit = lines[1].Substring(7);
+            localCommit = lines[1].Substring(7);
+            localTime = time;
             if (!Array.Exists(Environment.GetCommandLineArgs(), a => a == "-tmStay" || a == "-tmTrial") &&
                 File.Exists(Receipt))
             {
@@ -83,22 +94,40 @@ namespace Titanium.Trial
                 }
                 catch (Exception) { Debug.LogWarning("Previous update unavailable. Keeping this copy."); }
             }
+            Retry();
+        }
+
+        public async void Retry()
+        {
+            if (Checking || Busy || offer != null) return;
+            if (localTime<=0) { Status="No build information available."; return; }
+            Checking=true;
             try
             {
-                using var request = UnityWebRequest.Get(Releases + "/latest/download/update.json");
-                request.timeout = 6;
-                var op = request.SendWebRequest();
-                while (!op.isDone)
+                for (int attempt=0;attempt<2;attempt++)
                 {
-                    if (request.downloadedBytes > 1024) return;
-                    await Task.Yield();
+                    Status=attempt==0 ? "Contacting GitHub…" : "Connection interrupted. Retrying…";
+                    using var request = UnityWebRequest.Get(Releases + "/latest/download/update.json");
+                    request.timeout = 30;
+                    request.SetRequestHeader("Cache-Control","no-cache");
+                    var op = request.SendWebRequest();
+                    while (!op.isDone)
+                    {
+                        if (request.downloadedBytes > 1024) { request.Abort(); break; }
+                        await Task.Yield();
+                    }
+                    if (request.result!=UnityWebRequest.Result.Success || request.downloadedBytes>1024) continue;
+                    string json = request.downloadHandler.text;
+                    if (Parse(json)==null) break;
+                    offer = Read(json,localCommit,localTime);
+                    if (offer!=null) show(Message(json,localId,localCommit,localTime));
+                    else Status="No newer release available.";
+                    return;
                 }
-                if (request.result != UnityWebRequest.Result.Success || request.downloadedBytes > 1024) return;
-                string json = request.downloadHandler.text;
-                offer = Read(json,commit,time);
-                if (offer != null) show(Message(json,localId,commit,time));
+                Status="Couldn't check for updates. Try again.";
             }
-            catch (Exception) { /* Unreachable releases never prevent offline play. */ }
+            catch (Exception) { Status="Couldn't check for updates. Try again."; }
+            finally { Checking=false; }
         }
 
         static ReleaseFiles Load(string directory, string hash)
