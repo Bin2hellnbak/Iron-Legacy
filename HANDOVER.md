@@ -6,6 +6,10 @@
 
 Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) and open pull requests with [TASKS.md](TASKS.md). Both developers can play without Unity. Only the machine exporting the game needs the editor.
 
+## Flight preview
+
+[TM-015](https://github.com/Bin2hellnbak/Titanium-Man/issues/31) · gider44p2 on `feat/tm-015-flight-pose`. The new pose blends over jump animation after foot placement. Check a vertical launch, forward acceleration and a bank in both directions. Switch views during flight, return to third person and land. On foot, check that the suit stops emitting jets and jumps still tuck. The movement controls and save formats are unchanged.
+
 ## Current test build
 
 **[v0.1.6](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.6) · [TM-014](https://github.com/Bin2hellnbak/Titanium-Man/issues/29)**. Bin2hellnbak (Codex) on `fix/tm-014-suit-fit`. Test the centred jaw at eye level and the shorter servo travel. Compare both outfits on sharp turns. The [test route](PLAYTESTING.md#extract-and-play) includes the flight and menu changes from #27 and #28. The Windows checks cover dynamic mesh stretch, eye clearance, braking and reversals at 30, 60 and 120 Hz. See #29 for package evidence and retest notes. A physical controller, Windows 10 and the feel of the changes need human coverage.

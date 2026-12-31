@@ -103,6 +103,8 @@ namespace Titanium.Harbor
             if (!value && Body && !Testing && Title?.Visible!=true) Pause(true);
         }
 
+        void OnDestroy() => Rig?.ReleaseThrust();
+
         void OnDisable()
         {
             if (Testing) return;
@@ -113,7 +115,7 @@ namespace Titanium.Harbor
         public void Pause(bool value)
         {
             Paused = value;
-            if (value) { buffered = 0; sprinting = false; menu.Selection = 0; }
+            if (value) { Rig?.HideThrust(); buffered = 0; sprinting = false; menu.Selection = 0; }
             if (Testing) return;
             Cursor.lockState = value ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = value;
@@ -143,7 +145,7 @@ namespace Titanium.Harbor
         {
             sound?.StopServo();
             Rig.Outfit.Toggle();
-            if (!Rig.Outfit.Equipped) { flying = false; flightVelocity = Vector3.zero; flightBank = 0; }
+            if (!Rig.Outfit.Equipped) { Rig.HideThrust(); flying = false; flightVelocity = Vector3.zero; flightBank = 0; }
             menu.ShowFinish();
         }
 
@@ -363,7 +365,7 @@ namespace Titanium.Harbor
             float yawError = Mathf.DeltaAngle(heading, targetHeading);
             heading = Mathf.Repeat(heading + Mathf.Clamp(yawError, -150 * dt, 150 * dt), 360);
             turnRate = Mathf.Lerp(turnRate, Mathf.Clamp(yawError / Mathf.Max(dt, .001f), -300, 300), dt * 2);
-            Rig.Animate(motion, false, flightVelocity.y, dt, heading, turnRate, 0, flightBank, true);
+            Rig.Animate(motion, false, flightVelocity.y, dt, heading, turnRate, 0, flightBank, flying);
             bob = Mathf.Lerp(bob, 0, dt * 8);
         }
 
@@ -403,7 +405,7 @@ namespace Titanium.Harbor
         void PlaceView(float dt)
         {
             Quaternion rot = Quaternion.Euler(pitch, Yaw, flying ? -flightBank * .42f : 0);
-            View.fieldOfView = FirstPerson ? 73 : 59;
+            View.fieldOfView = FirstPerson ? 73 : 59 + 7 * Rig.Cruise;
             Vector3 focus = transform.position + Vector3.up * (FirstPerson ? 1.74f + bob : 1.36f);
             if (!FirstPerson)
             {
@@ -416,6 +418,7 @@ namespace Titanium.Harbor
                 Rig.Show(distance > .52f);
             }
             View.transform.SetPositionAndRotation(focus, rot);
+            if (!Paused) Rig.DrawThrust(View.transform);
         }
     }
 }

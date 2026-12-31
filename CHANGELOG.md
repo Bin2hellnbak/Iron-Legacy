@@ -6,6 +6,7 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ### Added
 
+- Powered flight transitions from upright lift to forward cruise. The suit banks through turns, the view widens with speed, and jets follow the palms and boots (TM-015).
 - Windows packaging checks and a [playtest guide](PLAYTESTING.md) for downloading, reporting bugs and retesting fixes.
 - GitHub task and bug forms plus a pull request checklist.
 - Windows build and release workflows with file patches for compatible stable releases. The first successful hosted export is pending.
