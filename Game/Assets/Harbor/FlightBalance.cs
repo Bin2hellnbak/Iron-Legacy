@@ -9,6 +9,8 @@ namespace Titanium.Harbor
         Vector3 previous;
         bool tracking;
         float rollVelocity, trail;
+        public float Forearm { get; private set; }
+        public float Shin { get; private set; }
         public float Bank { get; private set; }
         public float Lead { get; private set; }
         public float Trail => trail;
@@ -19,7 +21,7 @@ namespace Titanium.Harbor
         public void Reset()
         {
             tracking = false;
-            rollVelocity = Bank = Lead = trail = Drive = Lift = 0;
+            Forearm = Shin = rollVelocity = Bank = Lead = trail = Drive = Lift = 0;
         }
 
         public void Step(Vector3 motion, float steer, float dt)
@@ -42,10 +44,12 @@ namespace Titanium.Harbor
             float lateral = Vector3.Cross(last,horizontal).y / (Mathf.Max(1,Mathf.Max(speed,last.magnitude))*dt);
             float authority = Mathf.SmoothStep(0,1,Mathf.InverseLerp(1,9,speed));
             float arc = -Mathf.Atan2(lateral,16)*Mathf.Rad2Deg;
-            float demand = Mathf.Clamp(.54f*steer + authority*.8f*arc,-50,50);
+            float demand = Mathf.Clamp(1.06f*steer + authority*.91f*arc,-54,54);
             Lead = Mathf.Lerp(Lead,demand,1-Mathf.Exp(-12*dt));
             Bank = Mathf.SmoothDamp(Bank,demand,ref rollVelocity,.21f,245,dt);
-            trail = Mathf.Lerp(trail,Bank,1-Mathf.Exp(-6*dt));
+            Forearm = Mathf.Lerp(Forearm,Lead,1-Mathf.Exp(-10*dt));
+            trail = Mathf.Lerp(trail,Bank,1-Mathf.Exp(-7*dt));
+            Shin = Mathf.Lerp(Shin,trail,1-Mathf.Exp(-9*dt));
         }
     }
 }

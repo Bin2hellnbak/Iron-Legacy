@@ -2,7 +2,7 @@
 
 ## North Quay · 3D prototype
 
-[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.9) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.9) for the checksum and any smaller patch. Choose the ZIP starting with `TitaniumMan-Win64-`. Both players should see the same build ID in the pause menu and `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
+[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.10) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.10) for the checksum and any smaller patch. Choose the ZIP starting with `TitaniumMan-Win64-`. Both players should see the same build ID in the pause menu and `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
 
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
@@ -24,6 +24,8 @@
 | Show controls | F1 | D-pad up |
 | Switch helmet display in first person (TM-017 builds) | F2 | D-pad down |
 | Choose a pause option | Mouse or arrows and Enter | D-pad or left stick and A / Cross |
+
+Fly forward above the cranes. Hold Shift or RT / R2. The arms should fold just before the knees and push back into longer jets. Check for one short shake and a passing ring, then a stable fast view. Bank both ways with left and right input and by turning the camera. Release sprint to settle back to cruise. Switch to first person, land, and reset. [Report boost feedback](https://github.com/Bin2hellnbak/Titanium-Man/issues/50).
 
 A day lasts eight minutes of active play. Expect the first sunset about 39 seconds after you start. Check the eye lenses, chest circle, palms and boots at night. Pause to hold the sky still and resume to advance it again.
 

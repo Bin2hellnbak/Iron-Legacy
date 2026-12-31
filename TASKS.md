@@ -16,6 +16,7 @@ No unassigned milestones. Search Issues for available bugs.
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-025 · Flight boost](https://github.com/Bin2hellnbak/Titanium-Man/issues/50) | gider44p2 | Check the tuck, push, steering in both directions, speed effects and reset. |
 | [TM-023 · Active flight balance](https://github.com/Bin2hellnbak/Titanium-Man/issues/47) | Bin2hellnbak (Codex) | Retest hover, roll into a turn, reverse steering, brake and check the four outlets in motion. |
 | [TM-022 · Flight and night lighting](https://github.com/Bin2hellnbak/Titanium-Man/issues/45) | gider44p2 | Retest the hands and boots from below, blue flames through turns, night lighting and the transition back to daylight. |
 | [TM-015 · Flight poses](https://github.com/Bin2hellnbak/Titanium-Man/issues/31) | gider44p2 | Check the forward lean, bank, hand and boot plumes, first-person switch and landing. |

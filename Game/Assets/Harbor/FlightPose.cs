@@ -8,6 +8,7 @@ namespace Titanium.Harbor
     {
         readonly FlightBalance balance = new();
         float blend, cruise, climb, load;
+        public float Roll => balance.Bank;
         public float Throttle => load;
         public float Correction => (balance.Bank-balance.Lead)/18;
 
@@ -62,7 +63,7 @@ namespace Titanium.Harbor
         }
 
         public void Apply(Transform[] bones, Vector3 motion, bool powered, float bank,
-            bool grounded, float dt, float time)
+            bool grounded, float dt, float time, FlightSurge surge)
         {
             float response = 1 - Mathf.Exp(-8 * dt);
             float speed = new Vector2(motion.x, motion.z).magnitude;
@@ -91,53 +92,65 @@ namespace Titanium.Harbor
             // opposing limbs out of lockstep while the horizon stays steady.
             float sway = hover*(.68f*Mathf.Sin(2.18f*time)+.32f*Mathf.Sin(3.71f*time+.9f));
             float heave = hover*(.72f*Mathf.Sin(3.05f*time)+.28f*Mathf.Sin(1.34f*time));
-            float pitch = 4 + cruise*(61 - (climb>0 ? 23 : 9)*climb) + 9*drive - 8*brake + 1.8f*heave;
+            // Easy cruise stays upright. Fold at the waist, then flatten out
+            // as the thrust stroke reaches the legs.
+            float stream = surge.Flow;
+            float pitch = 4 + cruise*(34 - (climb>0 ? 16 : 8)*climb) + 32*stream
+                + 7*drive - 8*brake + 1.8f*heave - 6*surge.Hip + 5*surge.Kick;
             float bankAngle = roll + 2.6f*sway;
             var course = bones[0].parent.rotation;
             bones[0].localPosition = Vector3.Lerp(bones[0].localPosition,
-                new Vector3(.021f*sway, .96f+.022f*heave-.022f*brake, -.055f*cruise+.012f*lift), w);
+                new Vector3(.021f*sway, .96f+.022f*heave-.022f*brake-.058f*surge.Hip, -.055f*cruise+.012f*lift), w);
 
             // Roll around the course, then incline along it. The shoulders
             // turn in before the hips. The neck keeps the eyes on the exit.
             var body = Quaternion.AngleAxis(bankAngle,Vector3.forward) * Quaternion.AngleAxis(pitch,Vector3.right);
             bones[0].localRotation = Quaternion.Slerp(bones[0].localRotation,body,w);
             float twist = Mathf.Clamp((lead-roll)*.26f,-8,8);
-            Pose(1, 3+lift, -.07f*lead, twist*.46f);
-            Pose(2, -3+2*drive, -.12f*lead-2*sway, twist*.54f+.08f*roll);
+            Pose(1, 3+lift+9*surge.Hip-4*surge.Kick, -.07f*lead, twist*.46f);
+            Pose(2, -3+2*drive+6*surge.Arm-5*surge.Push, -.15f*lead-2*sway, twist*.7f+.09f*roll);
             Pose(3, -.45f*pitch, -.1f*lead, -.16f*roll);
-            var eyes = course * Quaternion.Euler(.13f*pitch,-.42f*lead,.29f*roll);
+            var eyes = course * Quaternion.Euler(.13f*pitch-3*surge.Arm,-.46f*lead,.26f*roll);
             Aim(bones[4],eyes);
 
             // Vector the entire outlet, never just the flame. The hands
             // anticipate changes in lift and the heavier boots follow.
-            float tilt = Mathf.Clamp(cruise*(46-14*climb)+8*drive-9*brake,-16,52);
+            float tilt = Mathf.Clamp(cruise*(31-12*climb)+28*stream+8*drive-9*brake+6*surge.Push,-16,67);
             for (int i=0; i<2; i++)
             {
                 int s = i*2-1, k = 5+i*8;
-                float inside = -s*roll/50;
-                float reach = -s*lead/50;
+                float inside = -s*balance.Trail/54;
+                float elbow = -s*balance.Forearm/54;
+                float trailing = -s*balance.Shin/54;
+                float reach = -s*lead/54;
                 float trim = hover*Mathf.Sin(3.7f*time + 1.8f*s);
-                float stagger = s*(hover+.35f*cruise);
+                // At speed the outer arm catches the air as the inner knee
+                // draws up. Small trim changes continue along a straight.
+                float buffet = stream*(.63f*Mathf.Sin(6*time+s)+.37f*Mathf.Sin(9*time+2*s));
+                float stagger = s*(hover+.35f*cruise)+.22f*buffet;
                 float brace = Mathf.Abs(reach);
-                float spread = 9+3*cruise+10*brace+10*reach+11*brake-3*climb;
-                Pose(k, 0, -s*(4+4*reach), s*(1.5f+trim+3*reach));
-                Pose(k+1, 11-4*cruise+10*reach-12*brake+4*lift+3*trim, s*(4-5*reach),
+                float spread = 9+5*cruise+13*brace+13*reach+11*brake-3*climb
+                    - 7*surge.Arm + 17*surge.Push - 5*stream + 2*buffet;
+                Pose(k, -3*surge.Arm, -s*(4+6*reach+5*surge.Arm), s*(1.5f+trim+4*reach+4*surge.Push));
+                Pose(k+1, 11-4*cruise+14*reach-12*brake+4*lift+3*trim+10*surge.Arm+12*surge.Push, s*(4-5*reach),
                     s*(spread+3*trim+3*s*sway));
-                Pose(k+2, -13+7*cruise-10*brace+6*reach-14*brake+3*trim, 0, s*(3+2*lift));
+                Pose(k+2, -13+7*cruise-14*Mathf.Abs(elbow)+10*elbow-14*brake+3*trim
+                    - 55*surge.Elbow + 5*surge.Push - 2*buffet, 0, s*(3+2*lift+4*surge.Elbow));
 
                 var hand = bones[k+3];
                 var palm = course * Quaternion.Euler(tilt+2*trim-2*lift,0,.52f*roll+.09f*(lead-roll)+2*sway)
-                    * Quaternion.Euler(0,s*(-8+29*cruise-9*reach+5*trim),s*90) * Glove(s);
+                    * Quaternion.Euler(0,s*(-8+29*cruise-9*elbow+5*trim+12*surge.Elbow),s*90) * Glove(s);
                 var before = hand.localRotation;
                 Aim(hand,palm);
                 var pivot = Wrist(s);
                 hand.localPosition += Quaternion.Slerp(before,Quaternion.identity,w)*pivot - hand.localRotation*pivot;
 
-                float tuck = 12*brake+9*inside+4*lift+2*heave;
-                Pose(k+4, -12+6*cruise+8*stagger-tuck-3*trim, s*(3+inside),
-                    s*(2-2*cruise+2*inside+trim)+.15f*(balance.Trail-roll));
-                Pose(k+5, Mathf.Max(2,24-15*cruise-6*stagger+1.4f*tuck+4*trim), 0, 0);
-                var sole = course * Quaternion.Euler(tilt+2*cruise-1.5f*trim,0,.52f*roll+.08f*(balance.Trail-roll)+sway)
+                float tuck = 12*brake+14*inside+4*lift+2*heave;
+                float knee = 17*brake+22*trailing+5*lift+3*heave;
+                Pose(k+4, -12+6*cruise+8*stagger-tuck-3*trim-(31+s*6)*surge.Hip+8*surge.Kick, s*(3+inside),
+                    s*(2-2*cruise+4*inside+trim+6*surge.Kick+2*surge.Hip)+.15f*(balance.Trail-roll));
+                Pose(k+5, Mathf.Max(2,24-15*cruise-6*stagger+knee+4*trim+(57+s*8)*surge.Knee-8*surge.Kick), 0, 0);
+                var sole = course * Quaternion.Euler(tilt+2*cruise-1.5f*trim,0,.52f*roll+.055f*(balance.Trail-roll)+sway)
                     * Quaternion.Euler(0,s*5,0);
                 Aim(bones[k+6],sole);
                 Pose(k+7, 0, 0, 0);

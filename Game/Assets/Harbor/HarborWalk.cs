@@ -160,7 +160,7 @@ namespace Titanium.Harbor
             if (Falls.Locked) return;
             sound?.StopServo();
             Rig.Outfit.Toggle();
-            if (!Rig.Outfit.Equipped) { Rig.HideThrust(); flying = false; flightVelocity = Vector3.zero; flightBank = 0; }
+            if (!Rig.Outfit.Equipped) { Rig.Surge.Reset(); Rig.HideThrust(); flying = false; flightVelocity = Vector3.zero; flightBank = 0; }
             menu.ShowFinish();
         }
 
@@ -168,6 +168,7 @@ namespace Titanium.Harbor
         {
             if (!Rig.Outfit.Equipped || Falls.Locked) return;
             flying = !flying;
+            Rig.Surge.Reset();
             if (flying)
             {
                 vertical = 0;
@@ -370,12 +371,17 @@ namespace Titanium.Harbor
             Vector3 forward = Quaternion.Euler(pitch, Yaw, 0) * Vector3.forward;
             Vector3 right = Quaternion.Euler(0, Yaw, 0) * Vector3.right;
             Vector3 wish = (right * input.x + Vector3.ProjectOnPlane(forward, Vector3.up).normalized * input.y);
-            wish = Vector3.ClampMagnitude(wish, 1) * (fast ? 13.5f : 8.2f);
+            var surge = Rig.Surge;
+            surge.Step(fast && input.y > .42f && !descend, Vector3.Dot(velocity,wish.normalized),dt);
+            float priorSpeed = flightVelocity.magnitude;
+            wish = Vector3.ClampMagnitude(wish, 1) * (fast ? 13.5f + surge.Limit : 8.2f);
             float lift = (thrust ? 19f : 0f) - (descend ? 15f : 0f) - 2.8f;
             flightVelocity += (wish * 3.8f + Vector3.up * lift) * dt;
             float drag = Mathf.Exp(-(thrust ? 0.42f : 1.05f) * dt);
             flightVelocity *= drag;
-            flightVelocity = Vector3.ClampMagnitude(flightVelocity, fast ? 19f : 13f);
+            // Bleed off overspeed instead of snapping back to cruise on release.
+            float limit = fast ? 19f + surge.Limit : 13f;
+            flightVelocity = Vector3.ClampMagnitude(flightVelocity, Mathf.Max(limit,priorSpeed - 32*dt));
             // Keep a little hover authority even when the player releases thrust.
             if (!thrust && !descend)
                 flightVelocity.y = Mathf.MoveTowards(flightVelocity.y, 0, dt * 2.4f);
@@ -383,11 +389,17 @@ namespace Titanium.Harbor
             flightBank = Mathf.Lerp(flightBank, targetBank, 1 - Mathf.Exp(-3.8f * dt));
             Vector3 before = transform.position;
             CollisionFlags hit = Body.Move(flightVelocity * dt);
+            if ((hit & CollisionFlags.Sides) != 0)
+            {
+                var actual = (transform.position - before)/dt;
+                flightVelocity.x = actual.x;
+                flightVelocity.z = actual.z;
+            }
             if ((hit & CollisionFlags.Above) != 0) flightVelocity.y = Mathf.Min(0, flightVelocity.y);
             if ((hit & CollisionFlags.Below) != 0)
             {
                 flightVelocity.y = Mathf.Max(0, flightVelocity.y);
-                if (flightVelocity.y < .7f && !thrust) { flying = false; flightVelocity = Vector3.zero; }
+                if (flightVelocity.y < .7f && !thrust) { flying = false; flightVelocity = Vector3.zero; surge.Reset(); }
             }
             if (transform.position.y < -3.7f) { Respawn(); return; }
             velocity = new Vector3(flightVelocity.x, 0, flightVelocity.z);
@@ -436,8 +448,10 @@ namespace Titanium.Harbor
 
         void PlaceView(float dt)
         {
-            Quaternion rot = Quaternion.Euler(pitch, Yaw, flying ? -flightBank * .42f : 0);
-            View.fieldOfView = FirstPerson ? 73 : 59 + 7 * Rig.Cruise;
+            var surge = Rig.Surge;
+            Quaternion rot = Quaternion.Euler(pitch, Yaw, flying ? Rig.Roll * (FirstPerson ? .045f : .15f) : 0);
+            float widen = flying ? 7*surge.Flow + 4*surge.Pulse : 0;
+            View.fieldOfView = FirstPerson ? 73 + .38f*widen : 59 + 7 * Rig.Cruise + widen;
             Vector3 focus = transform.position + Vector3.up * (FirstPerson ? 1.74f + bob : 1.36f - .47f * Rig.FlightBlend);
             if (Falls.Locked || Falls.Dive>0 || Falls.Brace>0)
             {
@@ -454,6 +468,7 @@ namespace Titanium.Harbor
                 focus += boom.normalized * distance;
                 Rig.Show(distance > .52f);
             }
+            if (flying && !Paused) rot *= Quaternion.Euler(surge.Rumble*(FirstPerson ? .28f : 1));
             var kick=Falls.Rumble;
             if (kick.sqrMagnitude>0) rot*=Quaternion.Euler(kick*(FirstPerson ? .68f : 1));
             View.transform.SetPositionAndRotation(focus, rot);

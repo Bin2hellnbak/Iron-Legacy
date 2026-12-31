@@ -17,8 +17,45 @@ namespace Titanium.Harbor
             var baked = new Mesh();
             foreach (int hz in new[]{30,60,120})
             {
-                player.Respawn();
                 float dt = 1f/hz;
+                player.Respawn();
+                if (player.FirstPerson) player.ToggleView();
+                player.ToggleFlight();
+                for (int i=0;i<hz;i++) player.Simulate(Vector2.zero,false,false,dt,true);
+                for (int i=0;i<hz;i++) player.Simulate(Vector2.up,false,false,dt);
+                float cruise = joints[0].up.z;
+                float bend=0, flex=0, shake=0, widest=0;
+                int elbowFrame=0, kneeFrame=0, pulses=0;
+                bool firing=false;
+                for (int i=0;i<hz*2;i++)
+                {
+                    player.Simulate(Vector2.up,true,false,dt);
+                    player.RestoreView();
+                    float arm = -Mathf.DeltaAngle(0,joints[7].localEulerAngles.x);
+                    float leg = Mathf.DeltaAngle(0,joints[10].localEulerAngles.x);
+                    if (arm>bend) { bend=arm; elbowFrame=i; }
+                    if (leg>flex) { flex=leg; kneeFrame=i; }
+                    if (!firing && rig.Surge.Pulse>.5f) pulses++;
+                    firing = rig.Surge.Pulse>.5f;
+                    shake = Mathf.Max(shake,rig.Surge.Rumble.magnitude);
+                    widest = Mathf.Max(widest,player.View.fieldOfView);
+                }
+                expect(bend>42 && flex>43 && kneeFrame>elbowFrame,"staggered boost tuck "+hz);
+                expect(cruise>.27f && cruise<.69f && joints[0].up.z>.88f &&
+                    player.MeasuredSpeed>25 && player.MeasuredSpeed<26.1f,"forward lean into boost "+hz);
+                expect(Quaternion.Angle(joints[7].localRotation,Quaternion.identity)<14 &&
+                    Quaternion.Angle(joints[10].localRotation,Quaternion.identity)<17,"extend after tuck "+hz);
+                expect(pulses==1 && shake>.26f && shake<1 && widest>73 && rig.Surge.Rumble==Vector3.zero,
+                    "one bounded burst "+hz);
+                CheckPads();
+                player.ToggleView();
+                expect(player.View.fieldOfView<77 && !skin.transform.Find("Suit exhaust")
+                    .GetComponent<MeshRenderer>().enabled,"clear boosted visor "+hz);
+                player.ToggleView();
+                for (int i=0;i<hz;i++) player.Simulate(Vector2.up,false,false,dt);
+                expect(player.MeasuredSpeed<13.1f && rig.Surge.Flow<.01f,"ease back to cruise "+hz);
+                player.Respawn();
+                expect(rig.Surge.Flow==0 && rig.Surge.Limit==0,"reset boost "+hz);
                 Vector3 shoulder = Vector3.zero, knee = Vector3.zero;
                 float armTravel = 0, legTravel = 0;
                 for (int frame=0; frame<2*hz; frame++)
@@ -43,6 +80,14 @@ namespace Titanium.Harbor
                     CheckPads();
                 }
                 for (int frame=0;frame<hz;frame++) Travel(0);
+                foreach (int side in new[]{1,-1})
+                {
+                    for (int frame=0;frame<hz;frame++)
+                        rig.Animate(Vector3.forward*13,false,0,dt,0,0,0,-22*side,true);
+                    expect(joints[0].right.y*side<-.34f,"steer into bank "+hz);
+                }
+                for (int frame=0;frame<hz;frame++)
+                    rig.Animate(Vector3.forward*13,false,0,dt,0,0,0,0,true);
                 expect(Mathf.Abs(joints[0].right.y)<.03f,"level after bank "+hz);
 
                 void Travel(float rate)
