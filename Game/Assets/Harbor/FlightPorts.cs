@@ -6,6 +6,10 @@ namespace Titanium.Harbor
     // Both the skin and the exhaust use the same plane in joint space.
     static class FlightPorts
     {
+        // Left boot, right boot, left palm, right palm.
+        public static Transform Joint(Transform[] bones, int port) =>
+            bones[(port<2 ? 11 : 8) + port%2*8];
+
         public static Vector3 Offset(bool boot, int side)
         {
             var centre = boot ? new Vector3(.010f*side,-.098f,.066f)

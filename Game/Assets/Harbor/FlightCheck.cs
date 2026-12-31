@@ -67,6 +67,10 @@ namespace Titanium.Harbor
                     bool boot = port<2;
                     var ray = boxes[k+4]-boxes[k];
                     var mouth = (boxes[k]+boxes[k+3])*.5f + ray*(.12f/1.12f);
+                    var joint = FlightPorts.Joint(joints,port);
+                    var emitter = joint.Find("Ember " + joint.name);
+                    expect(emitter && Vector3.Distance(emitter.position,fire.transform.TransformPoint(mouth))<.001f,
+                        "sound follows exhaust mouth "+port);
                     var nominal = boot ? new Vector3(.188f*s,0,.012f)
                         : new Vector3(.275f*s,s<0 ? .905f : .891f,.065f);
                     var normal = boot ? Vector3.down : FlightPose.PalmNormal(s);

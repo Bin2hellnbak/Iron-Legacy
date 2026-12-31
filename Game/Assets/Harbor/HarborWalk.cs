@@ -42,6 +42,7 @@ namespace Titanium.Harbor
         bool sprinting, focused = true;
         HarborMenu menu;
         HarborAudio sound;
+        ThrusterAudio thrusters;
         const float Gravity = 18;
 
         void Awake()
@@ -75,6 +76,7 @@ namespace Titanium.Harbor
             Title=new MainMenu(this,menu);
             Respawn();
             Title.Show();
+            thrusters = gameObject.AddComponent<ThrusterAudio>();
             if (Testing) gameObject.AddComponent<HarborCheck>();
             else
             {
@@ -87,6 +89,7 @@ namespace Titanium.Harbor
 
         public void Respawn()
         {
+            thrusters?.Silence();
             Falls.Reset();
             Body.enabled = false;
             MeasuredSpeed = 0;

@@ -7,6 +7,7 @@ Record changes that matter to players or collaborators. Keep pending entries und
 ### Changed
 
 - [Flight balance](https://github.com/Bin2hellnbak/Titanium-Man/issues/47) adds small corrections at the shoulders, elbows, wrists and knees in hover. The suit rolls into curved flight and braces as it slows. The jets follow the flat outlets on the open palms and soles.
+- [Ember jet audio](https://github.com/Bin2hellnbak/Titanium-Man/issues/49) follows both palms and boots. A short ignition leads into a quiet hover, builds in volume with flight speed and ends with a pressure release on shutdown or touchdown.
 
 ### Added
 
