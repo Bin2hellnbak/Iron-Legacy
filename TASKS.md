@@ -26,6 +26,7 @@ No unassigned milestones. Search Issues for available bugs.
 | [TM-004 · Hosted Windows builds](https://github.com/Bin2hellnbak/Titanium-Man/issues/5) | Bin2hellnbak (Codex) | [Workflow merged](https://github.com/Bin2hellnbak/Titanium-Man/pull/9). Unity sign-in blocked the export. Verify a main build, a manual branch build and an actual ZIP download after sign-in works. |
 | [TM-005 · Update notices and patches](https://github.com/Bin2hellnbak/Titanium-Man/issues/6) | Bin2hellnbak (Codex) | The v0.1.1 patch reconstructed all 194 files. Verified the live v0.1.2 to v0.1.3 restart. Check the next upgrade and relaunch from the original shortcut. |
 | [TM-016 · Gaze and blinking](https://github.com/Bin2hellnbak/Titanium-Man/issues/32) | Bin2hellnbak (Codex) | Retest the v0.1.7 face in daylight and inside the open helmet. |
+| [TM-017 · First-person visor](https://github.com/Bin2hellnbak/Titanium-Man/issues/35) | Bin2hellnbak (Codex) | Check the seal, blue projection, startup and visibility during flight. |
 
 ## Completed
 

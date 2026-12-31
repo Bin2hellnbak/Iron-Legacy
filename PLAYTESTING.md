@@ -67,6 +67,7 @@ If the button is missing, check that the workflow has reached `main` and that yo
 11. In each outfit, sprint along the lane. Release the controls, turn 90 degrees and reverse in separate runs. Look for sliding past the turn or a delay before pushing off.
 12. Equip the suit and hold climb as you switch flight on. Bank, descend and touch down. Check the controls on foot again.
 13. In third person, look at the eyes in street clothes. Equip the suit, open the mask and pause for a portrait. Watch for 20 seconds. Check both eyes follow the same direction, the eyelids fully meet and the gaps between blinks vary. Switch to first person and close the plate. Watch for stray highlights or eye shapes.
+14. On builds with [TM-017](https://github.com/Bin2hellnbak/Titanium-Man/issues/35), equip the suit and switch to first person. Raise and lower the visor with **H** or **RB / R1**. The inside of the mask should settle before blue light spreads from both slots. Check the heading, speed, altitude and mode as the instruments move outward. Try opening the visor during startup, removing the suit, changing camera, pausing and climbing in flight. The overlay should clear immediately outside the helmet.
 
 In the original ZIP, use WASD, arrows or mouse clicks to reach gates **01 → 02 → 03** within 12 seconds. R resets and Q quits. The new executable can still launch that trial with the `-tmTrial` argument. It uses the same best-time record.
 

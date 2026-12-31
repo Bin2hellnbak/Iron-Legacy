@@ -4,6 +4,8 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- First-person suit preview ([TM-017](https://github.com/Bin2hellnbak/Titanium-Man/issues/35)). The faceplate drops over the view, light spreads from the eye slots and the display moves into place. Heading, speed, height above the quay and movement mode stay visible while the visor is down.
+
 ### Added
 
 - Windows packaging checks and a [playtest guide](PLAYTESTING.md) for downloading, reporting bugs and retesting fixes.

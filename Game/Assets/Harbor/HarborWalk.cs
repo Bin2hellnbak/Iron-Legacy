@@ -33,6 +33,7 @@ namespace Titanium.Harbor
         float flightBank;
         Vector3 flightVelocity;
         public bool Flying => flying;
+        internal float MeasuredSpeed { get; private set; }
         public float Heading => heading;
         bool sprinting, focused = true;
         HarborMenu menu;
@@ -80,6 +81,7 @@ namespace Titanium.Harbor
         public void Respawn()
         {
             Body.enabled = false;
+            MeasuredSpeed = 0;
             transform.position = Spawn;
             Body.enabled = true;
             velocity = Vector3.zero;
@@ -206,7 +208,7 @@ namespace Titanium.Harbor
                 if (shell || trim)
                 {
                     suit.Paint(suit.Shell + (shell ? 1 : 0), suit.Trim + (trim ? 1 : 0));
-                    menu.ShowFinish();
+                    menu.ShowFinish(true);
                 }
             }
             if (Paused) { menu.Navigate(kb, pad); return; }
@@ -214,7 +216,7 @@ namespace Titanium.Harbor
             if (kb?.fKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true) ToggleFlight();
             if (kb?.rKey.wasPressedThisFrame == true || pad?.selectButton.wasPressedThisFrame == true)
             { Respawn(); return; }
-            if (kb?.f1Key.wasPressedThisFrame == true || pad?.dpad.up.wasPressedThisFrame == true) menu.Hints();
+            if (kb?.f1Key.wasPressedThisFrame == true || pad?.dpad.up.wasPressedThisFrame == true) menu.Hints(true);
             Vector2 keys = Vector2.zero;
             if (kb != null)
             {
@@ -314,6 +316,7 @@ namespace Titanium.Harbor
             if (transform.position.y < -3.7f) { Respawn(); return; }
             Vector3 motion = transform.position - before;
             motion.y = 0;
+            MeasuredSpeed = motion.magnitude / dt;
             float speed = motion.magnitude / dt;
             // Do not bank unused speed while pressing into a wall.
             if (Body.isGrounded && (hit & CollisionFlags.Sides) != 0 && speed < velocity.magnitude)
@@ -359,6 +362,7 @@ namespace Titanium.Harbor
             if (transform.position.y < -3.7f) { Respawn(); return; }
             velocity = new Vector3(flightVelocity.x, 0, flightVelocity.z);
             Vector3 motion = (transform.position - before) / dt;
+            MeasuredSpeed = motion.magnitude;
             float targetHeading = motion.sqrMagnitude > .4f ? Mathf.Atan2(motion.x, motion.z) * Mathf.Rad2Deg : heading;
             float yawError = Mathf.DeltaAngle(heading, targetHeading);
             heading = Mathf.Repeat(heading + Mathf.Clamp(yawError, -150 * dt, 150 * dt), 360);

@@ -7,14 +7,33 @@ namespace Titanium.Harbor
     {
         public int Selection { get; set; }
         HarborWalk player;
+        internal readonly VisorDisplay Helmet = new();
+
+        void LateUpdate()
+        {
+            var visor=player.Rig.Visor;
+            Helmet.Advance(player.Rig.Outfit.Equipped,player.FirstPerson,player.Title.Visible,
+                player.Paused,visor.Open,visor.Travel,Time.deltaTime);
+        }
+
+        void OnDestroy() => Helmet.Release();
         GUIStyle label;
         float helpUntil, nextNavigation, finishUntil;
-        public void ShowFinish() => finishUntil=Time.unscaledTime+3;
+        float manualUntil;
+        public void ShowFinish(bool manual=false)
+        {
+            finishUntil=Time.unscaledTime+3;
+            if (manual) manualUntil=finishUntil;
+        }
         readonly Color ink = new(.032f,.062f,.078f,.89f);
         readonly Color amber = new(1,.735f,.22f,1);
 
         void Awake() { player = GetComponent<HarborWalk>(); Hints(); }
-        public void Hints() => helpUntil=Time.unscaledTime+10;
+        public void Hints(bool manual=false)
+        {
+            helpUntil=Time.unscaledTime+10;
+            if (manual) manualUntil=helpUntil;
+        }
 
         int Count => player.Notice == null ? 5 : 6;
 
@@ -100,6 +119,14 @@ namespace Titanium.Harbor
         void OnGUI()
         {
             if (player.Testing) return;
+            if (Helmet.Visible && !player.Paused && !player.Title.Visible)
+            {
+                if (Helmet.Clock < VisorDisplay.Duration || Time.unscaledTime >= manualUntil)
+                {
+                    Helmet.Draw(player);
+                    return;
+                }
+            }
             label ??= new GUIStyle(GUI.skin.label) { alignment=TextAnchor.MiddleLeft };
             float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
             float h=Screen.height/scale,w=Screen.width/scale;

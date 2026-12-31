@@ -139,6 +139,11 @@ namespace Titanium.Harbor
             if (graphics) Expect(skin.sharedMaterial.GetTexture("_Plate").width==4096 &&
                 skin.sharedMaterial.GetTexture("_Relief").width==4096,"4K armour textures");
             var visor = p.Rig.Visor;
+            foreach (int hz in new[]{30,60,120}) Expect(VisorCheck.Cycle(hz),"visor timeline "+hz);
+            var glass=Resources.Load<Shader>("Harbor/VisorGlass");
+            Expect(glass && (!graphics || glass.isSupported),"visor projection shader");
+            var display=p.GetComponent<HarborMenu>().Helmet;
+            Expect(!display.Visible,"no projection in external camera");
             Transform panel = skin.bones[21];
             Vector3 shutPosition = panel.localPosition;
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.W,Key.H));
@@ -179,12 +184,14 @@ namespace Titanium.Harbor
             yield return null;
             yield return null;
             Expect(p.FirstPerson,"camera switch");
+            Expect(display.Visible,"sealed first person projection");
             Expect(EyeCheck.Visible(skin,false),"no eyes in first person");
             p.ChangeVisor();
             visor.Advance(.4f);
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));
             yield return null;
             yield return null;
+            Expect(!display.Visible,"drop projection on removal");
             Expect(!suit.Equipped && !visor.Open && !visor.Moving && skin.sharedMesh==mesh &&
                 skin.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly,"unequip in first person");
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.Start));
