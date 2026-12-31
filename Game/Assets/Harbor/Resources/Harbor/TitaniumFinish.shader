@@ -27,7 +27,8 @@ SubShader {
         TEXTURE2D(_Sky); SAMPLER(sampler_Sky);
         TEXTURECUBE(_Quay); SAMPLER(sampler_Quay);
         CBUFFER_START(UnityPerMaterial)
-            half _Reflections, _Portrait;
+            half _Reflections, _Portrait, _JetPower;
+            float4 _JetLights[4];
             half4 _Shell, _Trim;
             float4 _EyeView, _Optics;
         CBUFFER_END
@@ -262,6 +263,18 @@ SubShader {
                 colour = max(colour-.024,0)*1.1 + 1.7*glow;
             }
             colour = machined(mm,colour,sky,min(pixel,3),mask,fixedCap);
+            // Blue spill from the moving nozzles on nearby gauntlets and greaves.
+            if (_JetPower > 0 && _Portrait < .5 && _EyeView.w < .5) {
+                half spill = 0;
+                [unroll] for (int j=0; j<4; j++) {
+                    float3 toJet = _JetLights[j].xyz - i.world;
+                    float d2 = dot(toJet,toJet);
+                    half facing = saturate(dot(n,toJet)*rsqrt(d2+.0001));
+                    half influence = saturate(1-d2*8);
+                    spill += _JetLights[j].w*influence*influence*(.14+facing)/(1+d2*70);
+                }
+                colour += half3(.016,.61,2.1)*spill*_JetPower;
+            }
             return half4(colour,1);
         }
         ENDHLSL

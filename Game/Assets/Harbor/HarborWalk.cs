@@ -431,7 +431,7 @@ namespace Titanium.Harbor
         {
             Quaternion rot = Quaternion.Euler(pitch, Yaw, flying ? -flightBank * .42f : 0);
             View.fieldOfView = FirstPerson ? 73 : 59 + 7 * Rig.Cruise;
-            Vector3 focus = transform.position + Vector3.up * (FirstPerson ? 1.74f + bob : 1.36f);
+            Vector3 focus = transform.position + Vector3.up * (FirstPerson ? 1.74f + bob : 1.36f - .47f * Rig.FlightBlend);
             if (Falls.Locked || Falls.Dive>0 || Falls.Brace>0)
             {
                 float head=Rig.Visor.Head.position.y-transform.position.y;
@@ -439,7 +439,7 @@ namespace Titanium.Harbor
             }
             if (!FirstPerson)
             {
-                Vector3 boom = rot * new Vector3(.42f, 0, -3.65f);
+                Vector3 boom = rot * new Vector3(.42f, 0, -3.65f - .32f * Rig.FlightBlend);
                 float desired = boom.magnitude;
                 if (Physics.SphereCast(focus, .19f, boom.normalized, out var contact, desired, 1, QueryTriggerInteraction.Ignore))
                     desired = Mathf.Max(.025f, contact.distance - .055f);

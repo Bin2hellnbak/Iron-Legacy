@@ -3,108 +3,142 @@ using UnityEngine.Rendering;
 
 namespace Titanium.Harbor
 {
-    // One transparent draw for four plumes. Stack soft discs along the exhaust
-    // axis so the same plume reads from the side and straight down the nozzle.
+    // Four bounded volumes in one draw. Each vertex carries the camera and
+    // surface coordinates in its own nozzle frame for the exhaust shader.
     sealed class SuitJets
     {
-        const int Steps = 18, Quads = 4 * (Steps + 2);
+        const int Count = 4, Sparks = 12;
+        const int Boxes = 8 * Count, Vertices = Boxes + 4 * Count * Sparks;
         readonly Mesh mesh;
-        readonly Texture2D mask;
-        readonly Material material;
+        readonly Texture2D noise;
+        readonly Material material, finish;
         readonly MeshRenderer renderer;
-        readonly Vector3[] points = new Vector3[4 * Quads];
-        readonly Color[] colours = new Color[4 * Quads];
+        readonly Vector3[] points = new Vector3[Vertices];
+        readonly Vector4[] eyes = new Vector4[Vertices];
+        readonly Vector4[] lights = new Vector4[Count];
         readonly Transform[] bones;
         readonly Transform root;
-        Vector3 right, up;
-        int next;
 
-        public SuitJets(Transform parent, Transform[] joints)
+        public SuitJets(Transform parent, Transform[] joints, Material armour)
         {
             root = parent;
             bones = joints;
+            finish = armour;
             var go = new GameObject("Suit exhaust");
             go.transform.SetParent(root, false);
+            go.layer = root.gameObject.layer;
             renderer = go.AddComponent<MeshRenderer>();
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             renderer.enabled = false;
-            mask = new Texture2D(64,64,TextureFormat.RGBA32,false);
-            mask.wrapMode = TextureWrapMode.Clamp;
-            for (int y=0;y<64;y++)
-                for (int x=0;x<64;x++)
-                {
-                    float d = new Vector2(x-31.5f,y-31.5f).magnitude / 31.5f;
-                    mask.SetPixel(x,y,new Color(1,1,1,Mathf.Pow(Mathf.Clamp01(1-d*d),3)));
-                }
-            mask.Apply(false,true);
-            material = renderer.sharedMaterial = new Material(Resources.Load<Shader>("Harbor/Letter")) { mainTexture=mask };
+
+            // A small, tileable field shared by all four jets. Leave game RNG alone.
+            noise = new Texture2D(64,64,TextureFormat.RGBA32,false,true);
+            var bytes = new byte[64*64*4];
+            new System.Random(2261).NextBytes(bytes);
+            noise.LoadRawTextureData(bytes);
+            noise.Apply(false,true);
+            material = renderer.sharedMaterial = new Material(Resources.Load<Shader>("Harbor/Exhaust")) { mainTexture=noise };
             mesh = go.AddComponent<MeshFilter>().sharedMesh = new Mesh { name="Thrust" };
             mesh.MarkDynamic();
-            var uv = new Vector2[points.Length];
-            var indices = new int[6 * Quads];
-            for (int i=0;i<Quads;i++)
+            var local = new Vector3[points.Length];
+            int[] box = {
+                0,2,1, 1,2,3, 4,5,6, 5,7,6, 0,4,2, 2,4,6,
+                1,3,5, 3,7,5, 0,1,4, 1,5,4, 2,6,3, 3,6,7
+            };
+            var indices = new int[Count*(box.Length + 6*Sparks)];
+            for (int i=0;i<Count;i++)
             {
-                int v=i*4, t=i*6;
-                uv[v]=Vector2.zero; uv[v+1]=Vector2.up; uv[v+2]=Vector2.one; uv[v+3]=Vector2.right;
+                for (int j=0;j<8;j++) local[8*i+j] = Corner(j);
+                for (int j=0;j<box.Length;j++) indices[i*box.Length+j] = 8*i+box[j];
+            }
+            for (int i=0;i<Count*Sparks;i++)
+            {
+                int v=Boxes+4*i, t=Count*box.Length+6*i;
+                local[v]=new Vector3(-1,-1); local[v+1]=new Vector3(-1,1);
+                local[v+2]=new Vector3(1,1); local[v+3]=new Vector3(1,-1);
                 indices[t]=v; indices[t+1]=v+1; indices[t+2]=v+2;
                 indices[t+3]=v; indices[t+4]=v+2; indices[t+5]=v+3;
             }
             mesh.vertices=points;
-            mesh.uv=uv;
+            mesh.SetUVs(0,local);
             mesh.triangles=indices;
         }
+
+        static Vector3 Corner(int j) => new Vector3((j&1)==0 ? -3 : 3,
+            (j&2)==0 ? -3 : 3, j<4 ? -.12f : 1);
 
         public void Release()
         {
             Object.Destroy(mesh);
             Object.Destroy(material);
-            Object.Destroy(mask);
+            Object.Destroy(noise);
         }
 
-        public void Hide() => renderer.enabled=false;
-
-        public void Draw(Transform camera, float weight, float speed, float time)
+        public void Hide()
         {
-            renderer.enabled=true;
-            right=root.InverseTransformDirection(camera.right);
-            up=root.InverseTransformDirection(camera.up);
-            next=0;
-            for (int i=0;i<4;i++)
+            renderer.enabled = false;
+            finish.SetFloat("_JetPower",0);
+        }
+
+        public void Draw(Transform camera, float weight, float speed, float load, float time)
+        {
+            renderer.enabled = true;
+            var viewer = root.InverseTransformPoint(camera.position);
+            float strength = weight * (.65f + .35f*load);
+            for (int i=0;i<Count;i++)
             {
                 bool boot = i < 2;
-                int side = i%2;
-                var joint=bones[(boot ? 11 : 8)+side*8];
-                var offset = boot ? new Vector3(0,-.102f,.03f) : new Vector3(0,-.112f,.012f);
-                Vector3 start=root.InverseTransformPoint(joint.TransformPoint(offset));
-                Vector3 axis=root.InverseTransformDirection(-bones[0].up);
-                axis=Vector3.Slerp(axis,root.InverseTransformDirection(-joint.up),.28f);
-                float pulse = 1 + .042f * Mathf.Sin(47*time+i*2.7f);
-                float scale = (boot ? 1 : .55f)*weight;
-                float length = (.48f + .62f*speed)*scale*pulse;
-                float width = .096f*scale;
-                Disc(start,width*2.6f,new Color(.06f,.55f,1,.44f));
-                for (int j=Steps-1;j>=0;j--)
+                int side = i%2, s = side*2-1;
+                var joint = bones[(boot ? 11 : 8)+side*8];
+                var offset = boot ? new Vector3(.009f*s,-.098f,.034f) : new Vector3(.034f*s,-.028f,.005f);
+                var nozzle = joint.TransformPoint(offset);
+                var axis = boot ? -joint.up : joint.TransformDirection(FlightPose.PalmNormal(s));
+                var frame = Quaternion.LookRotation(axis, boot ? joint.forward : -joint.up);
+                float pulse = 1 + .035f*Mathf.Sin(time*31+i*2.7f) + .021f*Mathf.Sin(time*53+i);
+                float length = (.7f + .55f*load + .27f*speed) * (boot ? 1 : .61f) * weight * pulse;
+                float radius = (boot ? .075f : .046f) * (.88f+.12f*load) * Mathf.Sqrt(weight);
+                Vector3 eye = Quaternion.Inverse(frame) * (camera.position - nozzle);
+                var view = new Vector4(eye.x/radius, eye.y/radius, eye.z/length, i);
+                var light = nozzle + axis * (.052f * weight);
+                lights[i] = new Vector4(light.x,light.y,light.z,boot ? 1 : .64f);
+
+                var centre = root.InverseTransformPoint(nozzle);
+                var basis = Quaternion.Inverse(root.rotation)*frame;
+                for (int j=0;j<8;j++)
                 {
-                    float t=(float)j/Steps;
-                    float heat=1-t;
-                    var colour=Color.Lerp(new Color(.015f,.21f,1),new Color(.42f,1,1),heat*heat);
-                    colour.a=.68f*heat*heat;
-                    Disc(start+axis*(length*t),width*(1.2f-.53f*t),colour);
+                    Vector3 c = Corner(j);
+                    points[8*i+j] = centre + basis * new Vector3(c.x*radius,c.y*radius,c.z*length);
+                    eyes[8*i+j] = view;
                 }
-                Disc(start,width*.78f,new Color(.9f,1,1,1));
+
+                // Fast, thin fragments of the hot boundary layer. Stagger
+                // lifetimes so that each stream breaks up independently.
+                for (int j=0;j<Sparks;j++)
+                {
+                    int id = i*Sparks+j;
+                    float age = time*(2.7f + .07f*j) + id*.618034f;
+                    float t = Mathf.Repeat(age,1);
+                    float angle = id*2.4f + Mathf.Floor(age)*1.83f;
+                    var radial = basis*new Vector3(Mathf.Cos(angle),Mathf.Sin(angle),0);
+                    var drift = basis*Vector3.forward*length + radial*radius*(.5f+.17f*j);
+                    var location = centre + radial*(radius*.66f) + drift*(.11f+.87f*t);
+                    var sight = viewer - location;
+                    var across = Vector3.Cross(sight, drift).normalized * (radius*.058f);
+                    var trail = drift * (.017f+.013f*t);
+                    int v=Boxes+4*id;
+                    points[v]=location-across-trail; points[v+1]=location-across+trail;
+                    points[v+2]=location+across+trail; points[v+3]=location+across-trail;
+                    var intensity = new Vector4(strength*4*t*(1-t),0,0,-1);
+                    for (int k=0;k<4;k++) eyes[v+k]=intensity;
+                }
             }
             mesh.vertices=points;
-            mesh.colors=colours;
+            mesh.SetUVs(1,eyes);
             mesh.RecalculateBounds();
-        }
-
-        void Disc(Vector3 centre,float radius,Color tint)
-        {
-            Vector3 x=right*radius,y=up*radius;
-            points[next]=centre-x-y; points[next+1]=centre-x+y;
-            points[next+2]=centre+x+y; points[next+3]=centre+x-y;
-            for(int i=0;i<4;i++) colours[next++]=tint;
+            material.SetVector("_Flow",new Vector4(time, strength, load, 0));
+            finish.SetVectorArray("_JetLights",lights);
+            finish.SetFloat("_JetPower",strength);
         }
     }
 }

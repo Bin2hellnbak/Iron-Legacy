@@ -13,6 +13,10 @@ Record changes that matter to players or collaborators. Keep pending entries und
 - A project setup guide, game design questions and a roadmap for the first decisions (TM-001).
 - Git exclusions for common local environment files and private keys.
 
+## v0.1.9 · 31 December 2026
+
+- [Powered flight](https://github.com/Bin2hellnbak/Titanium-Man/issues/45) opens the hands and aligns the palms with the boot soles. Four blue exhaust plumes brighten under thrust and light the nearby armour. The suit keeps its existing controls and momentum.
+
 ## v0.1.8 · 31 December 2026
 
 - Powered flight transitions from upright lift to forward cruise. The suit banks through turns, the view widens with speed, and jets follow the palms and boots (TM-015).

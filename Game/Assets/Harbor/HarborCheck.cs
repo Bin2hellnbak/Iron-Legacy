@@ -404,6 +404,51 @@ namespace Titanium.Harbor
             }
             Destroy(baked);
             Expect(stretch < .06f, "armour stretch in sprint and jump");
+            // Exercise vertical thrust and both turn directions independently
+            // of the frame rate and verify the visible mesh, not just the inputs.
+            foreach (int hz in new[]{30,60,120})
+            {
+                p.Respawn();
+                if (!suit.Equipped) suit.Toggle();
+                if (p.FirstPerson) p.ToggleView();
+                var restWrist = joints[8].localPosition;
+                p.ToggleFlight();
+                for (int frame=0;frame<hz;frame++) p.Simulate(Vector2.zero,false,false,1f/hz,true,false);
+                p.RestoreView();
+                var fire = skin.transform.Find("Suit exhaust").GetComponent<MeshFilter>();
+                var jet = fire.GetComponent<MeshRenderer>().sharedMaterial;
+                Expect(jet.shader.name == "Titanium/Exhaust" && (!graphics || jet.shader.isSupported),
+                    "flight volume shader");
+                Expect(skin.GetBlendShapeWeight(0)>99 && suit.Finish.GetFloat("_JetPower")>.8f, "open hands and climb power");
+                CheckDirection(true);
+                for (int frame=0;frame<hz;frame++)
+                    p.Simulate(hz==60 ? Vector2.left : Vector2.right,true,false,1f/hz);
+                p.RestoreView();
+                CheckDirection(false);
+                p.ToggleFlight();
+                for (int frame=0;frame<hz/3;frame++) p.Simulate(Vector2.zero,false,false,1f/hz);
+                p.RestoreView();
+                Expect(skin.GetBlendShapeWeight(0)==0 && joints[8].localPosition==restWrist &&
+                    suit.Finish.GetFloat("_JetPower")==0, "power cut resets fingers, wrists and light");
+
+                void CheckDirection(bool vertical)
+                {
+                    var box = fire.sharedMesh.vertices;
+                    for (int side=0;side<2;side++)
+                    {
+                        var hand = joints[8+8*side];
+                        var sole = -joints[11+8*side].up;
+                        var palm = hand.TransformDirection(FlightPose.PalmNormal(side*2-1));
+                        Expect(Vector3.Dot(palm,sole)>.99f && palm.y < (vertical ? -.99f : -.5f),
+                            "downward palms and matching soles "+hz);
+                        int boot = side*8, pad = boot + 16;
+                        var bootJet = fire.transform.TransformDirection(box[boot+4]-box[boot]).normalized;
+                        var palmJet = fire.transform.TransformDirection(box[pad+4]-box[pad]).normalized;
+                        Expect(Vector3.Dot(bootJet,sole)>.999f && Vector3.Dot(palmJet,palm)>.999f,
+                            "exhaust follows each emitter "+hz);
+                    }
+                }
+            }
             // Flight is suit-gated, momentum-led and returns to the ground controller cleanly.
             p.Respawn();
             if (!suit.Equipped) suit.Toggle();
@@ -422,7 +467,7 @@ namespace Titanium.Harbor
             Expect(plume.enabled && p.View.fieldOfView > 59, "cruise exhaust and camera");
             p.ToggleView();
             p.RestoreView();
-            Expect(!plume.enabled, "no exhaust in first person");
+            Expect(!plume.enabled && suit.Finish.GetFloat("_JetPower")==0, "no exhaust or spill in first person");
             p.ToggleView();
             p.RestoreView();
             Vector3 bankStart = p.transform.position;
