@@ -11,7 +11,8 @@ namespace Titanium.Harbor
         readonly Transform[] links=new Transform[4], rods=new Transform[4], claws=new Transform[4];
         readonly Transform press,shaft;
         readonly Transform[] anchors=new Transform[4];
-        readonly AudioSource drive, latch;
+        readonly AudioSource drive, latch, score;
+        bool started;
         readonly AudioClip seal;
         int last=-1;
 
@@ -64,6 +65,11 @@ namespace Titanium.Harbor
             Piece(press,"Index",white,new(0,0,.51f),new(.42f,.17f,.05f));
             if(!testing)
             {
+                score=mount.gameObject.AddComponent<AudioSource>();
+                score.playOnAwake=false;
+                score.clip=Resources.Load<AudioClip>("Harbor/ColdSteel");
+                score.volume=.62f;
+                score.priority=32;
                 drive=Voice();
                 drive.clip=Resources.Load<AudioClip>("Harbor/VisorOpen");
                 latch=Voice();
@@ -123,17 +129,32 @@ namespace Titanium.Harbor
         public Vector3 Feed(int side,bool overhead) => overhead ?
             press.position : wrists[side<0?0:1].TransformPoint(-.09f*side,0,0);
 
+        public void StartScore()
+        {
+            if(started || !score || !score.clip) return;
+            score.Play();
+            started=true;
+        }
+
+        public float ScoreTime(float fallback)
+        {
+            // Follow audio through a long frame during the mesh bake. Fixed-step
+            // capture and smoke tests advance with their own clock.
+            if(!score || !score.isPlaying || Time.captureFramerate>0) return fallback;
+            return score.timeSamples/(float)score.clip.frequency;
+        }
+
         public void Pause(bool pause)
         {
             if(!drive) return;
-            if(pause) { drive.Pause(); latch.Pause(); }
-            else { drive.UnPause(); latch.UnPause(); }
+            if(pause) { score.Pause(); drive.Pause(); latch.Pause(); }
+            else { score.UnPause(); drive.UnPause(); latch.UnPause(); }
         }
         public void Park()
         {
             Sample(-1);
             last=-1;
-            if(drive) { drive.Stop(); latch.Stop(); }
+            if(drive) { started=false; score.Stop(); drive.Stop(); latch.Stop(); }
         }
 
         public void Sample(float time)

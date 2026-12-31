@@ -12,6 +12,8 @@ namespace Titanium
         // Shared by the Unity CLI and GameCI. Do not depend on the active scene.
         public static void Build()
         {
+            if (PlayerSettings.SplashScreen.show || PlayerSettings.SplashScreen.showUnityLogo)
+                throw new InvalidOperationException("Disable the Unity splash and logo in Player Settings.");
             PlayerSettings.companyName = "Titanium Man";
             PlayerSettings.productName = "Titanium Man";
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;

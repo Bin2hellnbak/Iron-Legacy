@@ -4,6 +4,9 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- [MK3 fitting](https://github.com/Bin2hellnbak/Titanium-Man/issues/57) now takes 40 seconds on the pad. Eleven shots follow the armour to an original guitar and drum score. The pilot relaxes his shoulders, the jacket tucks into the plates and the full head stays visible until the helmet closes. Skip with Space or A / Cross.
+- Windows starts without the Unity splash screen.
+
 - [Iron Legacy](https://github.com/Bin2hellnbak/Titanium-Man/issues/58) is the new title in the menus and bay. The MK3 fitting adds boot clamps, sliding catches, rotary locks and a separate arm lift after the torso closes. Existing saves and shortcuts still use Titanium Man.
 
 - [MK3 gantry](https://github.com/Bin2hellnbak/Titanium-Man/issues/55) opens the warehouse and adds a guided walk to a service platform. Two arms and a crown press fit 72 moving sections in eight stages.
