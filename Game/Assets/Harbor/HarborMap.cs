@@ -22,7 +22,7 @@ namespace Titanium.Harbor
             orange=y.Finish("DF5220","",.39f,.18f);
         }
 
-        public static void Create()
+        public static Transform Create()
         {
             var map=new HarborMap();
             map.Surroundings();
@@ -33,6 +33,7 @@ namespace Titanium.Harbor
             map.Crane();
             map.y.Flush();
             Physics.SyncTransforms();
+            return map.y.Root;
         }
 
         void Surroundings()

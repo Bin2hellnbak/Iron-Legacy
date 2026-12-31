@@ -29,6 +29,7 @@ SubShader {
         CBUFFER_START(UnityPerMaterial)
             half _Reflections, _Portrait;
             half4 _Shell, _Trim;
+            float4 _EyeView, _Optics;
         CBUFFER_END
 
         struct Varyings {
@@ -38,10 +39,10 @@ SubShader {
             half3 normal : TEXCOORD2;
             half3 tangent : TEXCOORD3;
             half3 bitangent : TEXCOORD4;
-            float3 rest : TEXCOORD5;
+            float4 rest : TEXCOORD5;
         };
 
-        Varyings vert(float3 p:POSITION, float3 n:NORMAL, float4 t:TANGENT, float2 uv:TEXCOORD0, float3 rest:TEXCOORD1) {
+        Varyings vert(float3 p:POSITION, float3 n:NORMAL, float4 t:TANGENT, float2 uv:TEXCOORD0, float4 rest:TEXCOORD1) {
             Varyings o;
             VertexNormalInputs frame = GetVertexNormalInputs(n,t);
             o.normal = frame.normalWS;
@@ -51,6 +52,19 @@ SubShader {
             o.position = TransformWorldToHClip(o.world);
             o.uv = uv;
             o.rest = rest;
+            if (_EyeView.w>.5) {
+                // The camera pass reuses submesh zero. Cull everything except
+                // joint 21's inward faces and keep millimetre geometry in front
+                // of the near plane without scaling the faceplate.
+                if(rest.w<.5) o.position=float4(0,0,0,0);
+                else {
+                    #if UNITY_REVERSED_Z
+                        o.position.z=.999*o.position.w;
+                    #else
+                        o.position.z=lerp(UNITY_NEAR_CLIP_VALUE,1.,.001)*o.position.w;
+                    #endif
+                }
+            }
             return o;
         }
 
@@ -104,9 +118,27 @@ SubShader {
                 float y;
                 float opening = lensEdge(p,y);
                 half glass = 1-smoothstep(-pixel,pixel,opening);
-                half3 lens = lerp(half3(.22,.91,1.58),half3(.85,1.9,2.5),saturate(.9-y*.16));
-                colour = groove(colour,opening-1.65,1.55,pixel,sky);
+                float bevel=1-smoothstep(-1.56,-.15,opening);
+                half3 lens=lerp(half3(.026,.12,.19),half3(.74,1.29,1.73),bevel);
+                lens*=.81+.19*saturate(-.3*y+.5);
+                lens+=.29*lineMask(y+.44,.48,pixel)*bevel;
+                colour = groove(colour,opening-1.1,1.17,pixel,sky);
+                colour = groove(colour,opening-3.4,.29,pixel,sky);
+                // A satin land and polished edge over the original painted gold.
+                float brow=opening-6.75;
+                colour+=sky*lineMask(brow,.22,pixel)*.062;
+                colour*=.99+.01*sin(p.y*8+x*.32)*(1-smoothstep(.27,.7,pixel));
                 colour = lerp(colour,lens,glass);
+                // Chamfered transition from the brow to the temple. A thin
+                // highlight follows the shoulder of the cut, not the UV paint.
+                float crest=x-52-.21*(p.y-1768);
+                float extent=smoothstep(1764,1772,p.y)*(1-smoothstep(1844,1854,p.y));
+                colour=lerp(colour,groove(colour,crest,.28,pixel,sky),extent*.68);
+                colour*=1-.13*extent*smoothstep(-.3,.8,crest);
+                float jaw=p.y-1676+.58*max(0,x-28);
+                float chin=(1-smoothstep(39,44,x))*(1-smoothstep(4,9,abs(jaw)));
+                colour=lerp(colour,groove(colour,jaw,.76,pixel,sky),chin);
+                colour*=1-.21*chin*(1-smoothstep(-1,0,jaw));
                 float cheek = x-(44+.42*(p.y-1660));
                 float fade = smoothstep(1652,1660,p.y)*(1-smoothstep(1715,1724,p.y));
                 colour = lerp(colour,groove(colour,cheek,.74,pixel,sky),fade);
@@ -159,11 +191,11 @@ SubShader {
             if (mask) {
                 trim = 1;
                 lightMask = 0;
-                detail = max(detail,.95);
+                detail = lerp(.915,1,detail);
             }
-            float3 mm = 1000 * i.rest;
+            float3 mm = 1000 * i.rest.xyz;
             float x = abs(mm.x - 2.7);
-            float pixel = max(.23,.46*length(fwidth(mm)));
+            float pixel = max(i.rest.w>.5 ? .06 : .23,.46*length(fwidth(mm)));
             // The original paint wanders to one side under the mouth. Index the
             // stationary chin trim from the same centreline as the mask cut.
             if (fixedCap) {
@@ -178,6 +210,7 @@ SubShader {
             if (mm.z>94 && length(mm.xy-float2(3,1438))<60) lightMask = 0;
             half3 paint = lerp(half3(.013,.018,.023),coat,smoothstep(.13,.96,detail));
             half rough = clamp(orm.g*.57,.115,.55);
+            if(mask) rough=clamp(.205+orm.g*.13,.205,.335);
             half metal = lerp(.86,.97,orm.b);
             half3 map = SAMPLE_TEXTURE2D(_Relief,sampler_Relief,uv).xyz * 2 - 1;
             half3 n = normalize(i.normal*max(map.z,.25) + (mask || fixedCap ? .28 : .46)*(map.x*i.tangent + map.y*i.bitangent));
@@ -199,6 +232,18 @@ SubShader {
             half edge = Pow4(1-ndv)*(1-ndv);
             half3 fresnel = lerp(spec,half3(.97,.98,1),edge);
             half3 sky = environment(reflect(-v,n),rough);
+            if(mask)
+            {
+                // The brushed centre reflects a broader patch of sky. Retain
+                // the yard in the polished edge so the finish tracks the view.
+                float3 reflected=reflect(-v,n);
+                float2 coord=float2(.5-atan2(reflected.z,reflected.x)*.159155,
+                    .5+asin(clamp(reflected.y,-1.,1.))*.31831);
+                half3 broad=SAMPLE_TEXTURE2D_LOD(_Sky,sampler_Sky,coord,4.8).rgb;
+                half falloff=smoothstep(-.34,.25,reflected.y);
+                half3 studioSky=lerp(half3(.066,.072,.084),min(broad,1.48),falloff);
+                sky=lerp(sky,studioSky,.56*saturate(ndv*1.45));
+            }
             half3 ambient = paint*(.119+.064*n.y) + sky*(fresnel + .033 + .105*edge);
             half3 direct = sun.color*sun.shadowAttenuation*ndl*
                 (paint*(.16+.11*(1-metal)) + (spec+.15)*lobe);
@@ -209,7 +254,25 @@ SubShader {
                 half3 mech = lining(panelUV, pixel, sky, ndl);
                 half3 rim = half3(.33,.39,.47)*(.27+ndl*.5+sky*.73+lobe*.31);
                 rim *= .46+.54*smoothstep(.44,.72,i.uv.y);
-                return half4(i.uv.y > .3 ? rim*.72 : mech*.47,1);
+                half3 liningColour=i.uv.y > .3 ? rim*.72 : mech*.47;
+                if(i.rest.w>.5 && i.uv.y<=.3)
+                    liningColour=plateLining(mm,pixel,n,v,sky,ndl);
+                if (_EyeView.w>.5) {
+                    // Same metal, rim, light and lining as third person. Only the
+                    // optical aperture and the clearing front are view-dependent.
+                    float y;
+                    float edge=lensEdge(mm,y);
+                    clip(edge);
+                    float t=_EyeView.x;
+                    float2 screen=i.position.xy/_EyeView.z-.5*_Optics.zw;
+                    float dist=length(float2(abs(screen.x),screen.y)-_Optics.xy);
+                    float wave=saturate((t-.114)/.43)*length(_Optics.zw)*.60;
+                    float clear=smoothstep(-75,48,wave-dist)*smoothstep(.116,.235,t);
+                    float threshold=frac(52.982*frac(dot(floor(i.position.xy),float2(.06711,.00584))));
+                    clip(_EyeView.y*(1-clear)-(.001+.998*threshold));
+                    liningColour+=half3(.012,.27,.72)*exp(-edge*.39)*smoothstep(.05,.15,t);
+                }
+                return half4(liningColour,1);
             }
             half3 colour = (ambient+direct)*orm.r + glow;
             half inset = jointInset(mm);

@@ -23,41 +23,25 @@ Shader "Titanium/VisorGlass"
             float _Charge;
             float4 vert(float4 vertex:POSITION) : SV_POSITION { return UnityObjectToClipPos(vertex); }
             float stroke(float d,float halfWidth) {return 1-smoothstep(halfWidth-.55,halfWidth+.55,abs(d));}
-            float cutBox(float2 p,float2 b,float cut)
-            {
-                float2 d=abs(p)-b;
-                return max(max(d.x,d.y), (d.x+d.y+cut)*.707107);
-            }
             float ridge(float d,float w) {return saturate(1-abs(d)/w);}
-            float hexWire(float2 p)
-            {
-                float2 size=float2(1,1.73205);
-                float2 a=(frac(p/size+.5)-.5)*size;
-                float2 b=(frac(p/size)-.5)*size;
-                float2 q=abs(dot(a,a)<dot(b,b)?a:b);
-                return smoothstep(.446,.491,max(dot(q,float2(.5,.866025)),q.x));
-            }
             float noise(float2 q)
             {
                 float3 a=frac(q.xyx*float3(.1031,.1030,.0973));
                 a+=dot(a,a.yzx+33.33);
                 return frac((a.x+a.y)*a.z);
             }
-            float dial(float2 d,float ratio,float flip)
+            // A continuous tape slides behind a fixed index on each side.
+            float instrument(float2 d,float value,float side)
             {
-                float r=length(d);
-                if(r>86)return 0;
-                float k=atan2(d.y,-d.x*flip+.0001)/6.283185+.5;
-                float major=stroke((frac(k*12+.5)-.5)*32,1.4);
-                float fine=stroke((frac(k*60+.5)-.5)*6,.45);
-                float ticks=fine*step(52-6*major,r)*step(r,58);
-                float hand=smoothstep(.128,.135,k)*(1-smoothstep(.874,.88,k));
-                float progress=step(k,.14+.73*ratio);
-                float arc=hand*(.53*stroke(r-63,1)+.82*stroke(r-67,1.6)*progress+.61*ticks);
-                arc+=hand*stroke(r-73,.65)*step(.44,frac(k*6))*.59;
-                arc+=stroke(r-41,.64)*.43*step(abs(d.y),27);
-                arc+=stroke(r-64,2.5)*step(abs(k-(.14+.73*ratio)),.007);
-                return arc;
+                float x=d.x*side, y=d.y;
+                float band=saturate((82-abs(y))*.04);
+                float scale=y-value*3.2;
+                float small=stroke(8*(frac(scale/8+.5)-.5),.48);
+                float large=stroke(32*(frac(scale/32+.5)-.5),.67);
+                float ticks=small*step(58,x)*step(x,64+8*large);
+                float index=stroke(abs(y)+(x-51)*.68,.8)*step(39,x)*step(x,51);
+                float divider=stroke(y-17,.48)*step(abs(x),31);
+                return (.90*ticks+.70*stroke(x-56,.55)+index+.65*divider)*band;
             }
 
             float4 frag(float4 position:SV_POSITION) : SV_Target
@@ -83,8 +67,9 @@ Shader "Titanium/VisorGlass"
                     float chunks=noise(float2(floor(pos.x/58)+frame,floor(pos.y/8)));
                     streak=step(.86,stripe)*step(.50,chunks)*(.36+.64*grain)*saturate(powerOff*4);
                 }
-                float3 blue=float3(.033,.47,1);
-                float3 ice=float3(.35,.91,1);
+                float3 blue=float3(.032,.39,.78);
+                float3 ice=float3(.61,.86,.95);
+                float3 amber=float3(1,.63,.23);
                 float2 corner=dim*.5-abs(p);
                 float edge=min(corner.x,corner.y);
                 float2 dist=abs(p)/(dim*.5);
@@ -104,7 +89,7 @@ Shader "Titanium/VisorGlass"
                     float clearView=smoothstep(-75,48,-delta)*smoothstep(.116,.235,t);
                     float fringe=ridge(delta,81)*smoothstep(.116,.176,t);
                     float spark=stroke(delta,1.6)*smoothstep(.116,.17,t);
-                    float wires=hexWire(p/21);
+                    float wires=stroke(6*frac(q.y/6)-3,.36)*.25;
                     float sweep=1-smoothstep(.35,.62,t);
                     float3 glow=ice*(spark+bloom)+blue*(fringe*.76+wires*fringe*.62);
                     float haze=(.16+.34*wires)*clearView;
@@ -122,39 +107,45 @@ Shader "Titanium/VisorGlass"
                 float head=smoothstep(.38,.53,t),mode=smoothstep(.56,.72,t);
                 float boot=smoothstep(.26,.43,t)*(1-smoothstep(.79,1.12,t));
                 float live=smoothstep(1.09,1.46,t);
-                float ink=dial(dl,_Data.x/69,1)*l+dial(dr,saturate(_Data.y/75),-1)*r;
-                float back=max((1-smoothstep(54,72,length(dl)))*l,(1-smoothstep(54,72,length(dr)))*r);
-                float compass=cutBox(float2(p.x,top),float2(47,18),9);
-                float badge=cutBox(float2(p.x,low),float2(85,16),12);
-                back=max(back,max((1-smoothstep(0,14,compass))*head,(1-smoothstep(0,15,badge))*mode));
-                ink+=stroke(compass,.7)*head*.84+stroke(badge,.66)*mode*.84;
-                float span=lerp(120,235,live);
-                float tape=step(55,a)*saturate((span-a)/46)*head;
+                float ink=instrument(dl,_Data.x,-1)*l+instrument(dr,_Data.y,1)*r;
+                float back=max(l*exp(-dot(dl/float2(87,61),dl/float2(87,61))),
+                               r*exp(-dot(dr/float2(87,61),dr/float2(87,61))));
+                float warm=0;
+                float span=lerp(135,259,live);
+                float tape=step(56,a)*saturate((span-a)/67)*head;
                 float off=p.x+_Data.z*4;
                 float tick=abs(frac(off/20+.5)-.5)*20;
                 float big=abs(frac(off/60+.5)-.5)*60;
-                float len=lerp(6,14,step(big,1.5));
-                ink+=tape*(stroke(tick,.85)*step(abs(top+len*.5),len*.5)+stroke(top-4,.55)*.65);
-                back=max(back,tape*(1-smoothstep(4,25,abs(top))));
-                ink+=mode*stroke(low,.8)*step(94,a)*saturate((170-a)/63);
-                float edgeBar=corner.x-max(18,84-corner.y*.82);
-                float rail=stroke(edgeBar,.84)*step(26,corner.y)*(.47+.45*step(corner.y,85));
-                rail+=stroke(corner.y-26,.66)*step(63,corner.x)*saturate((220-corner.x)/152);
-                rail+=stroke(corner.x-25,1)*step(abs(p.y),75)*step(.55,frac(pos.y/9));
-                rail+=stroke(corner.x-40,.75)*step(abs(p.y),41);
-                float marks=stroke(corner.y-32,1.2)*step(82,corner.x)*step(corner.x,143)*step(.36,frac(corner.x/8));
-                ink+=live*(rail+.67*marks);
-                // Rise and lock the compass pointer as the tape unfolds.
-                ink+=head*stroke(top-26+abs(p.x)*.69,1.45)*step(a,8);
+                float len=lerp(5,12,step(big,1.15));
+                ink+=tape*(stroke(tick,.55)*step(abs(top+len*.5),len*.5)+stroke(top+1,.42)*.46);
+                back=max(back,(.63-.42*smoothstep(12,15,abs(top)))*(1-smoothstep(18,32,abs(top)))*saturate((span-a)/65)*head);
+                warm+=head*stroke(top-18+abs(p.x)*.62,.95)*step(a,7);
+                ink+=mode*stroke(low,.43)*step(70,a)*saturate((183-a)/110);
                 float charge=smoothstep(.27,.84,t);
-                float dots=step(a,61)*step(.3,frac(p.x/10))*stroke(low+25,1.6);
-                ink+=dots*mode*step(p.x,charge*130-65)*(1-live);
                 float meter=smoothstep(.92,1.22,t);
-                float track=stroke(low+19,1.44)*step(a,60)*step(.24,frac((p.x+60)/8));
-                ink+=meter*track*(.20+.8*step(p.x,_Charge*120-60));
-                back=max(back,meter*(1-smoothstep(5,17,abs(low+32)))*(1-smoothstep(43,70,a)));
-                float crosshair=max(stroke(abs(p.x)-14,3.5)*stroke(p.y,.75),stroke(abs(p.y)-14,3.5)*stroke(p.x,.75));
-                ink+=live*(.7*crosshair+.92*stroke(radius,1.75));
+                float track=stroke(low+18,1.05)*step(a,67)*step(.14,frac((p.x+67)/6.7));
+                ink+=meter*track*(.22+.78*step(p.x,_Charge*134-67));
+                back=max(back,mode*(1-smoothstep(7,57,abs(low+15)))*(1-smoothstep(60,177,a)));
+                // A fine projected reference, leaving the centre unobstructed.
+                float reticle=stroke(radius-16,.45)*step(11,abs(p.x))*step(abs(p.y),6);
+                reticle+=stroke(p.y,.48)*stroke(a-22,3)+stroke(p.x,.48)*stroke(p.y-17,2.5);
+                ink+=live*(reticle*.73+.67*stroke(radius,.84));
+                float reveal=smoothstep(.98,1.46,t);
+                float2 plate=pos-float2(103-28*(1-reveal),dim.y*.5-20);
+                float2 q=plate/float2(57,108);
+                back=max(back,exp(-dot(q,q))*.82*reveal);
+                ink+=reveal*stroke(abs(plate.x)-42,.45)*step(abs(plate.y),54)*step(.80,frac(plate.y/18))*.60;
+                // Optics have curved edges, a faint internal reflection and
+                // sparse registration marks around the perimeter.
+                float2 uv=abs(p)/(dim*.5);
+                float curve=corner.x-14-66*pow(uv.y,4);
+                float rail=stroke(curve,.47)*(.22+.39*smoothstep(.54,.91,uv.y))*(1-smoothstep(.87,.96,uv.y));
+                float cornerBand=smoothstep(.64,.9,uv.x)*smoothstep(.73,.92,uv.y);
+                rail+=stroke(corner.y-14-20*pow(uv.x,4),.44)*cornerBand*.66*(1-smoothstep(.84,.94,uv.x));
+                rail+=stroke(curve-7,.48)*step(abs(p.y),42)*step(.71,frac(p.y/12))*.53;
+                ink+=live*rail;
+                float shine=exp(-abs(curve-3)*.17)*(.28+.62*uv.y);
+                float fresnel=pow(saturate(max(uv.x,uv.y)),9);
                 if(boot>0)
                 {
                     float angle=atan2(p.y,p.x+.001)/6.283185;
@@ -171,17 +162,13 @@ Shader "Titanium/VisorGlass"
                     back=max(back,(1-smoothstep(76,105,radius))*boot);
                 }
                 float rim=live*vignette;
-                float mesh=0;
-                if(rim>.18)mesh=hexWire(p/20)*smoothstep(.18,.86,rim);
-                float alpha=max(back*.73,rim*.46)+mesh*.066;
+                float alpha=max(back*.74,rim*.51+fresnel*.13*live);
                 float lens=exp(-abs(radius-77)*.12)*boot;
-                float3 color=float3(.012,.081,.151)+blue*(mesh*.11+.42*lens);
-                float band=max(stroke(min(length(dl),length(dr))-63,5)*.15*max(l,r),.11*stroke(compass,4)*head);
-                ink+=band;
-                float flash=ridge(t-1.31,.14);
-                ink*=1+.35*flash;
-                float aOut=max(alpha,saturate(ink));
-                float3 added=lerp(color,ice,saturate(ink));
+                float3 color=float3(.008,.031,.054)+blue*(.36*lens+.15*shine*live);
+                float halo=live*(shine*.10+cornerBand*.045);
+                float aOut=saturate(max(alpha,max(ink,warm))+halo);
+                float3 added=lerp(color,ice,saturate(ink+halo));
+                added=lerp(added,amber,saturate(warm));
                 float remain=projection.a*(1-aOut);
                 float3 result=(projection.rgb*remain+added*aOut)/max(.0001,aOut+remain);
                 float signal=saturate(ink*3+rim*.46+back*.4+projection.a);

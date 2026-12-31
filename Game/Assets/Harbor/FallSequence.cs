@@ -9,6 +9,9 @@ namespace Titanium.Harbor
         readonly LandingRagdoll ragdoll;
         readonly ImpactVoice voice;
         readonly MetalImpact impact;
+        readonly BodyImpact body;
+        float landingSpeed;
+        internal int BodyHits { get; private set; }
         internal readonly LandingHealth Health=new();
         internal readonly SuitHealth Suit=new();
         float shock;
@@ -40,6 +43,7 @@ namespace Titanium.Harbor
             {
                 voice=owner.gameObject.AddComponent<ImpactVoice>();
                 impact=owner.gameObject.AddComponent<MetalImpact>();
+                body=owner.gameObject.AddComponent<BodyImpact>();
             }
         }
 
@@ -48,7 +52,8 @@ namespace Titanium.Harbor
             ragdoll.Release();
             Health.Reset();
             Suit.Reset();
-            shock=0;
+            shock=landingSpeed=0;
+            BodyHits=0;
             elapsed=airTime=Dive=Brace=0;
             Locked=false;
         }
@@ -92,12 +97,22 @@ namespace Titanium.Harbor
                     var incoming=(pos-before)/Mathf.Max(.0001f,dt);
                     incoming.y=vertical;
                     float used=Mathf.Max(0,before.y-pos.y)/-vertical;
+                    landingSpeed=-vertical;
                     ragdoll.Begin(incoming);
                     ragdoll.Pose(Mathf.Max(0,dt-used),1);
+                    Contact();
                     voice?.ReactToFall(damage);
                 }
             }
             airTime=Dive=Brace=0;
+        }
+
+        void Contact()
+        {
+            if(landingSpeed<=0 || !ragdoll.Touching) return;
+            body?.Strike(ragdoll.Contact,landingSpeed);
+            landingSpeed=0;
+            BodyHits++;
         }
 
         // Only movement is held during contact. Looking, pausing and manual
@@ -116,6 +131,7 @@ namespace Titanium.Harbor
             {
                 if(!Dead) pose.Brace(1-Ease(1.19f,1.8f,elapsed),.84f,true);
                 ragdoll.Pose(dt,Dead ? 1 : 1-Ease(.68f,1.28f,elapsed));
+                Contact();
                 if(Dead && elapsed>=2.65f) player.Respawn();
                 else Locked=Dead || elapsed<1.8f;
             }

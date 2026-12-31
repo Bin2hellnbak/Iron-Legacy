@@ -15,9 +15,11 @@ namespace Titanium.Harbor
             bool impact=false,dead=false,dive=false,braced=false;
             float firstHip=0,firstKick=0;
             bool next=false;
+            int bodyHits=0;
             for(int i=0;i<rate*5;i++)
             {
                 player.Simulate(Vector2.zero,false,false,1f/rate);
+                bodyHits=Mathf.Max(bodyHits,player.Falls.BodyHits);
                 if(next)
                 {
                     // At 9 m the capsule stops while the pelvis is still above ground.
@@ -37,6 +39,7 @@ namespace Titanium.Harbor
                 braced |= !player.Body.isGrounded && player.Falls.Brace>.42f;
             }
             if(!player.Body.isGrounded || player.Falls.Locked) return false;
+            if(bodyHits!=(height>4 && !suited ? 1 : 0)) return false;
             if(height<=3) return !impact && !dive && !dead && player.Health.Value==100;
             if(!impact || !dive || suited!=braced) return false;
             if(suited)
@@ -94,10 +97,25 @@ namespace Titanium.Harbor
         {
             if(ImpactVoice.Choose(0,-1,0)!=-1 || ImpactVoice.Choose(1,0,0)!=0) return false;
             var breath=ImpactVoice.Exertion();
-            var rotor=LimbDrives.Rotor(0);
-            bool sound=breath.length>.3f && rotor.channels==1 && LimbDrives.Pitch(40)<LimbDrives.Pitch(380);
+            bool sound=breath.length>.3f && LimbDrives.Pitch(40)<LimbDrives.Pitch(380);
             Object.Destroy(breath);
-            Object.Destroy(rotor);
+            for(int i=0;i<3;i++)
+            {
+                var rotor=LimbDrives.Rotor(i);
+                var hit=BodyImpact.Bake(i);
+                var data=new float[rotor.samples];
+                sound &= rotor.channels==1 && rotor.GetData(data,0) && hit.length>.35f;
+                // Include the wrap point. Limit discontinuities and harsh treble.
+                float peak=0,diff=0;
+                for(int j=0;j<data.Length;j++)
+                {
+                    peak=Mathf.Max(peak,Mathf.Abs(data[j]));
+                    diff=Mathf.Max(diff,Mathf.Abs(data[j]-data[(j+1)%data.Length]));
+                }
+                sound &= peak>.2f && peak<1 && diff<.08f;
+                Object.Destroy(rotor);
+                Object.Destroy(hit);
+            }
             if(!sound) return false;
             for(int prev=0;prev<6;prev++)
             {

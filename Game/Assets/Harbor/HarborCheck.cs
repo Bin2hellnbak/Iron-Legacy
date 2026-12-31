@@ -141,9 +141,10 @@ namespace Titanium.Harbor
             var visor = p.Rig.Visor;
             foreach (int hz in new[]{30,60,120}) Expect(VisorCheck.Cycle(hz),"visor timeline "+hz);
             Expect(VisorCheck.Battery(),"battery discharge, reserve, pause and recharge");
-            Expect(VisorCheck.Lining(suit.Plates),"original moving interior triangles");
-            var lining=Resources.Load<Shader>("Harbor/Interior");
-            Expect(lining && (!graphics || lining.isSupported),"interior shader");
+            Expect(VisorCheck.Lining(suit.Plates),"original moving faceplate, tags and bind coordinates");
+            Expect(skin.sharedMaterial==suit.Finish && skin.sharedMesh==suit.Plates,"same visor mesh and material");
+            var sweep=Resources.Load<Shader>("Harbor/TerrainPulse");
+            Expect(sweep && (!graphics || sweep.isSupported) && VisorCheck.Terrain(),"terrain scan and 18-plate projection");
             var glass=Resources.Load<Shader>("Harbor/VisorGlass");
             Expect(glass && (!graphics || glass.isSupported),"visor projection shader");
             var display=p.GetComponent<HarborMenu>().Helmet;
