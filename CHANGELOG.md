@@ -4,13 +4,14 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- [High falls](https://github.com/Bin2hellnbak/Titanium-Man/issues/37) blend into freefall. Armour braces for impact with a low metallic strike and dust. Without armour, hard landings drain the white health bar, trigger a physical collapse and can play optional local voice reactions.
 - First-person suit preview ([TM-017](https://github.com/Bin2hellnbak/Titanium-Man/issues/35)). The faceplate drops over the view, light spreads from the eye slots and the display moves into place. A power gauge joins heading, speed, height above the quay and movement mode. Opening the mask or switching the HUD off with F2 or D-pad down breaks the image into static and reveals the rigged lining.
 
 ### Added
 
 - Windows packaging checks and a [playtest guide](PLAYTESTING.md) for downloading, reporting bugs and retesting fixes.
 - GitHub task and bug forms plus a pull request checklist.
-- Windows build and release workflows with file patches for compatible stable releases. The first successful hosted export is pending.
+- Windows build and release workflows with file patches for compatible stable releases. Hosted Windows export and verification passed on [run 52882745174](https://github.com/Bin2hellnbak/Titanium-Man/actions/runs/52882745174).
 - Shared development rules for Codex and Claude, with a task board and handover to coordinate ownership across branches (TM-001).
 - A project setup guide, game design questions and a roadmap for the first decisions (TM-001).
 - Git exclusions for common local environment files and private keys.

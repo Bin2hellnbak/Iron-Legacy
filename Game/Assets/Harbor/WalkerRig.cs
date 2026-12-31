@@ -18,6 +18,7 @@ namespace Titanium.Harbor
         public float Stride => Mathf.Repeat(cycle * 2, 1);
         public Vector3 Heel(int foot) => bone[11 + 8 * foot].TransformPoint(0, -.098f, -.057f);
 
+        internal Transform[] Bones => bone;
         public Faceplate Visor { get; }
         public Armour Outfit { get; }
 

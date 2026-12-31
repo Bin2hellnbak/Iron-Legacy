@@ -184,6 +184,11 @@ namespace Titanium.Harbor
                 Fill(new(34,y,suit.Equipped?790:176,42),ink);
                 Type(new(49,y,764,42),action,15,amber,true);
             }
+            if (!player.Paused && !player.Rig.Outfit.Equipped)
+            {
+                Fill(new(34,h-28,184,9),new Color(0,0,0,.63f));
+                Fill(new(36,h-26,180*player.Health.Value/(float)LandingHealth.Maximum,5),Color.white);
+            }
             if (player.Notice!=null)
             {
                 Rect r=new(w-485,30,452,51);

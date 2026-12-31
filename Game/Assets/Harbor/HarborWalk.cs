@@ -17,6 +17,8 @@ namespace Titanium.Harbor
         public CharacterController Body { get; private set; }
         public Camera View { get; private set; }
         public WalkerRig Rig { get; private set; }
+        internal FallSequence Falls { get; private set; }
+        internal LandingHealth Health => Falls.Health;
         public bool UsingPad { get; private set; }
         public UpdateNotice Updater { get; private set; }
         public string Notice { get; private set; }
@@ -65,6 +67,7 @@ namespace Titanium.Harbor
             Body.slopeLimit = 48;
             Body.minMoveDistance = 0;
             Rig = new WalkerRig(transform, Testing);
+            Falls = new FallSequence(this);
             menu = gameObject.AddComponent<HarborMenu>();
             Title=new MainMenu(this,menu);
             Respawn();
@@ -80,6 +83,7 @@ namespace Titanium.Harbor
 
         public void Respawn()
         {
+            Falls.Reset();
             Body.enabled = false;
             MeasuredSpeed = 0;
             transform.position = Spawn;
@@ -143,6 +147,7 @@ namespace Titanium.Harbor
 
         public void ChangeOutfit()
         {
+            if (Falls.Locked) return;
             sound?.StopServo();
             Rig.Outfit.Toggle();
             if (!Rig.Outfit.Equipped) { flying = false; flightVelocity = Vector3.zero; flightBank = 0; }
@@ -151,7 +156,7 @@ namespace Titanium.Harbor
 
         public void ToggleFlight()
         {
-            if (!Rig.Outfit.Equipped) return;
+            if (!Rig.Outfit.Equipped || Falls.Locked) return;
             flying = !flying;
             if (flying)
             {
@@ -296,9 +301,19 @@ namespace Titanium.Harbor
 
         public void Simulate(Vector2 input, bool fast, bool jump, float dt, bool thrust = false, bool descend = false)
         {
+            if (Falls.Locked)
+            {
+                velocity=Vector3.zero;
+                vertical=buffered=grace=MeasuredSpeed=bob=0;
+                Falls.Recover(dt);
+                return;
+            }
             if (flying && Rig.Outfit.Equipped)
             {
+                Vector3 start=transform.position;
+                float descent=flightVelocity.y;
                 SimulateFlight(input, fast, thrust, descend, dt);
+                Falls.Track(start,descent,dt);
                 return;
             }
             bool landed = Body.isGrounded;
@@ -325,13 +340,14 @@ namespace Titanium.Harbor
             if (Body.isGrounded && (hit & CollisionFlags.Sides) != 0 && speed < velocity.magnitude)
                 velocity = motion / dt;
             Rig.Animate(motion / dt, Body.isGrounded, vertical, dt, heading, turnRate, braking);
-            if (Body.isGrounded && !landed && vertical < -5)
+            Falls.Track(before,vertical,dt);
+            if (Body.isGrounded && !landed && vertical < -5 && !Falls.Locked)
             {
                 var leftHeel = Rig.Heel(0);
                 var rightHeel = Rig.Heel(1);
                 sound?.Step(leftHeel.y < rightHeel.y ? leftHeel : rightHeel, 1, true, Rig.Outfit.Equipped);
             }
-            else if (Rig.Contact>=0)
+            else if (!Falls.Locked && Rig.Contact>=0)
                 sound?.Step(Rig.Heel(Rig.Contact), Mathf.Clamp01(speed / 5.65f), false, Rig.Outfit.Equipped);
             bob = Mathf.Lerp(bob, Mathf.Sin(Rig.Stride * 2 * Mathf.PI) * .012f * Mathf.Clamp01(speed / 2), dt * 14);
         }
@@ -412,6 +428,11 @@ namespace Titanium.Harbor
             Quaternion rot = Quaternion.Euler(pitch, Yaw, flying ? -flightBank * .42f : 0);
             View.fieldOfView = FirstPerson ? 73 : 59;
             Vector3 focus = transform.position + Vector3.up * (FirstPerson ? 1.74f + bob : 1.36f);
+            if (Falls.Locked || Falls.Dive>0 || Falls.Brace>0)
+            {
+                float head=Rig.Visor.Head.position.y-transform.position.y;
+                focus.y=transform.position.y+(FirstPerson ? Mathf.Max(.33f,head+.08f) : Mathf.Clamp(head+.24f,.72f,1.36f));
+            }
             if (!FirstPerson)
             {
                 Vector3 boom = rot * new Vector3(.42f, 0, -3.65f);

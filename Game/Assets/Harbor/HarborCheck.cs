@@ -374,6 +374,14 @@ namespace Titanium.Harbor
                     if (next==Vector2.right) Expect(delta.x>1.2f,"sharp turn "+sample);
                 }
             }
+            Expect(LandingCheck.Voice(),"voice probability and variation");
+            foreach (int hz in new[]{30,60,120})
+            {
+                Expect(LandingCheck.Drop(p,3,hz,false),"short drop "+hz);
+                Expect(LandingCheck.Drop(p,9,hz,false),"surviving fall "+hz);
+                Expect(LandingCheck.Drop(p,19,hz,false),"fatal fall and return "+hz);
+                Expect(LandingCheck.Drop(p,12,hz,true),"armoured landing "+hz);
+            }
             var baked=new Mesh();
             var shell=skin.sharedMesh.GetTriangles(0);
             float stretch=0;

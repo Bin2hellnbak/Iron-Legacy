@@ -40,3 +40,9 @@ For [TM-016](https://github.com/Bin2hellnbak/Titanium-Man/issues/32), the direct
 For [TM-017](https://github.com/Bin2hellnbak/Titanium-Man/issues/35), the director requested a quick first-person helmet startup. Let the physical faceplate seal before the two blue projections meet. Assemble the readouts near the centre, then move them to the edges so the middle of the view stays clear. Use actual movement and camera values. Keep controls available throughout.
 
 When power cuts out, the display briefly breaks up over the real hinged plate. A manual display switch lets players look through the lenses. As a first tuning pass, each session starts full and lasts 24 hours on foot or 12 in flight. Removing the suit recharges it in two hours of active play. Pausing freezes the gauge. An empty battery cuts the projection and keeps flight and visor controls available for a safe return.
+
+## High falls
+
+[TM-018](https://github.com/Bin2hellnbak/Titanium-Man/issues/37) adds freefall and separate landing responses at the director's request. The first tuning pass measures lost height since the apex. Ordinary jumps and drops of up to four metres are safe. Unprotected hard falls cost eight health per additional metre from a pool of 100. Show a simple white bar during play outside the suit. Damage persists across outfit changes. Survivors get back up after the ragdoll settles. Lethal falls end with a short pause and a fresh spawn at the quay. Resetting restores health.
+
+The suit protects its wearer, hides the bar and braces for a three-point landing before a hard impact. The impact rings out against the surface and kicks up dust. Holding altitude and normal powered touchdowns should keep their existing feel.
