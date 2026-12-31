@@ -53,4 +53,6 @@ The suit protects its wearer, hides the heart and braces for a three-point landi
 
 Keep foot tracks separate in both outfits. Use a stronger arm swing, forward lean and restrained hip roll at sprint speed. The 12 joint drives in the suit follow local movement. Fast swings raise pitch. Let the motors settle quietly between movements.
 
+The director wants the original exterior of the faceplate preserved. For [TM-021](https://github.com/Bin2hellnbak/Titanium-Man/issues/43), use the exterior shading at `3aa3251` as the baseline. Keep the extra depth and hardware on the inner surface.
+
 [TM-020](https://github.com/Bin2hellnbak/Titanium-Man/issues/41) uses low shaft and gear harmonics for the limb drives. The first joint to reach the ground in an unarmoured collapse triggers a single body thump. Keep the voice separate. The sealed visor projects fine scales, a model-derived suit diagram and a terrain pulse. The pulse samples the actual map surfaces out to 340 metres every 16 seconds. The view returns to the unlit faceplate when powered down. Both perspectives use the same armour mesh, hinge, material and lining. Build relief into the inward face of the plate so the carrier rails and nose brace follow it as it opens.
