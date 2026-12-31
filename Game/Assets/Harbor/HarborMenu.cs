@@ -45,7 +45,7 @@ namespace Titanium.Harbor
             if (manual) manualUntil=helpUntil;
         }
 
-        int Count => player.Notice == null ? 5 : 6;
+        int Count => player.Notice == null ? 6 : 7;
 
         public void Navigate(Keyboard keys, Gamepad pad)
         {
@@ -71,8 +71,9 @@ namespace Titanium.Harbor
             if (choice==1) {player.ToggleView();player.Pause(false);}
             if (choice==2) player.Respawn();
             if (choice==3) player.Title.Show();
-            if (choice==4 && !player.Updater.Busy) Application.Quit();
-            if (choice==5) player.Updater.Install();
+            if (choice==4) player.Settings.Open();
+            if (choice==5 && player.Updater?.Busy!=true) Application.Quit();
+            if (choice==6) player.Updater.Install();
         }
 
         void Fill(Rect r,Color tint)
@@ -140,6 +141,12 @@ namespace Titanium.Harbor
             float h=Screen.height/scale,w=Screen.width/scale;
             GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
             bool pad=player.UsingPad;
+            if (player.Settings.Visible)
+            {
+                player.Settings.Draw(w,h);
+                GUI.matrix=Matrix4x4.identity;
+                return;
+            }
             if (player.Title.Visible)
             {
                 player.Title.Draw(w,h);
@@ -155,16 +162,16 @@ namespace Titanium.Harbor
                 Type(new(51,181,395,32),"PAUSED     /     "+player.BuildId,15,Color.white);
                 for(int i=0;i<Count;i++)
                 {
-                    var r=new Rect(52,245+i*56,376,48);
+                    var r=new Rect(52,229+i*52,376,45);
                     if (r.Contains(Event.current.mousePosition) && Event.current.type==EventType.MouseMove) Selection=i;
                     bool on=i==Selection;
                     Fill(r,on ? amber : new Color(1,1,1,.055f));
-                    string text=i switch{0=>"Resume",1=>player.FirstPerson?"Switch to third person":"Switch to first person",2=>"Return to start",3=>"Main menu",4=>"Quit game",_=>player.Updater.Busy?"Updating…":"Update & restart"};
+                    string text=i switch{0=>"Resume",1=>player.FirstPerson?"Switch to third person":"Switch to first person",2=>"Return to start",3=>"Main menu",4=>"Settings",5=>"Quit game",_=>player.Updater.Busy?"Updating…":"Update & restart"};
                     Type(new(r.x+19,r.y,342,r.height),text,20,on?Color.black:Color.white,on);
                     if(GUI.Button(r,GUIContent.none,GUIStyle.none)) Activate(i);
                 }
                 PaintPanel(w-376,pad);
-                if (!pad) Type(new(51,h-112,390,27),"F11    Toggle native fullscreen",15,amber);
+                if (!pad) Type(new(51,h-112,390,27),"F11    Toggle fullscreen",15,amber);
                 Type(new(51,h-80,390,30),pad?"D-pad   Select       A   Confirm       B   Back":"↑ ↓   Select      Enter   Confirm      Esc   Back",15,Color.white);
             }
             else if (Time.unscaledTime<helpUntil)

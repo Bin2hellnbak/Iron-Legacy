@@ -6,6 +6,12 @@
 
 Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) and open pull requests with [TASKS.md](TASKS.md). Both developers can play without Unity. Only the machine exporting the game needs the editor.
 
+## Settings and jet colour · TM-026
+
+[Issue #53](https://github.com/Bin2hellnbak/Titanium-Man/issues/53) · Bin2hellnbak on `feat/tm-026-display-and-thrust`. Both menus share SettingsMenu and DisplayOptions. Keep F11 and menu changes on the same path. The Harbor.Display preferences belong to the player and are separate from game files. The smoke run uses an isolated display model. Test both navigation paths and a real relaunch before promotion.
+
+The old six-second check could silently time out. A new client allows two attempts of up to 30 seconds and offers a manual retry. On older clients missing the banner, restart or extract the [latest full ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/latest) once. Flight audio and the boost timing stay as in v0.1.10.
+
 ## Flight boost · TM-025
 
 [Issue #50](https://github.com/Bin2hellnbak/Titanium-Man/issues/50) · gider44p2 on `feat/tm-025-flight-surge`. The v0.1.10 candidate includes TM-023. Repeat the [flight checks](PLAYTESTING.md#extract-and-play). The fast forward stroke unlocks up to 26 m/s. The arms lead the knees and the brief vibration is lighter inside the visor. Verify the release and ZIP against the merged revision before promotion. Physical controller feedback and Windows 10 testing remain open.

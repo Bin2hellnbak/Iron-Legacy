@@ -18,7 +18,7 @@ namespace Titanium.Harbor
         bool started, confirm;
         float next, opened;
         Vector2 mouse;
-        int Count => Controls ? 1 : confirm ? 2 : player.Notice == null ? 3 : 4;
+        int Count => Controls ? 1 : confirm ? 2 : player.Notice == null ? 4 : 5;
         GUIStyle label;
 
         public MainMenu(HarborWalk player, HarborMenu pause)
@@ -87,7 +87,7 @@ namespace Titanium.Harbor
 
         void Back()
         {
-            int index=Controls?1:2;
+            int index=Controls?1:3;
             Controls=confirm=false;
             Select(index);
         }
@@ -104,8 +104,9 @@ namespace Titanium.Harbor
             {
                 case 0: Play(); break;
                 case 1: Controls=true; Select(0); break;
-                case 2: confirm=true; Select(0); break;
-                case 3: player.Updater?.Install(); break;
+                case 2: player.Settings.Open(); break;
+                case 3: confirm=true; Select(0); break;
+                case 4: player.Updater?.Install(); break;
             }
         }
 
@@ -133,12 +134,12 @@ namespace Titanium.Harbor
         {
             if (Controls) return "Back";
             if (confirm) return i==0?"Cancel":"Quit game";
-            return i switch { 0=>started?"Continue":"Play", 1=>"Controls", 2=>"Quit game",
+            return i switch { 0=>started?"Continue":"Play", 1=>"Controls", 2=>"Settings", 3=>"Quit game",
                 _=>player.Updater.Busy?"Updating…":"Update & restart" };
         }
 
         Texture2D logo, fade;
-        readonly float[] emphasis=new float[4];
+        readonly float[] emphasis=new float[5];
         readonly Color gold=new Color32(255,188,64,255);
         readonly Color soft=new Color32(218,231,239,255);
         readonly Color dark=new Color32(9,19,26,255);
@@ -205,7 +206,7 @@ namespace Titanium.Harbor
             int selected=-1;
             for(int i=0;i<Count;i++)
             {
-                var r=new Rect(x,y+(Controls?575:confirm?364:337)+i*65,382,54);
+                var r=new Rect(x,y+(Controls?575:confirm?364:312)+i*61,382,52);
                 bool over=r.Contains(Event.current.mousePosition);
                 if(moved && over) Select(i);
                 bool on=i==Selection;

@@ -41,7 +41,7 @@ Shader "Titanium/Exhaust"
                 if (i.eye.w < 0) {
                     float falloff = saturate(1-dot(i.local.xy,i.local.xy));
                     float spark = i.eye.x*falloff*falloff;
-                    return half4(half3(.52,1.25,2.4)*spark, .2*spark);
+                    return half4(half3(2.45,1.04,.28)*spark, .2*spark);
                 }
 
                 // Trace from the visible box face to its exit. XY are measured
@@ -89,13 +89,13 @@ Shader "Titanium/Exhaust"
                 }
 
                 float4 d = density * (span/count) * _Flow.y;
-                // Premultiplied blue absorption keeps the flame visible against
+                // Premultiplied amber absorption keeps the flame visible against
                 // bright skies. The white jet and surrounding bloom emit light.
                 float4 hot = 1-exp2(-d*float4(4.2,1.64,2.05,.83));
-                half3 rgb = half3(.97,.93,1)*hot.x*hot.x
-                          + half3(.015,.66,1.15)*hot.y*hot.y
-                          + half3(.008,.048,1.27)*hot.z
-                          + half3(.005,.18,.72)*hot.w;
+                half3 rgb = half3(2.2,1.94,1.63)*hot.x*hot.x
+                          + half3(1.44,.59,.085)*hot.y*hot.y
+                          + half3(1.49,.135,.009)*hot.z
+                          + half3(.96,.23,.018)*hot.w;
                 return half4(rgb,.85*hot.z);
             }
             ENDHLSL
