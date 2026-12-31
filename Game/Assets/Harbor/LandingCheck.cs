@@ -61,6 +61,27 @@ namespace Titanium.Harbor
             return Mathf.Abs(remaining-(100-(height-4)*8))<=2 && player.Health.Value==remaining;
         }
 
+        internal static bool Gauge()
+        {
+            if(HealthHeart.Distance(new Vector2(128,40))<=0 ||
+               HealthHeart.Distance(new Vector2(128,128))>=0 ||
+               HealthHeart.Distance(new Vector2(52,32))!=0 ||
+               HealthHeart.Distance(new Vector2(128,224))!=0) return false;
+            for(int hp=0;hp<=LandingHealth.Maximum;hp++)
+            {
+                float height=0,previous=0;
+                for(int y=42;y<214;y++)
+                {
+                    float row=HealthHeart.Coverage(y,hp);
+                    if(row<previous || row<0 || row>1) return false;
+                    height+=row;
+                    previous=row;
+                }
+                if(Mathf.Abs(height-172f*hp/LandingHealth.Maximum)>.001f) return false;
+            }
+            return HealthHeart.Coverage(127,50)==0 && HealthHeart.Coverage(128,50)==1;
+        }
+
         internal static bool Parts()
         {
             var hull=new SuitHealth();

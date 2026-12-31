@@ -376,6 +376,7 @@ namespace Titanium.Harbor
                 }
             }
             Expect(LandingCheck.Voice(),"fall voice selection and motor pitch");
+            Expect(LandingCheck.Gauge(),"hud-05 outline and vertical fill");
             Expect(LandingCheck.Parts(),"independent armour zones");
             Expect(LandingCheck.Stride(p,false) && LandingCheck.Stride(p,true),"walking and sprint clearance");
             foreach (int hz in new[]{30,60,120})

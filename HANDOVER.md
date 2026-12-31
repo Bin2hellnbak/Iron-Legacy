@@ -12,7 +12,7 @@ Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned iss
 
 ## Servo and optics playtest
 
-[TM-020](https://github.com/Bin2hellnbak/Titanium-Man/issues/41) · Bin2hellnbak (Codex) on `fix/tm-020-deep-drives`. The visor is the sole owner of the left silhouette and weakest-zone text. No damage table appears in either view. Keep first person on the original `Armour.Plates` and `Armour.Finish` with the live hinge. After replacing the armour mesh, regenerate its projection with `node Tools/Project-Armour.mjs`. `TerrainPulse` reuses the quay mesh batches and only submits them during a sweep. Keep the sound of a body hitting the ground separate from the armour strike and voice reaction. See [steps 17–20](PLAYTESTING.md#extract-and-play).
+[TM-020](https://github.com/Bin2hellnbak/Titanium-Man/issues/41) · Bin2hellnbak (Codex) on `fix/tm-020-deep-drives`. `HealthHeart` uses the coordinates of `hud-05.svg` directly. Keep the vertical fill at the same height on both sides of the notch. The visor is the sole owner of the left silhouette and weakest-zone text. No damage table appears in either view. Keep first person on the original `Armour.Plates` and `Armour.Finish` with the live hinge. After replacing the armour mesh, regenerate its projection with `node Tools/Project-Armour.mjs`. `TerrainPulse` reuses the quay mesh batches and only submits them during a sweep. Keep the sound of a body hitting the ground separate from the armour strike and voice reaction. See [steps 17–20](PLAYTESTING.md#extract-and-play).
 
 ## Movement and impact retest
 
