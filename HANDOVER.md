@@ -10,6 +10,10 @@ Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned iss
 
 **[v0.1.7](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.7) · [TM-016](https://github.com/Bin2hellnbak/Titanium-Man/issues/32)**. Bin2hellnbak (Codex) on `feat/tm-016-eyes`. Retest both outfits, the helmet in motion and the paused portrait. The [live devlog](CHANGELOG.md#live-devlog) covers the new glance and blink behaviour. See #32 for timing and download evidence. Keep flight animation changes with the owner of #31.
 
+## Servo and optics playtest
+
+[TM-020](https://github.com/Bin2hellnbak/Titanium-Man/issues/41) · Bin2hellnbak (Codex) on `fix/tm-020-deep-drives`. `HealthHeart` uses the coordinates of `hud-05.svg` directly. Keep the vertical fill at the same height on both sides of the notch. The visor is the sole owner of the left silhouette and weakest-zone text. No damage table appears in either view. Keep first person on the original `Armour.Plates` and `Armour.Finish` with the live hinge. After replacing the armour mesh, regenerate its projection with `node Tools/Project-Armour.mjs`. `TerrainPulse` reuses the quay mesh batches and only submits them during a sweep. Keep the sound of a body hitting the ground separate from the armour strike and voice reaction. See [steps 17–20](PLAYTESTING.md#extract-and-play).
+
 ## Movement and impact retest
 
 [TM-019](https://github.com/Bin2hellnbak/Titanium-Man/issues/39) · Bin2hellnbak (Codex) on `fix/tm-019-fall-contact`. Use [steps 15–18](PLAYTESTING.md#extract-and-play). `FallSequence` owns both health pools. Call `SuitHealth.Hit` for a named plate when a new damage source exists. Only hard landings apply plate damage today. `ReactToFall` belongs exclusively to damaging unprotected drops. Keep the local voice folder out of source and builds. `LimbDrives` samples local rotations after animation, including future flight poses. Keep #31 separate.

@@ -2,6 +2,32 @@ namespace Titanium.Harbor
 {
     internal static class VisorCheck
     {
+        internal static bool Terrain()
+        {
+            var pulse=new TerrainPulse();
+            pulse.Advance(true,.5f);
+            if(pulse.Active) return false;
+            pulse.Advance(true,.5f);
+            if(!pulse.Active || pulse.Radius<=10 || pulse.Radius>=60) return false;
+            pulse.Advance(true,1.42f);
+            if(!pulse.Active || pulse.Radius<300) return false;
+            pulse.Advance(true,1.5f);
+            if(pulse.Active) return false;
+            pulse.Advance(true,13.08f);
+            if(!pulse.Active) return false;
+            pulse.Advance(false,0);
+            if(pulse.Active) return false;
+            var map=UnityEngine.Resources.Load<UnityEngine.TextAsset>("Harbor/ArmourReadout").bytes;
+            if(map.Length!=SuitPanel.W*SuitPanel.H*2) return false;
+            int zones=0;
+            for(int i=0;i<map.Length;i+=2)
+            {
+                if(map[i]>18) return false;
+                zones|=1<<map[i];
+            }
+            return zones==0x7FFFF;
+        }
+
         internal static bool Battery()
         {
             var d=new VisorDisplay();
@@ -28,26 +54,22 @@ namespace Titanium.Harbor
 
         internal static bool Lining(UnityEngine.Mesh suit)
         {
-            var mesh=HelmetInterior.Extract(suit);
-            try
+            var indices=suit.GetTriangles(0);
+            var uv=suit.uv;
+            var weights=suit.boneWeights;
+            var v=suit.vertices;
+            var rest=new System.Collections.Generic.List<UnityEngine.Vector4>();
+            suit.GetUVs(1,rest);
+            int count=0;
+            foreach(int i in indices)
             {
-                var indices=suit.GetTriangles(0);
-                var uv=suit.uv;
-                var weights=suit.boneWeights;
-                var v=suit.vertices;
-                var rest=new System.Collections.Generic.List<UnityEngine.Vector3>();
-                mesh.GetUVs(1,rest);
-                var inner=mesh.triangles;
-                int count=0;
-                foreach(int i in indices)
-                    if(weights[i].boneIndex0==21 && uv[i].x<-.5f)
-                    {
-                        if(count>=inner.Length || rest[inner[count]]!=v[i]) return false;
-                        count++;
-                    }
-                return count==inner.Length && count>18000;
+                bool lining=weights[i].boneIndex0==HelmetInterior.Joint && uv[i].x<-.5f;
+                if((rest[i].w>.5f)!=lining || (UnityEngine.Vector3)rest[i]!=v[i]) return false;
+                if(!lining) continue;
+                if(weights[i].weight0!=1) return false;
+                count++;
             }
-            finally { UnityEngine.Object.Destroy(mesh); }
+            return count>18000;
         }
 
         internal static bool Cycle(int hz)

@@ -29,6 +29,7 @@ No unassigned milestones. Search Issues for available bugs.
 | [TM-017 · First-person visor](https://github.com/Bin2hellnbak/Titanium-Man/issues/35) | Bin2hellnbak (Codex) | Retest the real lining, blue startup, shutdown static and battery in first person and flight. |
 | [TM-018 · High falls and health](https://github.com/Bin2hellnbak/Titanium-Man/issues/37) | Bin2hellnbak (Codex) | Check the dive, ground contact, damage, recovery, respawn and armoured impact. |
 | [TM-019 · Gait, impacts and suit health](https://github.com/Bin2hellnbak/Titanium-Man/issues/39) | Bin2hellnbak (Codex) | Retest both gaits, the heart, fall reactions and collapse, limb drives and localised damage after a hard landing. |
+| [TM-020 · Limb audio and visor scan](https://github.com/Bin2hellnbak/Titanium-Man/issues/41) | Bin2hellnbak (Codex) | Check the on-foot gauge, quiet motors at rest, body thump on contact, powered visor readout and terrain pulse from ground and air. |
 
 ## Completed
 

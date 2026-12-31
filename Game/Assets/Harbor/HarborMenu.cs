@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace Titanium.Harbor
 {
+    [DefaultExecutionOrder(100)] // Submit the visor after the camera has followed the head.
     public sealed class HarborMenu : MonoBehaviour
     {
         public int Selection { get; set; }
@@ -196,7 +197,6 @@ namespace Titanium.Harbor
             if (!player.Paused)
             {
                 if(!player.Rig.Outfit.Equipped) heart.Draw(new Rect(30,h-81,52,52),player.Health.Value);
-                else if(!player.FirstPerson) panel.Draw(player.Falls.Suit,w,h,1,0);
             }
             if (player.Notice!=null)
             {

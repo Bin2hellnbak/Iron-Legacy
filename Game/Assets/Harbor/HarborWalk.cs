@@ -17,6 +17,7 @@ namespace Titanium.Harbor
         public CharacterController Body { get; private set; }
         public Camera View { get; private set; }
         public WalkerRig Rig { get; private set; }
+        internal Transform Quay { get; private set; }
         internal FallSequence Falls { get; private set; }
         internal LandingHealth Health => Falls.Health;
         public bool UsingPad { get; private set; }
@@ -56,7 +57,7 @@ namespace Titanium.Harbor
                 pipeline.msaaSampleCount = 4;
             View.nearClipPlane = .035f;
             View.farClipPlane = 1450;
-            HarborMap.Create();
+            Quay=HarborMap.Create();
             gameObject.layer = 2;
             Body = gameObject.AddComponent<CharacterController>();
             Body.height = 1.91f;

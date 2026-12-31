@@ -17,6 +17,9 @@ namespace Titanium.Harbor
         readonly float[] floor=new float[N];
         float baseY, approach;
         Vector3 velocity;
+        int first;
+        internal bool Touching => approach<=0;
+        internal Vector3 Contact => p[first]-Vector3.up*radius[first];
 
         internal LandingRagdoll(Transform[] bones) => b=bones;
 
@@ -35,7 +38,8 @@ namespace Titanium.Harbor
                 // speed up to the first actual joint contact. The remaining
                 // energy after that strike drives the constrained links.
                 float distance=p[i].y-Support(i);
-                approach=Mathf.Min(approach,Mathf.Max(0,distance)/Mathf.Max(.01f,-speed.y));
+                float delay=Mathf.Max(0,distance)/Mathf.Max(.01f,-speed.y);
+                if(delay<approach) { first=i; approach=delay; }
                 Vector3 residual=Vector3.ClampMagnitude(Vector3.ProjectOnPlane(speed,Vector3.up),4);
                 residual.y=Mathf.Max(-6.4f,speed.y*.46f);
                 prev[i]=p[i]-(residual+spin)/100;

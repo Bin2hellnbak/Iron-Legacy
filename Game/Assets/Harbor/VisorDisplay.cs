@@ -19,6 +19,9 @@ namespace Titanium.Harbor
         bool disabled, inside;
         float Opacity => 1 - Ramp(.14f,1,Shutdown);
         readonly HelmetInterior interior = new();
+        readonly TerrainPulse pulse=new();
+        int rangeValue=-1;
+        string rangeLabel;
         Material glass;
         GUIStyle text;
         readonly GUIContent caption = new();
@@ -73,6 +76,9 @@ namespace Titanium.Harbor
 
         internal void Pose(HarborWalk player)
         {
+            bool ready=Visible && Powered && Clock>=Duration;
+            pulse.Advance(ready,Time.deltaTime);
+            pulse.Draw(player);
             // During shutdown the real surface is uncovered under the failing image.
             float inView=1-Ramp(.66f,.98f,player.Rig.Visor.Travel);
             interior.Pose(player,inside,Powered ? Clock : 0,inView*(Shutdown>0 ? 1-Opacity : 1));
@@ -83,7 +89,7 @@ namespace Titanium.Harbor
 
         public void Release()
         {
-            interior.Release();
+            pulse.Release();
             if (glass) Object.Destroy(glass);
         }
 
@@ -96,9 +102,9 @@ namespace Titanium.Harbor
             caption.text=value;
             var shadow = rect;
             shadow.y+=1;
-            text.normal.textColor=new Color(.002f,.032f,.067f,opacity);
+            text.normal.textColor=new Color(.003f,.014f,.026f,opacity);
             GUI.Label(shadow,caption,text);
-            text.normal.textColor=new Color(.72f,.955f,1,opacity);
+            text.normal.textColor=new Color(.82f,.922f,.98f,opacity);
             GUI.Label(rect,caption,text);
         }
 
@@ -142,21 +148,31 @@ namespace Titanium.Harbor
             float reveal=Ramp(.98f,Duration,t);
             var previous=GUI.matrix;
             GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
-            panel.Draw(player.Falls.Suit,width,height,Opacity*reveal,jitter+32*(1-reveal));
+            panel.Draw(player.Falls.Suit,height,Opacity*reveal,jitter-28*(1-reveal));
             GUI.matrix=previous;
             left.x+=jitter; right.x-=jitter; center.x+=jitter*.6f;
             float boot=Ramp(.25f,.43f,t)*(1-Ramp(.78f,1.1f,t))*Opacity;
             Label(center*scale-Vector2.up*7*scale,"T I T A N I U M",14*scale,boot,true);
             Label(center*scale+Vector2.up*15*scale,t<.71f?"OS   /   BOOT":"OS   /   ONLINE",12*scale,boot);
             float l=Opacity*Ramp(.43f,.6f,t),r=Opacity*Ramp(.49f,.66f,t);
-            Label((left-Vector2.up*5)*scale,speedLabel,30*scale,l,true);
-            Label((left+Vector2.up*21)*scale,"KM/H",13*scale,l,true);
-            Label((right-Vector2.up*5)*scale,heightLabel,30*scale,r,true);
-            Label((right+Vector2.up*21)*scale,"ALT   M",13*scale,r,true);
-            Label(new Vector2(center.x,top)*scale,bearingLabel,17*scale,Opacity*Ramp(.38f,.53f,t),true);
+            Label((left-Vector2.up*5)*scale,speedLabel,32*scale,l);
+            Label((left+Vector2.up*30)*scale,"K M / H",12*scale,l);
+            Label((right-Vector2.up*5)*scale,heightLabel,32*scale,r);
+            Label((right+Vector2.up*30)*scale,"ALT   /   M",12*scale,r);
+            Label(new Vector2(center.x,top)*scale,bearingLabel,16*scale,Opacity*Ramp(.38f,.53f,t));
             Label(new Vector2(center.x,bottom-32)*scale,PowerLabel,13*scale,Opacity*Ramp(.92f,1.24f,t),true);
             string mode=player.Flying?"F L I G H T":player.Body.isGrounded?"G R O U N D":"A I R";
-            Label(new Vector2(center.x,bottom)*scale,mode,14*scale,Opacity*Ramp(.56f,.72f,t),true);
+            Label(new Vector2(center.x,bottom)*scale,mode,12*scale,Opacity*Ramp(.56f,.72f,t));
+            if(pulse.Active)
+            {
+                int distance=Mathf.Clamp(Mathf.RoundToInt(pulse.Radius),0,(int)TerrainPulse.Range);
+                if(distance!=rangeValue)
+                {
+                    rangeValue=distance;
+                    rangeLabel="TERRAIN    /    "+distance.ToString("000")+" M";
+                }
+                Label(new Vector2(center.x,top+41)*scale,rangeLabel,13*scale,Opacity,true);
+            }
         }
     }
 }

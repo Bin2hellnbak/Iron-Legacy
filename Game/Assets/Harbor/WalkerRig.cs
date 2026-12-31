@@ -94,6 +94,14 @@ namespace Titanium.Harbor
                 };
             for (int i = 0; i < count; i++) triangles[i] = reader.ReadInt32();
             for (int i = 0; i < bone.Length; i++) bind[i] = bone[i].worldToLocalMatrix * root.localToWorldMatrix;
+            int first=0;
+            if (resource=="Armour")
+            {
+                first=reader.ReadInt32();
+                MachineLining.Cut(ref positions,ref normals,ref uv,ref weights,ref triangles,ref first);
+                n=positions.Length;
+                count=triangles.Length;
+            }
             var mesh = new Mesh { name = resource, indexFormat = IndexFormat.UInt32,
                 vertices = positions, normals = normals, uv = uv, triangles = triangles, bindposes = bind, boneWeights = weights };
             // Armour appends the first head index after the triangle stream.
@@ -101,8 +109,16 @@ namespace Titanium.Harbor
             if (resource == "Armour")
             {
                 // The lining follows the undeformed surface through skinning and visor travel.
-                mesh.SetUVs(1, positions);
-                int first = reader.ReadInt32();
+                // The fourth channel tags the existing inside faces of the
+                // moving plate. Positions, normals, indices and weights stay shared.
+                var rest=new Vector4[n];
+                for(int i=0;i<n;i++)
+                {
+                    rest[i]=positions[i];
+                    if(uv[i].x<-.5f && weights[i].boneIndex0==HelmetInterior.Joint)
+                        rest[i].w=1;
+                }
+                mesh.SetUVs(1, rest);
                 mesh.subMeshCount = 2;
                 mesh.SetTriangles(triangles, 0, first, 0);
                 mesh.SetTriangles(triangles, first, count-first, 1);

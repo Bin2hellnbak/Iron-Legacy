@@ -10,6 +10,7 @@ namespace Titanium.Harbor
         readonly Dictionary<Material, List<CombineInstance>> groups = new();
         readonly Mesh box, post;
         readonly Transform root;
+        internal Transform Root => root;
         readonly Dictionary<string,Material> palette = new();
         Transform section;
 
