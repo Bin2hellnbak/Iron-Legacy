@@ -4,6 +4,8 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- [Helmet exterior](https://github.com/Bin2hellnbak/Titanium-Man/issues/43) restores the earlier eye light, gold reflections, temple and chin finish. The raised liner and projection remain inside the plate.
+
 - [Quieter joint drives and visor scan](https://github.com/Bin2hellnbak/Titanium-Man/issues/41) replace the noisy servo layer with deeper motors. A body thump accompanies a hard unprotected fall. The refined faceplate and visor include periodic terrain sweeps. The left silhouette shows the weakest area inside the powered mask. Both views use the same physically detailed plate lining. The on-foot health gauge follows the supplied HUD icon and fills from its flat tip to its upper edges.
 - [Movement and damage](https://github.com/Bin2hellnbak/Titanium-Man/issues/39) widen the stride, add spatial motors to moving joints and carry speed into the ragdoll. The heart fills vertically. Every damaging fall plays a reaction. Hard suit landings rumble the camera, sound heavier and damage specific parts on the integrity display.
 - [High falls](https://github.com/Bin2hellnbak/Titanium-Man/issues/37) blend into freefall. Armour braces for impact with a low metallic strike and dust. Without armour, hard landings cost health and trigger a physical collapse. The player can supply local voice reactions.
