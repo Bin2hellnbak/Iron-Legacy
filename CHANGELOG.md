@@ -4,6 +4,10 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+### Changed
+
+- [Flight balance](https://github.com/Bin2hellnbak/Titanium-Man/issues/47) adds small corrections at the shoulders, elbows, wrists and knees in hover. The suit rolls into curved flight and braces as it slows. The jets follow the flat outlets on the open palms and soles.
+
 ### Added
 
 - Windows packaging checks and a [playtest guide](PLAYTESTING.md) for downloading, reporting bugs and retesting fixes.

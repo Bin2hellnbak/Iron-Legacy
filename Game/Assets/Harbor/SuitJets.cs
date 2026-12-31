@@ -81,7 +81,7 @@ namespace Titanium.Harbor
             finish.SetFloat("_JetPower",0);
         }
 
-        public void Draw(Transform camera, float weight, float speed, float load, float time)
+        public void Draw(Transform camera, float weight, float speed, float load, float time, float correction)
         {
             renderer.enabled = true;
             var viewer = root.InverseTransformPoint(camera.position);
@@ -91,11 +91,14 @@ namespace Titanium.Harbor
                 bool boot = i < 2;
                 int side = i%2, s = side*2-1;
                 var joint = bones[(boot ? 11 : 8)+side*8];
-                var offset = boot ? new Vector3(.010f*s,-.098f,.066f) : new Vector3(.034f*s,s<0 ? -.019f : -.033f,.005f);
+                var offset = FlightPorts.Offset(boot,s);
                 var nozzle = joint.TransformPoint(offset);
                 var axis = boot ? -joint.up : joint.TransformDirection(FlightPose.PalmNormal(s));
                 var frame = Quaternion.LookRotation(axis, boot ? joint.forward : -joint.up);
-                float pulse = 1 + .035f*Mathf.Sin(time*31+i*2.7f) + .021f*Mathf.Sin(time*53+i);
+                // Let the high side carry the roll-in, then reverse the
+                // differential to arrest it as the shoulders settle.
+                float trim = Mathf.Clamp(-s * correction,-1,1);
+                float pulse = 1 + (boot ? .11f : .19f)*trim + .035f*Mathf.Sin(time*31+i*2.7f) + .021f*Mathf.Sin(time*53+i);
                 float length = (.7f + .55f*load + .27f*speed) * (boot ? 1 : .61f) * weight * pulse;
                 float radius = (boot ? .075f : .046f) * (.88f+.12f*load) * Mathf.Sqrt(weight);
                 Vector3 eye = Quaternion.Inverse(frame) * (camera.position - nozzle);

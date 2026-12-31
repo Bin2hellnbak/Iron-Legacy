@@ -466,6 +466,7 @@ namespace Titanium.Harbor
                     }
                 }
             }
+            FlightCheck.Run(p,skin,Expect);
             // Flight is suit-gated, momentum-led and returns to the ground controller cleanly.
             p.Respawn();
             if (!suit.Equipped) suit.Toggle();
