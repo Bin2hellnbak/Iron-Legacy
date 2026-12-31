@@ -90,8 +90,8 @@ namespace Titanium.Harbor
             for (int i=0;i<Count;i++)
             {
                 bool boot = i < 2;
-                int side = i%2, s = side*2-1;
-                var joint = bones[(boot ? 11 : 8)+side*8];
+                int s = i%2*2-1;
+                var joint = FlightPorts.Joint(bones,i);
                 var offset = FlightPorts.Offset(boot,s);
                 var nozzle = joint.TransformPoint(offset);
                 var axis = boot ? -joint.up : joint.TransformDirection(FlightPose.PalmNormal(s));

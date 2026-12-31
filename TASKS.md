@@ -18,6 +18,7 @@ No unassigned milestones. Search Issues for available bugs.
 | --- | --- | --- |
 | [TM-025 · Flight boost](https://github.com/Bin2hellnbak/Titanium-Man/issues/50) | gider44p2 | Check the tuck, push, steering in both directions, speed effects and reset. |
 | [TM-023 · Active flight balance](https://github.com/Bin2hellnbak/Titanium-Man/issues/47) | Bin2hellnbak (Codex) | Retest hover, roll into a turn, reverse steering, brake and check the four outlets in motion. |
+| [TM-024 · Ember flight audio](https://github.com/Bin2hellnbak/Titanium-Man/issues/49) | Bin2hellnbak (Codex) | Retest ignition, hover, speed changes, pause and pressure release from all four outlets with headphones. |
 | [TM-022 · Flight and night lighting](https://github.com/Bin2hellnbak/Titanium-Man/issues/45) | gider44p2 | Retest the hands and boots from below, blue flames through turns, night lighting and the transition back to daylight. |
 | [TM-015 · Flight poses](https://github.com/Bin2hellnbak/Titanium-Man/issues/31) | gider44p2 | Check the forward lean, bank, hand and boot plumes, first-person switch and landing. |
 | [TM-014 · Suit fit and ground traction](https://github.com/Bin2hellnbak/Titanium-Man/issues/29) | Bin2hellnbak (Codex) | Retest the chin, open mask and lining on v0.1.6. Compare turns with both input devices and outfits. |
