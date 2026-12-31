@@ -46,6 +46,8 @@ namespace Titanium.Harbor
         HarborAudio sound;
         ThrusterAudio thrusters;
         const float Gravity = 18;
+        // Drag and the hover brake ease this impulse out over ~0.55 s (one metre).
+        const float LaunchSpeed = 4.1f;
 
         void Awake()
         {
@@ -221,7 +223,10 @@ namespace Titanium.Harbor
             {
                 vertical = 0;
                 flightVelocity = velocity;
-                flightVelocity.y = Mathf.Max(0, flightVelocity.y);
+                // Only a grounded start needs clearance. Re-engaging in the
+                // air must never stack another boost on an existing hover.
+                flightVelocity.y = Body.isGrounded ? LaunchSpeed : 0;
+                grace = buffered = 0;
             }
             else
             {
@@ -433,16 +438,18 @@ namespace Titanium.Harbor
             surge.Step(fast && input.y > .42f && !descend, Vector3.Dot(velocity,wish.normalized),dt);
             float priorSpeed = flightVelocity.magnitude;
             wish = Vector3.ClampMagnitude(wish, 1) * (fast ? 13.5f + surge.Limit : 8.2f);
-            float lift = (thrust ? 19f : 0f) - (descend ? 15f : 0f) - 2.8f;
+            // Neutral jets balance gravity. Apply the old load only under
+            // manual control, so the hover brake can actually reach zero.
+            float lift = (thrust ? 19f : 0f) - (descend ? 15f : 0f);
+            if (thrust || descend) lift -= 2.8f;
             flightVelocity += (wish * 3.8f + Vector3.up * lift) * dt;
             float drag = Mathf.Exp(-(thrust ? 0.42f : 1.05f) * dt);
             flightVelocity *= drag;
             // Bleed off overspeed instead of snapping back to cruise on release.
             float limit = fast ? 19f + surge.Limit : 13f;
             flightVelocity = Vector3.ClampMagnitude(flightVelocity, Mathf.Max(limit,priorSpeed - 32*dt));
-            // Keep a little hover authority even when the player releases thrust.
             if (!thrust && !descend)
-                flightVelocity.y = Mathf.MoveTowards(flightVelocity.y, 0, dt * 2.4f);
+                flightVelocity.y = Mathf.MoveTowards(flightVelocity.y, 0, dt * (flightVelocity.y > 0 ? 5.2f : 2.4f));
             float targetBank = Mathf.Clamp(-input.x * (8f + flightVelocity.magnitude * 1.05f), -30f, 30f);
             flightBank = Mathf.Lerp(flightBank, targetBank, 1 - Mathf.Exp(-3.8f * dt));
             Vector3 before = transform.position;
@@ -463,7 +470,7 @@ namespace Titanium.Harbor
             velocity = new Vector3(flightVelocity.x, 0, flightVelocity.z);
             Vector3 motion = (transform.position - before) / dt;
             MeasuredSpeed = motion.magnitude;
-            float targetHeading = motion.sqrMagnitude > .4f ? Mathf.Atan2(motion.x, motion.z) * Mathf.Rad2Deg : heading;
+            float targetHeading = velocity.sqrMagnitude > .4f ? Mathf.Atan2(motion.x, motion.z) * Mathf.Rad2Deg : heading;
             float yawError = Mathf.DeltaAngle(heading, targetHeading);
             heading = Mathf.Repeat(heading + Mathf.Clamp(yawError, -150 * dt, 150 * dt), 360);
             turnRate = Mathf.Lerp(turnRate, Mathf.Clamp(yawError / Mathf.Max(dt, .001f), -300, 300), dt * 2);
