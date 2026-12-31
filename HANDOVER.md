@@ -10,9 +10,13 @@ Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned iss
 
 **[v0.1.7](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.7) · [TM-016](https://github.com/Bin2hellnbak/Titanium-Man/issues/32)**. Bin2hellnbak (Codex) on `feat/tm-016-eyes`. Retest both outfits, the helmet in motion and the paused portrait. The [live devlog](CHANGELOG.md#live-devlog) covers the new glance and blink behaviour. See #32 for timing and download evidence. Keep flight animation changes with the owner of #31.
 
+## Landing playtest
+
+[TM-018](https://github.com/Bin2hellnbak/Titanium-Man/issues/37) · Bin2hellnbak (Codex) on `feat/tm-018-fall-health`. Keep the landing layer after normal movement animation. Test the three outcomes over the flat starting area. Leave powered flight poses and jets with #31. Voice takes are player-local and optional. This branch contains no personal recordings. See the [test route](PLAYTESTING.md#extract-and-play).
+
 ## First-person visor preview
 
-[TM-017](https://github.com/Bin2hellnbak/Titanium-Man/issues/35) · Bin2hellnbak (Codex) on `feat/tm-017-visor-display`. The interior uses the actual panel backing and bevel triangles, the shared lens contour and joint 21. Keep the inner and outer materials in sync via `SuitLining.hlsl`. Switch the HUD off with F2 or D-pad down to inspect the inside. Watch the signal break up on shutdown. Power is session-only. The display starts automatically once per seal, including the first entry into a closed suit. Press F1 or D-pad up for controls after startup. The release on the stable channel is tracked separately above. Check #35 for the tested commit. Preserve the flight changes in #31 when integrating.
+[TM-017](https://github.com/Bin2hellnbak/Titanium-Man/issues/35) · Bin2hellnbak (Codex) on `feat/tm-017-visor-display`. The interior uses the actual panel backing and bevel triangles, the shared lens contour and joint 21. Keep the inner and outer materials in sync via `SuitLining.hlsl`. Switch the HUD off with F2 or D-pad down to inspect the inside. Watch the signal break up on shutdown. Power is session-only. The display starts automatically once per seal, including the first entry into a closed suit. Press F1 or D-pad up for controls after startup. The release on the stable channel is tracked separately above. The [GitHub Windows run](https://github.com/Bin2hellnbak/Titanium-Man/actions/runs/52882745174) passed on main 512ff703cfa6. Check #35 for the tested ZIP. Preserve the flight changes in #31 when integrating.
 
 ## Previous suit build
 
