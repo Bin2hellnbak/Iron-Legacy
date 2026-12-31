@@ -20,6 +20,8 @@ namespace Titanium.Harbor
                 float dt = 1f/hz;
                 player.Respawn();
                 if (player.FirstPerson) player.ToggleView();
+                CheckTakeoff(player,hz,expect);
+                player.Respawn();
                 player.ToggleFlight();
                 for (int i=0;i<hz;i++) player.Simulate(Vector2.zero,false,false,dt,true);
                 for (int i=0;i<hz;i++) player.Simulate(Vector2.up,false,false,dt);
@@ -132,6 +134,44 @@ namespace Titanium.Harbor
                     expect(count>=3 && error<.001f,"jet perpendicular to baked pad "+port+" error "+error);
                 }
             }
+        }
+
+        static void CheckTakeoff(HarborWalk p,int hz,Action<bool,string> expect)
+        {
+            float dt=1f/hz;
+            void Wait(int frames)
+            {
+                for(int i=0;i<frames;i++) p.Simulate(Vector2.zero,false,false,dt);
+            }
+
+            Wait(hz/2);
+            float floor=p.transform.position.y;
+            expect(p.Body.isGrounded,"start from rest "+hz);
+            p.ToggleFlight();
+            Wait(1);
+            expect(p.Flying && p.transform.position.y>floor,"lift on first frame "+hz);
+            Wait(hz-1);
+            float hover=p.transform.position.y;
+            Wait(3*hz);
+            expect(p.Flying && Mathf.Abs(hover-floor-1)<.12f &&
+                Mathf.Abs(p.transform.position.y-hover)<.01f,"level low hover "+hz);
+            p.ToggleFlight();
+            p.ToggleFlight();
+            Wait(hz);
+            expect(p.Flying && Mathf.Abs(p.transform.position.y-hover)<.01f,"no extra lift in air "+hz);
+            for(int i=0;i<hz && p.Flying;i++) p.Simulate(Vector2.zero,false,false,dt,false,true);
+            expect(!p.Flying && p.Body.isGrounded,"controlled descent and cutoff "+hz);
+
+            // The launch still uses the controller sweep, even at low frame rates.
+            var ceiling=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            ceiling.transform.position=p.transform.position+Vector3.up*2.84f;
+            Physics.SyncTransforms();
+            p.ToggleFlight();
+            Wait(hz);
+            float height=p.transform.position.y-floor;
+            expect(p.Flying && height>.2f && height<.49f,"stop below a low ceiling "+hz);
+            ceiling.SetActive(false);
+            UnityEngine.Object.Destroy(ceiling);
         }
     }
 }

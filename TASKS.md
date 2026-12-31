@@ -16,6 +16,7 @@ No unassigned milestones. Search Issues for available bugs.
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-031 · Ground launch](https://github.com/Bin2hellnbak/Titanium-Man/issues/62) | Bin2hellnbak (Codex) | Check one-tap hover after fitting and on the quay. Try both control schemes, low ceilings, midair toggles and a controlled landing. |
 | [TM-028 · MK3 close-ups and score](https://github.com/Bin2hellnbak/Titanium-Man/issues/57) | Bin2hellnbak (Codex) | [Check the fitting](PLAYTESTING.md#extract-and-play) in both views. Confirm the head, collar, waist and hands look natural, the final chord lands with the mask and the music stops on skip. |
 | [TM-029 · Iron Legacy](https://github.com/Bin2hellnbak/Titanium-Man/issues/58) | gider44p2 | Check the title, nested locks, chest before arm lift, release and cancellation. |
 | [TM-027 · MK3 gantry](https://github.com/Bin2hellnbak/Titanium-Man/issues/55) | gider44p2 | Walk into the bay, check the 72 sections, cancel and retry. Check the faceplate, saved finish and flight outside. |

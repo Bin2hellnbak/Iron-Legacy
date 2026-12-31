@@ -10,6 +10,10 @@ Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned iss
 
 [Issue #58](https://github.com/Bin2hellnbak/Titanium-Man/issues/58) · gider44p2 on `feat/tm-029-iron-legacy`. Preserve the company, product, executable and release paths when editing the visible brand. `BayPose` holds the tool clock for the lift. The suit is baked with the final arm pose before the live pilot lowers his arms for the first stroke. `BayCassette` reuses drive parts across strokes within a fitting. Check [step 7](PLAYTESTING.md#extract-and-play) including cancellation during the lift.
 
+## Ground launch · TM-031
+
+[Issue #62](https://github.com/Bin2hellnbak/Titanium-Man/issues/62) covers the grounded flight toggle in `HarborWalk`. A short upward impulse clears the floor through the existing collision controller. Neutral flight brakes to zero vertical speed. The same toggle in the air gets no extra impulse. See [step 12](PLAYTESTING.md#extract-and-play). `HarborCheck` tests both input bindings after fitting, and `FlightCheck` covers hover, re-entry, landing and overhead clearance at 30, 60 and 120 Hz.
+
 ## MK3 close-ups and score · TM-028
 
 [Issue #57](https://github.com/Bin2hellnbak/Titanium-Man/issues/57) covers the 40 seconds on the pad. `BayPose` maps the original mechanical strokes onto two bars per station. `BayTools` runs the original stereo instrumental *Cold Steel* only on the pad. The player follows the audio position, with a simulation clock for silent tests and fixed-rate recording. The final chord is at 36 seconds. Keep the four-second tail for the reveal.

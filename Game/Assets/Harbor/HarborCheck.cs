@@ -148,8 +148,23 @@ namespace Titanium.Harbor
             Expect(Mathf.Abs(padFrames-60*Mk3Gantry.Duration)<=2,"full length fitting on pad");
             Debug.Log("MK3 panels "+pieces+" at "+p.transform.position+" equipped "+suit.Equipped);
             Expect(!bay.Active && locked && lifted && catches && pieces==72 && bay.Remaining<.1f,"walk inside and lock each plate");
+            float padY=p.transform.position.y, padHeading=p.Heading;
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.F));
+            yield return null;
+            InputSystem.QueueStateEvent(keys,new KeyboardState());
+            yield return null;
+            for(int i=0;i<60;i++) p.Simulate(Vector2.zero,false,false,1/60f);
+            Expect(p.Flying && p.transform.position.y>padY+.85f &&
+                Mathf.Abs(Mathf.DeltaAngle(padHeading,p.Heading))<1,"F lifts straight off the pad after seal");
             p.ToggleFlight();
-            Expect(p.Flying,"MK3 enables flight after seal");
+            for(int i=0;i<60;i++) p.Simulate(Vector2.zero,false,false,1/60f);
+            Expect(p.Body.isGrounded,"return to the pad");
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.East));
+            yield return null;
+            InputSystem.QueueStateEvent(pad,new GamepadState());
+            yield return null;
+            for(int i=0;i<60;i++) p.Simulate(Vector2.zero,false,false,1/60f);
+            Expect(p.Flying && p.transform.position.y>padY+.85f,"controller launches without holding climb");
             p.ToggleFlight();
             suit.Toggle();
             foreach(var start in new[]{new Vector3(21,.05f,-16),new Vector3(-25,.05f,24),
