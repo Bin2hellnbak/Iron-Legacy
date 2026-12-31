@@ -8,7 +8,8 @@ namespace Titanium.Harbor
     sealed class SuitJets
     {
         const int Count = 4, Sparks = 12;
-        const int Boxes = 8 * Count, Vertices = Boxes + 4 * Count * Sparks;
+        const int Boxes = 8 * Count, Ring = 112, Wind = 36;
+        const int Quads = Count*Sparks + Ring + Wind, Vertices = Boxes + 4*Quads;
         readonly Mesh mesh;
         readonly Texture2D noise;
         readonly Material material, finish;
@@ -46,13 +47,13 @@ namespace Titanium.Harbor
                 0,2,1, 1,2,3, 4,5,6, 5,7,6, 0,4,2, 2,4,6,
                 1,3,5, 3,7,5, 0,1,4, 1,5,4, 2,6,3, 3,6,7
             };
-            var indices = new int[Count*(box.Length + 6*Sparks)];
+            var indices = new int[Count*box.Length + 6*Quads];
             for (int i=0;i<Count;i++)
             {
                 for (int j=0;j<8;j++) local[8*i+j] = Corner(j);
                 for (int j=0;j<box.Length;j++) indices[i*box.Length+j] = 8*i+box[j];
             }
-            for (int i=0;i<Count*Sparks;i++)
+            for (int i=0;i<Quads;i++)
             {
                 int v=Boxes+4*i, t=Count*box.Length+6*i;
                 local[v]=new Vector3(-1,-1); local[v+1]=new Vector3(-1,1);
@@ -81,11 +82,11 @@ namespace Titanium.Harbor
             finish.SetFloat("_JetPower",0);
         }
 
-        public void Draw(Transform camera, float weight, float speed, float load, float time, float correction)
+        public void Draw(Transform camera, float weight, float speed, float load, float time, float correction, FlightSurge surge)
         {
             renderer.enabled = true;
             var viewer = root.InverseTransformPoint(camera.position);
-            float strength = weight * (.65f + .35f*load);
+            float strength = weight * (.65f + .35f*load + .38f*surge.Pulse + .1f*surge.Flow);
             for (int i=0;i<Count;i++)
             {
                 bool boot = i < 2;
@@ -100,7 +101,8 @@ namespace Titanium.Harbor
                 float trim = Mathf.Clamp(-s * correction,-1,1);
                 float pulse = 1 + (boot ? .11f : .19f)*trim + .035f*Mathf.Sin(time*31+i*2.7f) + .021f*Mathf.Sin(time*53+i);
                 float length = (.7f + .55f*load + .27f*speed) * (boot ? 1 : .61f) * weight * pulse;
-                float radius = (boot ? .075f : .046f) * (.88f+.12f*load) * Mathf.Sqrt(weight);
+                length *= 1 + .36f*surge.Flow + .52f*(boot ? surge.Kick : surge.Push);
+                float radius = (boot ? .075f : .046f) * (.88f+.12f*load+.25f*surge.Pulse) * Mathf.Sqrt(weight);
                 Vector3 eye = Quaternion.Inverse(frame) * (camera.position - nozzle);
                 var view = new Vector4(eye.x/radius, eye.y/radius, eye.z/length, i);
                 var light = nozzle + axis * (.052f * weight);
@@ -136,12 +138,58 @@ namespace Titanium.Harbor
                     for (int k=0;k<4;k++) eyes[v+k]=intensity;
                 }
             }
+            DrawWake(viewer,surge,time,weight);
             mesh.vertices=points;
             mesh.SetUVs(1,eyes);
             mesh.RecalculateBounds();
             material.SetVector("_Flow",new Vector4(time, strength, load, 0));
             finish.SetVectorArray("_JetLights",lights);
             finish.SetFloat("_JetPower",strength);
+        }
+
+        // A broken condensation ring rolls off the shoulders. Long slips
+        // of air pass the pilot in the same draw call as the hot particles.
+        void DrawWake(Vector3 eye, FlightSurge surge, float time, float weight)
+        {
+            int first = Count*Sparks;
+            if (surge.Flow < .002f && surge.Pulse == 0)
+            {
+                System.Array.Clear(points,Boxes+4*first,4*(Ring+Wind));
+                return;
+            }
+            float wave = surge.Wave;
+            for (int i=0;i<Ring+Wind;i++)
+            {
+                bool ring = i < Ring;
+                float angle = ring ? i*(2*Mathf.PI/Ring) : i*2.399963f;
+                var radial = new Vector3(Mathf.Cos(angle),Mathf.Sin(angle),0);
+                var centre = Vector3.up*.98f;
+                float light, width;
+                Vector3 trail;
+                if (ring)
+                {
+                    float r = .38f + 1.84f*wave;
+                    float curl = Mathf.Sin(angle*7+wave*9);
+                    centre += radial*(r+.041f*curl)
+                        + Vector3.forward*(.44f-2.8f*wave+.036f*Mathf.Sin(angle*5));
+                    trail = new Vector3(-radial.y,radial.x,0)*(.143f*r);
+                    width = (.043f + .21f*wave)*(1+.24f*curl);
+                    light = surge.Pulse*(.090f+.056f*Mathf.Sin(angle*5+wave*6)+.032f*Mathf.Cos(angle*13));
+                }
+                else
+                {
+                    float t = Mathf.Repeat(time*(1.85f+.17f*(i%5))+i*.75488f,1);
+                    centre += radial*(1.22f+.114f*(i%13)+.83f*t) + Vector3.forward*(8-12*t);
+                    trail = (Vector3.back+.069f*radial)*(.28f+.11f*(i%6));
+                    width = .011f+.004f*(i%3);
+                    light = t*(1-t)*(.65f*surge.Flow+1.25f*surge.Pulse);
+                }
+                var across = Vector3.Cross(eye-centre,trail).normalized * width;
+                int v = Boxes+4*(first+i);
+                points[v]=centre-across-trail; points[v+1]=centre-across+trail;
+                points[v+2]=centre+across+trail; points[v+3]=centre+across-trail;
+                for(int k=0;k<4;k++) eyes[v+k]=new Vector4(light*weight,0,0,-1);
+            }
         }
     }
 }

@@ -9,6 +9,8 @@ namespace Titanium.Harbor
     {
         readonly Transform root;
         readonly FlightPose flight = new();
+        internal FlightSurge Surge { get; } = new();
+        internal float Roll => flight.Roll;
         SuitJets jets;
         public float FlightBlend => flight.Weight;
         public float Cruise => flight.Speed * flight.Weight;
@@ -150,7 +152,7 @@ namespace Titanium.Harbor
                 return;
             }
             jets ??= new SuitJets(root,bone,Outfit.Finish);
-            jets.Draw(camera, plume, Cruise, flight.Throttle, elapsed, flight.Correction);
+            jets.Draw(camera, plume, Cruise, flight.Throttle, elapsed, flight.Correction, Surge);
         }
 
         public void Reset()
@@ -159,6 +161,7 @@ namespace Titanium.Harbor
             power = Outfit.Equipped ? 1 : 0;
             Jump.Reset();
             flight.Reset();
+            Surge.Reset();
             jets?.Hide();
             foreach (var foot in feet) foot.Release();
             Animate(Vector3.zero, true, 0, 0, 0, 0, 0);
@@ -266,7 +269,8 @@ namespace Titanium.Harbor
                 int k = 9 + 8 * i;
                 feet[i].Apply(root, bone[k], bone[k+1], bone[k+2], bone[k+3]);
             }
-            flight.Apply(bone, move, flying, flightBank, grounded, dt, elapsed);
+            if (flying) Surge.Measure(move,dt,elapsed);
+            flight.Apply(bone, move, flying, flightBank, grounded, dt, elapsed, Surge);
             if (Outfit.Equipped) renderer.SetBlendShapeWeight(0, 100 * Mathf.Clamp01(FlightBlend / .57f));
         }
     }
