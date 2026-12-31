@@ -9,12 +9,15 @@ namespace Titanium.Harbor
     {
         sealed class Panel
         {
-            public Transform pivot;
+            public Transform pivot, shell;
+            public BayCassette drive;
             public Vector3 centre, normal, axis;
             public float start, angle, rate, arc;
             public int group, side;
         }
         readonly List<Panel> parts=new();
+        readonly BayCassette.Stock stock=new();
+        public int Latched { get; private set; }
         readonly SkinnedMeshRenderer skin;
         readonly Material finish;
         readonly Mesh clothes, liner;
@@ -108,14 +111,24 @@ namespace Titanium.Harbor
                 mesh.SetVertices(points); mesh.SetNormals(normals); mesh.SetTangents(tangents);
                 mesh.SetUVs(0,tex); mesh.SetUVs(1,bind); mesh.SetTriangles(ids,0);
                 var obj=new GameObject(mesh.name);
-                obj.transform.SetParent(rack.transform,false);
+                var pivot=new GameObject("Carrier "+id).transform;
+                pivot.SetParent(rack.transform,false);
+                obj.transform.SetParent(pivot,false);
                 obj.AddComponent<MeshFilter>().sharedMesh=mesh;
                 obj.AddComponent<MeshRenderer>().sharedMaterial=finish;
 
                 bool central=id==71||group==7;
                 float face=group==3||group==4 ? (detail%2==0?-1:1) : Mathf.Clamp(centre.z*10,-1,1);
                 Vector3 normal=central?Vector3.forward:new Vector3(side*.78f,group==6?.54f:.08f,face).normalized;
-                parts.Add(new Panel{pivot=obj.transform,centre=centre,normal=normal,group=group,side=side,
+                // Pick a real surface point near the middle of the outer skin.
+                // A bounds centre can land inside a hollow boot or glove.
+                Vector3 outward=group==5 ? new Vector3(.2f*side,.42f,1).normalized : normal;
+                Vector3 target=outward*bounds.extents.magnitude;
+                Vector3 anchor=points[0];
+                foreach(var point in points)
+                    if((point-target).sqrMagnitude<(anchor-target).sqrMagnitude) anchor=point;
+                var drive=new BayCassette(pivot,obj.transform,stock,anchor,outward,bounds.size.magnitude,id);
+                parts.Add(new Panel{pivot=pivot,shell=obj.transform,drive=drive,centre=centre,normal=outward,group=group,side=side,
                     axis=group==7?Vector3.right:Vector3.Cross(normal,detail%2==0?Vector3.up:Vector3.forward).normalized,
                     angle=group==7?-49:(detail%2==0?1:-1)*(19+id*13%23),
                     rate=1+.025f*(id*11%7), arc=.046f+.013f*(id*5%8),
@@ -153,15 +166,19 @@ namespace Titanium.Harbor
             skin.sharedMesh=liner;
         }
 
-        public void Sample(float time)
+        public void Sample(float time,BayTools tools)
         {
-            Seated=0;
+            Seated=Latched=0;
             foreach(var p in parts)
             {
                 float t=(time-p.start)*p.rate;
                 if(t<0) {p.pivot.gameObject.SetActive(false);continue;}
                 if(!p.pivot.gameObject.activeSelf) p.pivot.gameObject.SetActive(true);
                 if(t>=.92f) Seated++;
+                // The outer lid stays cocked while the two catches slide home.
+                float open=1-Ease(.48f,.83f,t);
+                p.shell.localPosition=(p.normal*.093f+Vector3.up*.041f)*open;
+                p.shell.localRotation=Quaternion.AngleAxis(p.angle*.85f*open,p.axis);
                 float slide=1-Ease(.06f,.61f,t);
                 float latch=1-Ease(.56f,.78f,t);
                 float seat=Ease(.77f,.84f,t)-Ease(.84f,.92f,t);
@@ -178,6 +195,8 @@ namespace Titanium.Harbor
                 p.pivot.localPosition=p.centre+offset;
                 p.pivot.localRotation=Quaternion.AngleAxis(p.angle*turn+seat*1.1f,p.axis);
                 p.pivot.localScale=Vector3.one*Ease(0,.095f,t);
+                if(!p.drive.Closed) p.drive.Advance(t,tools.Feed(p.side,p.group==7));
+                if(p.drive.Closed) Latched++;
             }
             while(covered<7 && time>=covered*BayTools.Beat+(covered==5?1f:.94f))
             {
@@ -195,7 +214,8 @@ namespace Titanium.Harbor
             rack.SetActive(false);
             skin.sharedMesh=clothes;
             finish.SetFloat("_Portrait",0);
-            foreach(var p in parts) Object.Destroy(p.pivot.GetComponent<MeshFilter>().sharedMesh);
+            foreach(var p in parts) Object.Destroy(p.shell.GetComponent<MeshFilter>().sharedMesh);
+            stock.Release();
             Object.Destroy(rack);
             Object.Destroy(liner);
             Object.Destroy(face);

@@ -10,6 +10,7 @@ namespace Titanium.Harbor
         readonly Transform[] joints=new Transform[2], wrists=new Transform[2], bases=new Transform[2];
         readonly Transform[] links=new Transform[4], rods=new Transform[4], claws=new Transform[4];
         readonly Transform press,shaft;
+        readonly Transform[] anchors=new Transform[4];
         readonly AudioSource drive, latch;
         readonly AudioClip seal;
         int last=-1;
@@ -31,12 +32,29 @@ namespace Titanium.Harbor
                 bases[i]=Hub("Rail bearing",.38f);
                 joints[i]=Hub("Elbow",.265f);
                 wrists[i]=Hub("Wrist",.15f);
+                Piece(wrists[i],"Distributor",black,new(-side*.069f,0,0),new(.076f,.121f,.139f));
+                for(int s=-1;s<=1;s+=2)
+                {
+                    Piece(wrists[i],"Pin",gold,new(-side*.063f,s*.036f,.072f),new(.056f,.013f,.008f));
+                    Piece(bases[i],"Coolant pipe",steel,new(.096f*s,0,-.07f),new(.037f,.22f,.037f),true);
+                }
                 for(int j=0;j<2;j++)
                 {
                     int k=i*2+j;
+                    // The foot stops retract below the platform between fits.
+                    var block=anchors[k]=Piece(mount,"Boot stop",black,Vector3.zero,new(.184f,.093f,.071f));
+                    Piece(block,"Grip",steel,new(0,.36f,0),new(1.06f,.32f,1.14f));
+                    Piece(block,"Line",j==1?white:gold,new(0,.08f,.52f),new(.67f,.102f,.075f));
+                    for(int n=-1;n<=1;n+=2)
+                        Piece(block,"Bolt",gold,new(.34f*n,.54f,0),new(.096f,.043f,.25f),true);
                     links[k]=Piece(mount,"Ram",j==0?gold:black,Vector3.zero,Vector3.one);
+                    Piece(links[k],"Casing",j==0?black:gold,new(0,.22f,0),new(1.16f,.11f,1.12f));
+                    Piece(links[k],"Seal",steel,new(0,.46f,0),new(1.2f,.08f,1.18f));
+                    for(int n=0;n<4;n++)
+                        Piece(links[k],"Vent",j==0?black:steel,new(0,-.2f+.08f*n,.505f),new(.61f,.031f,.05f));
                     rods[k]=Piece(mount,"Piston",steel,Vector3.zero,Vector3.one,true);
                     claws[k]=Piece(wrists[i],"Clamp",steel,Vector3.zero,new(.205f,.034f,.068f));
+                    Piece(claws[k],"Contact",gold,new(-side*.28f,0,.51f),new(.078f,1.12f,.086f));
                     Piece(claws[k],"Tip",black,new(-side*.43f,0,0),new(.21f,1.45f,1.06f));
                 }
             }
@@ -78,7 +96,7 @@ namespace Titanium.Harbor
             }
         }
 
-        static Material Finish(string hex,float metal)
+        internal static Material Finish(string hex,float metal)
         {
             var m=new Material(Resources.Load<Material>("Harbor/Base"));
             ColorUtility.TryParseHtmlString("#"+hex,out var c);
@@ -88,7 +106,7 @@ namespace Titanium.Harbor
             return m;
         }
 
-        static Transform Piece(Transform parent,string name,Material mat,Vector3 centre,Vector3 size,bool round=false)
+        internal static Transform Piece(Transform parent,string name,Material mat,Vector3 centre,Vector3 size,bool round=false)
         {
             var g=GameObject.CreatePrimitive(round?PrimitiveType.Cylinder:PrimitiveType.Cube);
             var collider=g.GetComponent<Collider>();
@@ -101,6 +119,9 @@ namespace Titanium.Harbor
             g.transform.localScale=size;
             return g.transform;
         }
+
+        public Vector3 Feed(int side,bool overhead) => overhead ?
+            press.position : wrists[side<0?0:1].TransformPoint(-.09f*side,0,0);
 
         public void Pause(bool pause)
         {
@@ -139,13 +160,13 @@ namespace Titanium.Harbor
                 int side=i*2-1;
                 float t=age-i*.054f;
                 float travel=cycle>=7?0:S(.06f,.65f,t)-S(.83f,1.12f,t);
-                float Height(int k)=>k switch{0=>.13f,1=>.35f,2=>.69f,3=>1.04f,4=>1.38f,5=>1.25f,6=>1.72f,_=>1.06f};
+                float Height(int k)=>k switch{0=>.13f,1=>.35f,2=>.69f,3=>1.04f,4=>1.38f,5=>1.43f,6=>1.72f,_=>1.06f};
                 float h=Lerp(Height(cycle-1),Height(cycle),S(0,.32f,age));
                 float aperture=.049f+.047f*(1-S(.51f,.75f,t)+S(.79f,1,t));
-                float reach=cycle switch {0=>.45f,1=>.42f,2=>.38f,3=>.38f,4=>.46f,5=>.85f,_=>.32f};
+                float reach=cycle switch {0=>.45f,1=>.42f,2=>.38f,3=>.38f,4=>.46f,5=>1.065f,_=>.32f};
                 Vector3 shoulder=new(side*1.78f,h+.5f,-.59f);
                 Vector3 grip=new(side*Lerp(1.66f,reach,travel),h+.12f*(1-travel),
-                    Lerp(-.28f,cycle==5?.12f:cycle is 3 or 4?-.22f:-.02f,travel));
+                    Lerp(-.28f,cycle==5?.056f:cycle is 3 or 4?-.22f:-.02f,travel));
                 var elbow=(shoulder+grip)*.5f+new Vector3(side*(.48f-.31f*travel),.57f,-.22f);
                 bases[i].localPosition=shoulder;
                 joints[i].localPosition=elbow;
@@ -154,6 +175,10 @@ namespace Titanium.Harbor
                 for(int j=0;j<2;j++)
                 {
                     int k=i*2+j;
+                    float lockFoot=S(.54f,.96f,time)-S(7*Beat+.76f,8*Beat,time);
+                    int end=j*2-1;
+                    anchors[k].localPosition=new(.185f*side,-.063f+.109f*lockFoot,
+                        .024f+end*Lerp(.34f,.208f,S(.25f,1,lockFoot)));
                     claws[k].localPosition=new(-side*.082f,(j*2-1)*aperture,0);
                     Vector3 a=j==0?shoulder:elbow, b=j==0?elbow:grip;
                     float length=(b-a).magnitude;

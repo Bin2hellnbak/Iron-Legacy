@@ -186,7 +186,7 @@ namespace Titanium.Harbor
             y.Box(navy,-18,6.38f,-11.7f,17,3.1f,.21f);
             y.Sign("N O R T H   /   0 7",new(-18,6.42f,-11.83f),1.59f,Color.white);
             y.Box(iron,-18,4.34f,-11.67f,9,.67f,.31f);
-            y.Sign("MK3    /    SERVICE BAY",new(-18,4.34f,-11.86f),.35f,Color.white);
+            y.Sign("IRON LEGACY    /    MK3",new(-18,4.34f,-11.86f),.35f,Color.white);
             ServiceBay.Build(y);
             for(int i=-1;i<=1;i+=2)
             {

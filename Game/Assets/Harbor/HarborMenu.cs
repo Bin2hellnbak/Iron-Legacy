@@ -183,7 +183,7 @@ namespace Titanium.Harbor
                 if (bay.Blocked) Type(new(x+20,h-82,490,48),"Reach the quay floor, then request the MK3 again.",17,amber,true);
                 else
                 {
-                    Type(new(x+18,h-82,260,48),"MK3    /    "+bay.Label,16,amber,true);
+                    Type(new(x+18,h-82,276,48),"IRON LEGACY   /   "+bay.Label,16,amber,true);
                     string hint=bay.OnPad?(pad?"A   Skip       ":"Space   Skip       "):"";
                     Type(new(x+294,h-82,222,48),hint+(player.Rig.Outfit.Equipped?"":pad?"X   Cancel":"T   Cancel"),16,Color.white);
                 }

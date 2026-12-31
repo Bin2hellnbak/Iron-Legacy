@@ -57,4 +57,6 @@ The director wants the original exterior of the faceplate preserved. For [TM-021
 
 [TM-020](https://github.com/Bin2hellnbak/Titanium-Man/issues/41) uses low shaft and gear harmonics for the limb drives. The first joint to reach the ground in an unarmoured collapse triggers a single body thump. Keep the voice separate. The sealed visor projects fine scales, a model-derived suit diagram and a terrain pulse. The pulse samples the actual map surfaces out to 340 metres every 16 seconds. The view returns to the unlit faceplate when powered down. Both perspectives use the same armour mesh, hinge, material and lining. Build relief into the inward face of the plate so the carrier rails and nose brace follow it as it opens.
 
+The director named the game **Iron Legacy**. Keep the existing application identity for saves and updates. In the [revised fitting](https://github.com/Bin2hellnbak/Titanium-Man/issues/58), close the chest before the pilot lifts his arms. Expose the catches, telescoping rods and rotary locks under each plate as the tools work.
+
 The director requested a [gantry fitting for the MK3](https://github.com/Bin2hellnbak/Titanium-Man/issues/55). Equipping from the quay guides the pilot inside the warehouse. The fitting shows each assembly in sequence with independent seating motions. Removal stays immediate, including in flight.

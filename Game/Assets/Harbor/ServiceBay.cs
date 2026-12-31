@@ -100,8 +100,8 @@ namespace Titanium.Harbor
             Box(rail,0,3.49f,.68f,.22f,.67f,.21f);
             Box(gun,0,3.17f,.68f,.49f,.36f,.44f);
             Box(amber,0,3.11f,.44f,.39f,.055f,.048f);
-            y.Sign("MK3",new(x,2.95f,z+4.22f),.73f,Color.white);
-            y.Sign("ASSEMBLY    /    07",new(x,2.46f,z+4.22f),.17f,new Color(1,.64f,.14f));
+            y.Sign("IRON LEGACY",new(x,2.95f,z+4.22f),.295f,Color.white);
+            y.Sign("MK3    /    ASSEMBLY",new(x,2.46f,z+4.22f),.17f,new Color(1,.64f,.14f));
         }
     }
 }
