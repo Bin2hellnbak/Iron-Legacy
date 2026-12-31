@@ -2,7 +2,7 @@
 
 ## North Quay · 3D prototype
 
-[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.6/TitaniumMan-Win64-v0.1.6.zip) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.6) for the checksum and any smaller patch. Both players should see `v0.1.6` in the pause menu or `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
+[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.7/TitaniumMan-Win64-v0.1.7.zip) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.7) for the checksum and any smaller patch. Both players should see `v0.1.7` in the pause menu or `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
 
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
@@ -66,6 +66,7 @@ If the button is missing, check that the workflow has reached `main` and that yo
 10. At eye level, check the centre of the chin against the mouth. With the mask open you should see both eyes and the lining at each cheek. Close it and inspect the eye surrounds, side discs and chest light. Repeat with a second colour pair.
 11. In each outfit, sprint along the lane. Release the controls, turn 90 degrees and reverse in separate runs. Look for sliding past the turn or a delay before pushing off.
 12. Equip the suit and hold climb as you switch flight on. Bank, descend and touch down. Check the controls on foot again.
+13. In third person, look at the eyes in street clothes. Equip the suit, open the mask and pause for a portrait. Watch for 20 seconds. Check both eyes follow the same direction, the eyelids fully meet and the gaps between blinks vary. Switch to first person and close the plate. Watch for stray highlights or eye shapes.
 
 In the original ZIP, use WASD, arrows or mouse clicks to reach gates **01 → 02 → 03** within 12 seconds. R resets and Q quits. The new executable can still launch that trial with the `-tmTrial` argument. It uses the same best-time record.
 

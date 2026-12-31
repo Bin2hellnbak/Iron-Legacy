@@ -13,6 +13,20 @@ Record changes that matter to players or collaborators. Keep pending entries und
 - A project setup guide, game design questions and a roadmap for the first decisions (TM-001).
 - Git exclusions for common local environment files and private keys.
 
+## v0.1.7 · 31 December 2026
+
+### Live devlog
+
+**A more expressive face**
+
+The eyes now glance around, settle on a direction and look into turns. The irises rotate over curved eye surfaces. The lids close quickly, pause briefly and reopen more slowly. Most blinks take about a quarter of a second. There’s usually a two to six second gap, with an occasional double blink.
+
+![The character looking around and blinking in street clothes and with the faceplate raised](Docs/Devlog/v0.1.7-eyes.png)
+
+*Windows preview from the harbour. Each row shows three poses from the new eye animation.*
+
+Try it in street clothes or equip the suit with **T** or **X / Square**, raise the faceplate with **H** or **RB / R1** and pause in third person. The eyes keep moving in the portrait. [Windows download](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.7) · [Feedback](https://github.com/Bin2hellnbak/Titanium-Man/issues/32)
+
 ## v0.1.6 · 30 December 2026
 
 - Centred the chin, shortened faceplate travel and detailed the lining, eye surrounds, side discs and chest light. Refined the mesh at bending joints.

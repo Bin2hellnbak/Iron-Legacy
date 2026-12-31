@@ -56,6 +56,8 @@ namespace Titanium.Harbor
             yield return null;
             var skin=p.GetComponentInChildren<SkinnedMeshRenderer>();
             Expect(skin && skin.bones.Length==22 && skin.sharedMesh.vertexCount>10000,"skin");
+            Expect(EyeCheck.Visible(skin,true),"street eyes");
+            foreach (int hz in new[]{30,60,120}) Expect(EyeCheck.Timing(hz),"blink timing and glances "+hz);
             // A single long cap between cuff and finger once stretched across each palm.
             var mesh = skin.sharedMesh;
             var vertices = mesh.vertices;
@@ -147,6 +149,7 @@ namespace Titanium.Harbor
             Expect(panel.localPosition.z > shutPosition.z+.015f,"clear nose before lifting");
             visor.Advance(1);
             float lift = Quaternion.Angle(panel.localRotation, Quaternion.identity);
+            Expect(EyeCheck.Visible(skin,true),"open helmet eyes");
             Expect(!visor.Moving && lift > 44 && lift < 51, "visor half lift");
             float lowest = float.PositiveInfinity;
             Matrix4x4 toHead = skin.bones[4].worldToLocalMatrix * panel.localToWorldMatrix * skin.sharedMesh.bindposes[21];
@@ -176,6 +179,7 @@ namespace Titanium.Harbor
             yield return null;
             yield return null;
             Expect(p.FirstPerson,"camera switch");
+            Expect(EyeCheck.Visible(skin,false),"no eyes in first person");
             p.ChangeVisor();
             visor.Advance(.4f);
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));
@@ -244,6 +248,7 @@ namespace Titanium.Harbor
             yield return null;
             Expect(!p.FirstPerson && suit.Equipped &&
                 skin.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.On,"armour visible in third person");
+            Expect(EyeCheck.Visible(skin,true),"restore eyes in third person");
             InputSystem.RemoveDevice(keys);
             InputSystem.RemoveDevice(pad);
             p.Respawn();

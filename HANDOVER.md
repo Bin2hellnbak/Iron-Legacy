@@ -8,6 +8,10 @@ Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned iss
 
 ## Current test build
 
+**[v0.1.7](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.7) · [TM-016](https://github.com/Bin2hellnbak/Titanium-Man/issues/32)**. Bin2hellnbak (Codex) on `feat/tm-016-eyes`. Retest both outfits, the helmet in motion and the paused portrait. The [live devlog](CHANGELOG.md#live-devlog) covers the new glance and blink behaviour. See #32 for timing and download evidence. Keep flight animation changes with the owner of #31.
+
+## Previous suit build
+
 **[v0.1.6](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.6) · [TM-014](https://github.com/Bin2hellnbak/Titanium-Man/issues/29)**. Bin2hellnbak (Codex) on `fix/tm-014-suit-fit`. Test the centred jaw at eye level and the shorter servo travel. Compare both outfits on sharp turns. The [test route](PLAYTESTING.md#extract-and-play) includes the flight and menu changes from #27 and #28. The Windows checks cover dynamic mesh stretch, eye clearance, braking and reversals at 30, 60 and 120 Hz. See #29 for package evidence and retest notes. A physical controller, Windows 10 and the feel of the changes need human coverage.
 
 ## Previous menu build

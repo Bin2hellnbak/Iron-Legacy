@@ -57,6 +57,7 @@ namespace Titanium.Harbor
             var armour = ReadMesh("Armour");
             Visor = new Faceplate(bone);
             Outfit = new Armour(renderer, armour, testing, Visor);
+            CharacterEyes.Attach(renderer, bone[4], suit.mainTexture);
         }
 
         void Joint(int index, int parent, string name, float x, float y, float z)
