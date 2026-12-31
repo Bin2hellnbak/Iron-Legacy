@@ -22,6 +22,7 @@
 | Pause or resume | Esc | Menu / Options |
 | Return to start | R | View / Share or pause menu |
 | Show controls | F1 | D-pad up |
+| Switch helmet display in first person (TM-017 builds) | F2 | D-pad down |
 | Choose a pause option | Mouse or arrows and Enter | D-pad or left stick and A / Cross |
 
 Choose **Play** to start in street clothes. The title shows a preview of the armour in your saved paint. While paused, choose **Main menu** and then **Continue** to return to the same spot in this session. Equip the armour in third person to see the pearl shell and silver trim. You can also click **Equip armour** and either row of colours in the pause menu. The game remembers your colours across launches in `armour.txt` beside the trial record.
@@ -32,11 +33,11 @@ Use **Pause → Quit game** to exit. Mobile controls are deferred.
 
 [Download Windows Playtest 1](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.0-playtest.1/TitaniumMan-Win64-local-2e8c2c4f4934.zip) and [extract and play](#extract-and-play). Both testers can use this link without signing in or installing Unity. Select the game ZIP under **Assets** on the [prerelease page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.0-playtest.1) if you need the checksum. The source code archives do not contain a playable game.
 
-The public download matched the locally built ZIP for `local-2e8c2c4f4934`. Automated checks passed on Windows 11 x64. Windows 10 coverage, human test results and the first successful GitHub Actions export are still pending.
+The public download matched the locally built ZIP for `local-2e8c2c4f4934`. Automated checks passed on Windows 11 x64. Windows 10 coverage and human test results remain separate. [GitHub Actions now exports and tests Windows builds](https://github.com/Bin2hellnbak/Titanium-Man/actions/runs/52870257879/attempts/2).
 
 ## Get the same build
 
-For released builds, share the direct link above. For future GitHub Actions builds, follow these steps once a run succeeds.
+For released builds, share the direct link above. For GitHub Actions builds, follow these steps.
 
 1. Sign in to GitHub and open [Actions](https://github.com/Bin2hellnbak/Titanium-Man/actions). Choose [Windows playtest](https://github.com/Bin2hellnbak/Titanium-Man/actions/workflows/windows.yml).
 2. Select **Branch → main** and **Status → Success**. Open the newest successful run for the revision you want. Check its commit. A newer failed run means the latest successful download may contain older code.
@@ -67,6 +68,7 @@ If the button is missing, check that the workflow has reached `main` and that yo
 11. In each outfit, sprint along the lane. Release the controls, turn 90 degrees and reverse in separate runs. Look for sliding past the turn or a delay before pushing off.
 12. Equip the suit and hold climb as you switch flight on. Bank, descend and touch down. Check the controls on foot again.
 13. In third person, look at the eyes in street clothes. Equip the suit, open the mask and pause for a portrait. Watch for 20 seconds. Check both eyes follow the same direction, the eyelids fully meet and the gaps between blinks vary. Switch to first person and close the plate. Watch for stray highlights or eye shapes.
+14. On builds with [TM-017](https://github.com/Bin2hellnbak/Titanium-Man/issues/35), equip the suit and switch to first person. Raise and lower the visor with **H** or **RB / R1**. The inside of the mask should settle before blue light spreads from both slots. Check the bearing, speed, altitude, power and mode. Try opening the visor mid-boot. In first person with the plate closed, press **F2** or **D-pad down** to switch the display off. Look for a short burst of static followed by the actual lining, with a view through both eye slots. Use the same control to restart. Open the mask to check the same shutdown during lift. Check that no display remains in third person or menus.
 
 In the original ZIP, use WASD, arrows or mouse clicks to reach gates **01 → 02 → 03** within 12 seconds. R resets and Q quits. The new executable can still launch that trial with the `-tmTrial` argument. It uses the same best-time record.
 

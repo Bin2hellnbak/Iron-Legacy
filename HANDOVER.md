@@ -10,6 +10,10 @@ Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned iss
 
 **[v0.1.7](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.7) · [TM-016](https://github.com/Bin2hellnbak/Titanium-Man/issues/32)**. Bin2hellnbak (Codex) on `feat/tm-016-eyes`. Retest both outfits, the helmet in motion and the paused portrait. The [live devlog](CHANGELOG.md#live-devlog) covers the new glance and blink behaviour. See #32 for timing and download evidence. Keep flight animation changes with the owner of #31.
 
+## First-person visor preview
+
+[TM-017](https://github.com/Bin2hellnbak/Titanium-Man/issues/35) · Bin2hellnbak (Codex) on `feat/tm-017-visor-display`. The interior uses the actual panel backing and bevel triangles, the shared lens contour and joint 21. Keep the inner and outer materials in sync via `SuitLining.hlsl`. Switch the HUD off with F2 or D-pad down to inspect the inside. Watch the signal break up on shutdown. Power is session-only. The display starts automatically once per seal, including the first entry into a closed suit. Press F1 or D-pad up for controls after startup. The release on the stable channel is tracked separately above. Check #35 for the tested commit. Preserve the flight changes in #31 when integrating.
+
 ## Previous suit build
 
 **[v0.1.6](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.6) · [TM-014](https://github.com/Bin2hellnbak/Titanium-Man/issues/29)**. Bin2hellnbak (Codex) on `fix/tm-014-suit-fit`. Test the centred jaw at eye level and the shorter servo travel. Compare both outfits on sharp turns. The [test route](PLAYTESTING.md#extract-and-play) includes the flight and menu changes from #27 and #28. The Windows checks cover dynamic mesh stretch, eye clearance, braking and reversals at 30, 60 and 120 Hz. See #29 for package evidence and retest notes. A physical controller, Windows 10 and the feel of the changes need human coverage.
@@ -55,7 +59,7 @@ The director selected **Unity 6 with C#**. The Unity project is in `Game/`. [Bui
 ## Next actions
 
 1. Give both testers the same current version. Record the ID, OS, input device and results in the related issue. Use the Playtest bug form for each reproducible defect.
-2. [TM-004](https://github.com/Bin2hellnbak/Titanium-Man/issues/5) is assigned to Bin2hellnbak (Codex). The [Actions retry](https://github.com/Bin2hellnbak/Titanium-Man/actions/runs/52829245944/attempts/2) passed the configuration check but Unity rejected sign-in before export. Once the account holder checks Unity sign-in privately, verify the latest main and a trusted manual branch. Link the successful downloads here.
+2. [TM-004](https://github.com/Bin2hellnbak/Titanium-Man/issues/5) is assigned to Bin2hellnbak (Codex). [Windows run 52870257879, attempt 2](https://github.com/Bin2hellnbak/Titanium-Man/actions/runs/52870257879/attempts/2) recovered Unity export on main `3e8b909876c6`. The [downloaded ZIP](https://github.com/Bin2hellnbak/Titanium-Man/actions/runs/52870257879/artifacts/18295605358) matches the hash checked after extraction on the hosted Windows runner. See #5 for the digest. A trusted manual branch check is separate.
 3. For [TM-005](https://github.com/Bin2hellnbak/Titanium-Man/issues/6), the public v0.1.0 ZIP and both JSON files matched the local release. Applying the 7,547,981-byte public patch to the original trial reproduced all 193 files. The updated executable passed the automated 3D test. A tester confirmed the old notice opened GitHub. A Windows test harness with local metadata and public downloads verified the v0.1.0 → v0.1.1 patch, full download fallback after damage, restart and subsequent launch. Confirm the next live update separately.
 
 For the next handover, preserve other contributors' entries. Include the issue, owner, branch, files changed, test evidence and next action. Keep secrets and private logs out of this public repository.

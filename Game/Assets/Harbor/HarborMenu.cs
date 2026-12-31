@@ -7,14 +7,34 @@ namespace Titanium.Harbor
     {
         public int Selection { get; set; }
         HarborWalk player;
+        internal readonly VisorDisplay Helmet = new();
+
+        void LateUpdate()
+        {
+            var visor=player.Rig.Visor;
+            Helmet.Advance(player.Rig.Outfit.Equipped,player.FirstPerson,player.Title.Visible,
+                player.Paused,visor.Open,visor.Travel,Time.deltaTime,player.Flying);
+            if (!player.Testing) Helmet.Pose(player);
+        }
+
+        void OnDestroy() => Helmet.Release();
         GUIStyle label;
         float helpUntil, nextNavigation, finishUntil;
-        public void ShowFinish() => finishUntil=Time.unscaledTime+3;
+        float manualUntil;
+        public void ShowFinish(bool manual=false)
+        {
+            finishUntil=Time.unscaledTime+3;
+            if (manual) manualUntil=finishUntil;
+        }
         readonly Color ink = new(.032f,.062f,.078f,.89f);
         readonly Color amber = new(1,.735f,.22f,1);
 
         void Awake() { player = GetComponent<HarborWalk>(); Hints(); }
-        public void Hints() => helpUntil=Time.unscaledTime+10;
+        public void Hints(bool manual=false)
+        {
+            helpUntil=Time.unscaledTime+10;
+            if (manual) manualUntil=helpUntil;
+        }
 
         int Count => player.Notice == null ? 5 : 6;
 
@@ -83,6 +103,7 @@ namespace Titanium.Harbor
             var suit = player.Rig.Outfit;
             Fill(new(x,118,342,suit.Equipped?345:112),ink);
             Type(new(x+24,132,300,28),"A R M O U R",15,amber,true);
+            Type(new(x+211,132,130,28),Helmet.PowerLabel,15,Color.white,true);
             Rect button = new(x+24,171,294,40);
             Fill(button,new Color(1,1,1,.1f));
             Type(new(x+39,171,267,40),(pad?"X":"T")+(suit.Equipped?"    Remove armour":"    Equip armour"),17,Color.white,true);
@@ -100,6 +121,11 @@ namespace Titanium.Harbor
         void OnGUI()
         {
             if (player.Testing) return;
+            if (Helmet.Visible && !player.Paused && !player.Title.Visible)
+            {
+                Helmet.Draw(player);
+                if ((Helmet.Powered && Helmet.Clock < VisorDisplay.Duration) || Time.unscaledTime >= manualUntil) return;
+            }
             label ??= new GUIStyle(GUI.skin.label) { alignment=TextAnchor.MiddleLeft };
             float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
             float h=Screen.height/scale,w=Screen.width/scale;
@@ -154,8 +180,9 @@ namespace Titanium.Harbor
                     (pad?"      D-pad ←   Trim   ":"      G   Trim   ")+Armour.Palette[suit.Trim].Name;
                 float y = Time.unscaledTime<helpUntil ? h-120 : h-76;
                 if (suit.Equipped) action += pad?"      RB   Visor      B   Flight":"      H   Visor      F   Flight";
-                Fill(new(34,y,suit.Equipped?686:176,42),ink);
-                Type(new(49,y,662,42),action,15,amber,true);
+                if (suit.Equipped && player.FirstPerson) action += pad?"      D-pad ↓   HUD":"      F2   HUD";
+                Fill(new(34,y,suit.Equipped?790:176,42),ink);
+                Type(new(49,y,764,42),action,15,amber,true);
             }
             if (player.Notice!=null)
             {
