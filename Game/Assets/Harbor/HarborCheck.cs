@@ -374,7 +374,9 @@ namespace Titanium.Harbor
                     if (next==Vector2.right) Expect(delta.x>1.2f,"sharp turn "+sample);
                 }
             }
-            Expect(LandingCheck.Voice(),"voice probability and variation");
+            Expect(LandingCheck.Voice(),"fall voice selection and motor pitch");
+            Expect(LandingCheck.Parts(),"independent armour zones");
+            Expect(LandingCheck.Stride(p,false) && LandingCheck.Stride(p,true),"walking and sprint clearance");
             foreach (int hz in new[]{30,60,120})
             {
                 Expect(LandingCheck.Drop(p,3,hz,false),"short drop "+hz);

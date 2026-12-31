@@ -76,6 +76,7 @@ namespace Titanium.Harbor
             else
             {
                 sound = gameObject.AddComponent<HarborAudio>();
+                gameObject.AddComponent<LimbDrives>();
                 Updater = new UpdateNotice(message => Notice = message);
                 Updater.Check(version);
             }
@@ -443,6 +444,8 @@ namespace Titanium.Harbor
                 focus += boom.normalized * distance;
                 Rig.Show(distance > .52f);
             }
+            var kick=Falls.Rumble;
+            if (kick.sqrMagnitude>0) rot*=Quaternion.Euler(kick*(FirstPerson ? .68f : 1));
             View.transform.SetPositionAndRotation(focus, rot);
         }
     }

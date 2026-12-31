@@ -10,6 +10,21 @@ namespace Titanium.Harbor
         readonly ImpactVoice voice;
         readonly MetalImpact impact;
         internal readonly LandingHealth Health=new();
+        internal readonly SuitHealth Suit=new();
+        float shock;
+
+        // Damped suspension kick. Apply to the lens only, never to aiming or the camera boom.
+        internal Vector3 Rumble
+        {
+            get
+            {
+                if(!Locked || !armour || elapsed>=.39f) return Vector3.zero;
+                float t=elapsed;
+                float envelope=shock*Mathf.Exp(-7.8f*t)*(1-Ease(.28f,.39f,t));
+                return envelope*new Vector3(1.05f*Mathf.Cos(53*t)+.23f*Mathf.Sin(91*t),
+                    .19f*Mathf.Sin(63*t),.41f*Mathf.Sin(46*t));
+            }
+        }
         internal bool Locked { get; private set; }
         internal bool Dead => Health.Value==0;
         internal float Dive { get; private set; }
@@ -32,6 +47,8 @@ namespace Titanium.Harbor
         {
             ragdoll.Release();
             Health.Reset();
+            Suit.Reset();
+            shock=0;
             elapsed=airTime=Dive=Brace=0;
             Locked=false;
         }
@@ -65,13 +82,19 @@ namespace Titanium.Harbor
                 if(armour)
                 {
                     pose.Brace(1,.48f);
-                    impact?.Strike(pos,Mathf.InverseLerp(5,20,drop));
+                    float force=Mathf.InverseLerp(10,28,-vertical);
+                    shock=Mathf.Lerp(.42f,1,force);
+                    Suit.Land(-vertical);
+                    impact?.Strike(pos,force);
                 }
                 else
                 {
-                    pose.Dive(1,airTime);
-                    ragdoll.Begin((pos-before)/Mathf.Max(.001f,dt)+Vector3.up*vertical);
-                    voice?.React(damage);
+                    var incoming=(pos-before)/Mathf.Max(.0001f,dt);
+                    incoming.y=vertical;
+                    float used=Mathf.Max(0,before.y-pos.y)/-vertical;
+                    ragdoll.Begin(incoming);
+                    ragdoll.Pose(Mathf.Max(0,dt-used),1);
+                    voice?.ReactToFall(damage);
                 }
             }
             airTime=Dive=Brace=0;
