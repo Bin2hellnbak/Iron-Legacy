@@ -8,13 +8,15 @@ We are using **Unity 6 and C#** to build a standalone game for **Windows 10 and 
 
 ## Play on Windows
 
-**[Download the 3D Windows prototype](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.8)**. Under Assets, download the ZIP starting with `TitaniumMan-Win64-`. Right-click the ZIP, choose **Extract All** and open **TitaniumMan.exe** in the extracted folder. Keep all the files together. You can play without a GitHub account, Unity or Git.
+**[Download the 3D Windows prototype](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.9)**. Under Assets, download the ZIP starting with `TitaniumMan-Win64-`. Right-click the ZIP, choose **Extract All** and open **TitaniumMan.exe** in the extracted folder. Keep all the files together. You can play without a GitHub account, Unity or Git.
 
-Select **Play** with the mouse, Enter or A / Cross. The **Controls** page lists both input schemes. Walk with **WASD** or the **left stick**. Look with the mouse or right stick. Press **V** or **Y / Triangle** to change camera. Equip the metallic suit with **T** or **X / Square** and pause to choose colours. Use **H** or **RB / R1** to raise the faceplate. With the suit on, press **F** or **B / Circle** and hold **Space** or **A / Cross** to lift off. **F11** toggles native fullscreen. For v0.1.8, compare the build ID on the title screen with the first line of `VERSION.txt`. See [Playtesting](PLAYTESTING.md) for controls, smaller updates, the previous trial and bug reports.
+Select **Play** with the mouse, Enter or A / Cross. The **Controls** page lists both input schemes. Walk with **WASD** or the **left stick**. Look with the mouse or right stick. Press **V** or **Y / Triangle** to change camera. Equip the metallic suit with **T** or **X / Square** and pause to choose colours. Use **H** or **RB / R1** to raise the faceplate. With the suit on, press **F** or **B / Circle** and hold **Space** or **A / Cross** to lift off. **F11** toggles native fullscreen. For v0.1.9, compare the build ID on the title screen with the first line of `VERSION.txt`. See [Playtesting](PLAYTESTING.md) for controls, smaller updates, the previous trial and bug reports.
 
-Starting with v0.1.2, pause and choose **Update & restart** when a newer release is available. Older builds need [one last manual update](PLAYTESTING.md#update-without-losing-your-record).
+On v0.1.5 or later, choose **Update & restart** on the main menu. On v0.1.2 through v0.1.4, pause and choose **Update & restart** when a newer release is available. Older builds need [one last manual update](PLAYTESTING.md#update-without-losing-your-record).
 
 ## Live devlog
+
+**31 December 2026 · v0.1.9** — Watch the sun set over North Quay. The suit lights glow at night and the dock lamps light your landing. The gloves open as you lift off. The palms and soles face down together, then tilt back as you accelerate. Look for the blue glow on the armour and the changing shape of each flame as you bank. [Share flight feedback](https://github.com/Bin2hellnbak/Titanium-Man/issues/45)
 
 **31 December 2026 · v0.1.8** — Lift off, accelerate and steer through a turn. The suit leans forward as it picks up speed and the hand and boot jets bank with it. [Share flight feedback](https://github.com/Bin2hellnbak/Titanium-Man/issues/31)
 

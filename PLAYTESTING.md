@@ -2,7 +2,7 @@
 
 ## North Quay · 3D prototype
 
-[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.8) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.8) for the checksum and any smaller patch. Choose the ZIP starting with `TitaniumMan-Win64-`. Both players should see the same build ID in the pause menu and `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
+[Download the full Windows ZIP](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.9) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.9) for the checksum and any smaller patch. Choose the ZIP starting with `TitaniumMan-Win64-`. Both players should see the same build ID in the pause menu and `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
 
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
@@ -24,6 +24,8 @@
 | Show controls | F1 | D-pad up |
 | Switch helmet display in first person (TM-017 builds) | F2 | D-pad down |
 | Choose a pause option | Mouse or arrows and Enter | D-pad or left stick and A / Cross |
+
+A day lasts eight minutes of active play. Expect the first sunset about 39 seconds after you start. Check the eye lenses, chest circle, palms and boots at night. Pause to hold the sky still and resume to advance it again.
 
 Choose **Play** to start in street clothes. The title shows a preview of the armour in your saved paint. While paused, choose **Main menu** and then **Continue** to return to the same spot in this session. Equip the armour in third person to see the pearl shell and silver trim. You can also click **Equip armour** and either row of colours in the pause menu. The game remembers your colours across launches in `armour.txt` beside the trial record.
 
@@ -66,7 +68,7 @@ If the button is missing, check that the workflow has reached `main` and that yo
 9. Compare standing and sprint jumps in both outfits. Look for bent knees before takeoff, the feet extending before landing and a short compression afterwards. Compare heavy boots on concrete, steel and wood. There should be no extra footsteps in the air.
 10. At eye level, check the centre of the chin against the mouth. With the mask open you should see both eyes and the lining at each cheek. Close it and inspect the eye surrounds, side discs and chest light. Repeat with a second colour pair.
 11. In each outfit, sprint along the lane. Release the controls, turn 90 degrees and reverse in separate runs. Look for sliding past the turn or a delay before pushing off.
-12. Equip the suit and hold climb as you switch flight on. Bank, descend and touch down. Check the controls on foot again.
+12. Equip the suit and hold climb as you switch flight on. In third person, look up from below as the fingers open. Both palms and soles should face down. Accelerate and bank both ways. The blue jets should tilt together, stay attached and brighten as you climb. Switch to first person and pause to check that the flames and glow disappear. Return to third person, descend and check the hands, boots and controls on foot.
 13. In third person, look at the eyes in street clothes. Equip the suit, open the mask and pause for a portrait. Watch for 20 seconds. Check both eyes follow the same direction, the eyelids fully meet and the gaps between blinks vary. Switch to first person and close the plate. Watch for stray highlights or eye shapes.
 14. On builds with [TM-017](https://github.com/Bin2hellnbak/Titanium-Man/issues/35), equip the suit and switch to first person. Raise and lower the visor with **H** or **RB / R1**. The inside of the mask should settle before blue light spreads from both slots. Check the bearing, speed, altitude, power and mode. Try opening the visor mid-boot. In first person with the plate closed, press **F2** or **D-pad down** to switch the display off. Look for a short burst of static followed by the actual lining, with a view through both eye slots. Use the same control to restart. Open the mask to check the same shutdown during lift. Check that no display remains in third person or menus.
 15. In [TM-018](https://github.com/Bin2hellnbak/Titanium-Man/issues/37) builds, try a normal jump without the suit. The white heart should stay full. Equip the suit and fly straight up over flat paving. At about 10 metres, turn flight off and keep the suit on. Check the brace, boot contact, impact sound, dust and stand-up. Repeat at 10 metres and remove the suit at the top. Watch for damage, collapse and recovery. Reset with **R** or **View / Share**, then repeat from 22 metres. Expect a dive, collapse and fresh spawn without a get-up. Observe all three from different camera angles.

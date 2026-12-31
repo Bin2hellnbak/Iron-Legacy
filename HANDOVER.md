@@ -6,7 +6,11 @@
 
 Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) and open pull requests with [TASKS.md](TASKS.md). Both developers can play without Unity. Only the machine exporting the game needs the editor.
 
-## Current test build · v0.1.8
+## Current test build · v0.1.9
+
+[TM-022](https://github.com/Bin2hellnbak/Titanium-Man/issues/45) · gider44p2 on `feat/tm-022-vector-jets`. Check [step 12](PLAYTESTING.md#extract-and-play) in third person and from inside the visor. The palm direction uses the glove bind pose. Keep the wrist pivot, glove opening and emitter locations together if the mesh changes. Check the first sunset after 39 seconds of play, pause through part of the night and verify the suit lights fade again at dawn.
+
+## Previous flight build · v0.1.8
 
 [TM-015](https://github.com/Bin2hellnbak/Titanium-Man/issues/31) · gider44p2 on `feat/tm-015-flight-pose`. The new pose blends over jump animation after foot placement. Check a vertical launch, forward acceleration and a bank in both directions. Switch views during flight, return to third person and land. On foot, check that the suit stops emitting jets and jumps still tuck. The movement controls and save formats are unchanged.
 

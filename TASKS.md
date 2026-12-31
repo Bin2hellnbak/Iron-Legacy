@@ -16,6 +16,7 @@ No unassigned milestones. Search Issues for available bugs.
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-022 · Flight and night lighting](https://github.com/Bin2hellnbak/Titanium-Man/issues/45) | gider44p2 | Retest the hands and boots from below, blue flames through turns, night lighting and the transition back to daylight. |
 | [TM-015 · Flight poses](https://github.com/Bin2hellnbak/Titanium-Man/issues/31) | gider44p2 | Check the forward lean, bank, hand and boot plumes, first-person switch and landing. |
 | [TM-014 · Suit fit and ground traction](https://github.com/Bin2hellnbak/Titanium-Man/issues/29) | Bin2hellnbak (Codex) | Retest the chin, open mask and lining on v0.1.6. Compare turns with both input devices and outfits. |
 | [TM-012 · Helmet and main menu](https://github.com/Bin2hellnbak/Titanium-Man/issues/24) | Bin2hellnbak (Codex) | Compare the helmet opening and head proportions in v0.1.5. Check Play and Continue on a physical gamepad. |

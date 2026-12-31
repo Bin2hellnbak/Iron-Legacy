@@ -12,6 +12,7 @@ namespace Titanium.Harbor
         SuitJets jets;
         public float FlightBlend => flight.Weight;
         public float Cruise => flight.Speed * flight.Weight;
+        readonly Vector3[] wristRest = new Vector3[2];
         readonly Transform[] bone = new Transform[22];
         readonly SkinnedMeshRenderer renderer;
         readonly FootPlant[] feet = { new(), new() };
@@ -43,6 +44,7 @@ namespace Titanium.Harbor
                 Joint(k+1, k, side+"arm", .204f*s, 1.49f, -.032f);
                 Joint(k+2, k+1, side+"forearm", .239f*s, 1.223f, -.045f);
                 Joint(k+3, k+2, side+"hand", .241f*s, .924f, .06f);
+                wristRest[i] = bone[k+3].localPosition;
                 Joint(k+4, 0, side+"thigh", .098f*s, .936f, -.014f);
                 Joint(k+5, k+4, side+"shin", .143f*s, .521f, -.012f);
                 Joint(k+6, k+5, side+"ankle", .178f*s, .098f, -.054f);
@@ -60,6 +62,7 @@ namespace Titanium.Harbor
             renderer.sharedMaterial = suit;
             // Capture both bind poses before the first animation tick.
             var armour = ReadMesh("Armour");
+            FlightPose.FitGloves(armour);
             Visor = new Faceplate(bone);
             Outfit = new Armour(renderer, armour, testing, Visor);
             CharacterEyes.Attach(renderer, bone[4], suit.mainTexture);
@@ -144,8 +147,8 @@ namespace Titanium.Harbor
                 jets?.Hide();
                 return;
             }
-            jets ??= new SuitJets(root,bone);
-            jets.Draw(camera, FlightBlend, Cruise, elapsed);
+            jets ??= new SuitJets(root,bone,Outfit.Finish);
+            jets.Draw(camera, FlightBlend, Cruise, flight.Throttle, elapsed);
         }
 
         public void Reset()
@@ -246,6 +249,7 @@ namespace Titanium.Harbor
                 bone[k].localRotation = Quaternion.Euler(0, 3*s*counter, s*(.68f*breath+1.8f*run));
                 bone[k+1].localRotation = Quaternion.Euler(arm,s*(2-6*run),lift);
                 bone[k+2].localRotation = Quaternion.Euler(elbow,0,0);
+                bone[k+3].localPosition = wristRest[i];
                 bone[k+3].localRotation = Quaternion.Euler((4*follow-2)*(1-.85f*power),-5*s,-s*2);
 
                 drop = Mathf.Max(drop, feet[i].Pose(root, bone[k+4], bone[k+5], bone[k+6], s,
@@ -261,6 +265,7 @@ namespace Titanium.Harbor
                 feet[i].Apply(root, bone[k], bone[k+1], bone[k+2], bone[k+3]);
             }
             flight.Apply(bone, move, flying, flightBank, grounded, dt, elapsed);
+            if (Outfit.Equipped) renderer.SetBlendShapeWeight(0, 100 * FlightBlend);
         }
     }
 }
