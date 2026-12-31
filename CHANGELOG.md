@@ -4,13 +4,6 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
-- [Helmet exterior](https://github.com/Bin2hellnbak/Titanium-Man/issues/43) restores the earlier eye light, gold reflections, temple and chin finish. The raised liner and projection remain inside the plate.
-
-- [Quieter joint drives and visor scan](https://github.com/Bin2hellnbak/Titanium-Man/issues/41) replace the noisy servo layer with deeper motors. A body thump accompanies a hard unprotected fall. The refined faceplate and visor include periodic terrain sweeps. The left silhouette shows the weakest area inside the powered mask. Both views use the same physically detailed plate lining. The on-foot health gauge follows the supplied HUD icon and fills from its flat tip to its upper edges.
-- [Movement and damage](https://github.com/Bin2hellnbak/Titanium-Man/issues/39) widen the stride, add spatial motors to moving joints and carry speed into the ragdoll. The heart fills vertically. Every damaging fall plays a reaction. Hard suit landings rumble the camera, sound heavier and damage specific parts on the integrity display.
-- [High falls](https://github.com/Bin2hellnbak/Titanium-Man/issues/37) blend into freefall. Armour braces for impact with a low metallic strike and dust. Without armour, hard landings cost health and trigger a physical collapse. The player can supply local voice reactions.
-- First-person suit preview ([TM-017](https://github.com/Bin2hellnbak/Titanium-Man/issues/35)). The faceplate drops over the view, light spreads from the eye slots and the display moves into place. A power gauge joins heading, speed, height above the quay and movement mode. Opening the mask or switching the HUD off with F2 or D-pad down breaks the image into static and reveals the rigged lining.
-
 ### Added
 
 - Windows packaging checks and a [playtest guide](PLAYTESTING.md) for downloading, reporting bugs and retesting fixes.
@@ -19,6 +12,17 @@ Record changes that matter to players or collaborators. Keep pending entries und
 - Shared development rules for Codex and Claude, with a task board and handover to coordinate ownership across branches (TM-001).
 - A project setup guide, game design questions and a roadmap for the first decisions (TM-001).
 - Git exclusions for common local environment files and private keys.
+
+## v0.1.8 · 31 December 2026
+
+- Powered flight transitions from upright lift to forward cruise. The suit banks through turns, the view widens with speed, and jets follow the palms and boots (TM-015).
+
+- [Helmet exterior](https://github.com/Bin2hellnbak/Titanium-Man/issues/43) restores the earlier eye light, gold reflections, temple and chin finish. The raised liner and projection remain inside the plate.
+
+- [Quieter joint drives and visor scan](https://github.com/Bin2hellnbak/Titanium-Man/issues/41) replace the noisy servo layer with deeper motors. A body thump accompanies a hard unprotected fall. The refined faceplate and visor include periodic terrain sweeps. The left silhouette shows the weakest area inside the powered mask. Both views use the same physically detailed plate lining. The on-foot health gauge follows the supplied HUD icon and fills from its flat tip to its upper edges.
+- [Movement and damage](https://github.com/Bin2hellnbak/Titanium-Man/issues/39) widen the stride, add spatial motors to moving joints and carry speed into the ragdoll. The heart fills vertically. Every damaging fall plays a reaction. Hard suit landings rumble the camera, sound heavier and damage specific parts on the integrity display.
+- [High falls](https://github.com/Bin2hellnbak/Titanium-Man/issues/37) blend into freefall. Armour braces for impact with a low metallic strike and dust. Without armour, hard landings cost health and trigger a physical collapse. The player can supply local voice reactions.
+- First-person suit preview ([TM-017](https://github.com/Bin2hellnbak/Titanium-Man/issues/35)). The faceplate drops over the view, light spreads from the eye slots and the display moves into place. A power gauge joins heading, speed, height above the quay and movement mode. Opening the mask or switching the HUD off with F2 or D-pad down breaks the image into static and reveals the rigged lining.
 
 ## v0.1.7 · 31 December 2026
 

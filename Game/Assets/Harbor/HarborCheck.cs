@@ -409,17 +409,33 @@ namespace Titanium.Harbor
             if (!suit.Equipped) suit.Toggle();
             p.ToggleFlight();
             Expect(p.Flying, "suit flight engages");
+            if (p.FirstPerson) p.ToggleView();
             Vector3 flightStart = p.transform.position;
             for (int i=0;i<90;i++) p.Simulate(Vector2.up,false,false,1/60f,true,false);
             Expect(p.Flying && p.transform.position.y > flightStart.y + 1.2f &&
                 p.transform.position.z > flightStart.z + .5f, "powered climb and forward flight");
+            Expect(p.Rig.FlightBlend > .99f && joints[0].up.z > .3f, "lean into cruise");
+            Expect(joints[4].forward.z > .75f && joints[11].position.z < joints[0].position.z,
+                "head faces the course and boots trail behind");
+            p.RestoreView();
+            var plume = skin.transform.Find("Suit exhaust").GetComponent<MeshRenderer>();
+            Expect(plume.enabled && p.View.fieldOfView > 59, "cruise exhaust and camera");
+            p.ToggleView();
+            p.RestoreView();
+            Expect(!plume.enabled, "no exhaust in first person");
+            p.ToggleView();
+            p.RestoreView();
             Vector3 bankStart = p.transform.position;
             for (int i=0;i<45;i++) p.Simulate(Vector2.right,true,false,1/60f,false,false);
             Expect(p.Flying && p.transform.position.x > bankStart.x + .25f, "lateral flight steering");
+            Expect(Mathf.DeltaAngle(0, joints[0].localRotation.eulerAngles.z) < -5, "right turn banks suit");
             for (int i=0;i<120;i++) p.Simulate(Vector2.zero,false,false,1/60f,false,false);
             Expect(Mathf.Abs(p.transform.position.y - (bankStart.y + 1.2f)) < 8f, "stabilised flight drift");
             p.ToggleFlight();
             Expect(!p.Flying, "flight disengages");
+            for(int i=0;i<150;i++) p.Simulate(Vector2.zero,false,false,1/60f);
+            p.RestoreView();
+            Expect(p.Rig.FlightBlend == 0 && !plume.enabled && p.Body.isGrounded, "touchdown clears pose and thrust");
             suit.Toggle();
             p.ToggleFlight();
             Expect(!p.Flying, "flight blocked without suit");

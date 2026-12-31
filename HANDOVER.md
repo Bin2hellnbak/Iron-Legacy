@@ -6,7 +6,11 @@
 
 Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) and open pull requests with [TASKS.md](TASKS.md). Both developers can play without Unity. Only the machine exporting the game needs the editor.
 
-## Current test build
+## Current test build · v0.1.8
+
+[TM-015](https://github.com/Bin2hellnbak/Titanium-Man/issues/31) · gider44p2 on `feat/tm-015-flight-pose`. The new pose blends over jump animation after foot placement. Check a vertical launch, forward acceleration and a bank in both directions. Switch views during flight, return to third person and land. On foot, check that the suit stops emitting jets and jumps still tuck. The movement controls and save formats are unchanged.
+
+## Previous eye animation build
 
 **[v0.1.7](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.7) · [TM-016](https://github.com/Bin2hellnbak/Titanium-Man/issues/32)**. Bin2hellnbak (Codex) on `feat/tm-016-eyes`. Retest both outfits, the helmet in motion and the paused portrait. The [live devlog](CHANGELOG.md#live-devlog) covers the new glance and blink behaviour. See #32 for timing and download evidence. Keep flight animation changes with the owner of #31.
 
