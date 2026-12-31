@@ -1,0 +1,140 @@
+using UnityEngine;
+
+namespace Titanium.Harbor
+{
+    internal sealed class FallSequence
+    {
+        readonly HarborWalk player;
+        readonly FallPose pose;
+        readonly LandingRagdoll ragdoll;
+        readonly ImpactVoice voice;
+        readonly MetalImpact impact;
+        readonly BodyImpact body;
+        float landingSpeed;
+        internal int BodyHits { get; private set; }
+        internal readonly LandingHealth Health=new();
+        internal readonly SuitHealth Suit=new();
+        float shock;
+
+        // Damped suspension kick. Apply to the lens only, never to aiming or the camera boom.
+        internal Vector3 Rumble
+        {
+            get
+            {
+                if(!Locked || !armour || elapsed>=.39f) return Vector3.zero;
+                float t=elapsed;
+                float envelope=shock*Mathf.Exp(-7.8f*t)*(1-Ease(.28f,.39f,t));
+                return envelope*new Vector3(1.05f*Mathf.Cos(53*t)+.23f*Mathf.Sin(91*t),
+                    .19f*Mathf.Sin(63*t),.41f*Mathf.Sin(46*t));
+            }
+        }
+        internal bool Locked { get; private set; }
+        internal bool Dead => Health.Value==0;
+        internal float Dive { get; private set; }
+        internal float Brace { get; private set; }
+        bool armour;
+        float elapsed,airTime;
+        internal FallSequence(HarborWalk owner)
+        {
+            player=owner;
+            pose=new FallPose(owner.Rig.Bones);
+            ragdoll=new LandingRagdoll(owner.Rig.Bones);
+            if(!owner.Testing)
+            {
+                voice=owner.gameObject.AddComponent<ImpactVoice>();
+                impact=owner.gameObject.AddComponent<MetalImpact>();
+                body=owner.gameObject.AddComponent<BodyImpact>();
+            }
+        }
+
+        internal void Reset()
+        {
+            ragdoll.Release();
+            Health.Reset();
+            Suit.Reset();
+            shock=landingSpeed=0;
+            BodyHits=0;
+            elapsed=airTime=Dive=Brace=0;
+            Locked=false;
+        }
+
+        static float Ease(float a,float b,float t) =>
+            Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
+
+        internal void Track(Vector3 before,float vertical,float dt)
+        {
+            var pos=player.transform.position;
+            bool grounded=player.Body.isGrounded;
+            armour=player.Rig.Outfit.Equipped;
+            int damage=Health.Move(before.y,pos.y,vertical,grounded,armour);
+            airTime+=dt;
+            float seconds=2;
+            if(vertical<-6 && Physics.Raycast(pos+Vector3.up*.2f,Vector3.down,
+               out var floor,18,1,QueryTriggerInteraction.Ignore))
+                seconds=Mathf.Max(0,floor.distance-.2f)/-vertical;
+            float drop=Health.Drop;
+            float prepare=armour ? Ease(2.6f,5,drop)*Ease(7,11,-vertical)*(1-Ease(.07f,.44f,seconds)) : 0;
+            float dive=Ease(3.6f,8,drop)*Ease(9,15,-vertical);
+            Dive=Mathf.MoveTowards(Dive,dive,dt*3.8f);
+            Brace=Mathf.MoveTowards(Brace,prepare,dt*6);
+            pose.Dive(Dive,airTime);
+            pose.Brace(Brace,.22f);
+            if(!grounded) return;
+            if(damage>0 || (armour && drop>=5 && vertical<-9))
+            {
+                Locked=true;
+                elapsed=0;
+                if(armour)
+                {
+                    pose.Brace(1,.48f);
+                    float force=Mathf.InverseLerp(10,28,-vertical);
+                    shock=Mathf.Lerp(.42f,1,force);
+                    Suit.Land(-vertical);
+                    impact?.Strike(pos,force);
+                }
+                else
+                {
+                    var incoming=(pos-before)/Mathf.Max(.0001f,dt);
+                    incoming.y=vertical;
+                    float used=Mathf.Max(0,before.y-pos.y)/-vertical;
+                    landingSpeed=-vertical;
+                    ragdoll.Begin(incoming);
+                    ragdoll.Pose(Mathf.Max(0,dt-used),1);
+                    Contact();
+                    voice?.ReactToFall(damage);
+                }
+            }
+            airTime=Dive=Brace=0;
+        }
+
+        void Contact()
+        {
+            if(landingSpeed<=0 || !ragdoll.Touching) return;
+            body?.Strike(ragdoll.Contact,landingSpeed);
+            landingSpeed=0;
+            BodyHits++;
+        }
+
+        // Only movement is held during contact. Looking, pausing and manual
+        // respawn remain available. A lethal fall never plays the get-up.
+        internal void Recover(float dt)
+        {
+            elapsed+=dt;
+            player.Rig.Animate(Vector3.zero,true,0,dt,player.Heading,0,0);
+            if(armour)
+            {
+                float load=.48f+.52f*Ease(0,.115f,elapsed)-.30f*Ease(.25f,.63f,elapsed);
+                pose.Brace(1-Ease(.38f,1.03f,elapsed),load);
+                Locked=elapsed<1.03f;
+            }
+            else
+            {
+                if(!Dead) pose.Brace(1-Ease(1.19f,1.8f,elapsed),.84f,true);
+                ragdoll.Pose(dt,Dead ? 1 : 1-Ease(.68f,1.28f,elapsed));
+                Contact();
+                if(Dead && elapsed>=2.65f) player.Respawn();
+                else Locked=Dead || elapsed<1.8f;
+            }
+        }
+    }
+}

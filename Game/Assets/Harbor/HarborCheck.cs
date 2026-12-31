@@ -139,6 +139,16 @@ namespace Titanium.Harbor
             if (graphics) Expect(skin.sharedMaterial.GetTexture("_Plate").width==4096 &&
                 skin.sharedMaterial.GetTexture("_Relief").width==4096,"4K armour textures");
             var visor = p.Rig.Visor;
+            foreach (int hz in new[]{30,60,120}) Expect(VisorCheck.Cycle(hz),"visor timeline "+hz);
+            Expect(VisorCheck.Battery(),"battery discharge, reserve, pause and recharge");
+            Expect(VisorCheck.Lining(suit.Plates),"original moving faceplate, tags and bind coordinates");
+            Expect(skin.sharedMaterial==suit.Finish && skin.sharedMesh==suit.Plates,"same visor mesh and material");
+            var sweep=Resources.Load<Shader>("Harbor/TerrainPulse");
+            Expect(sweep && (!graphics || sweep.isSupported) && VisorCheck.Terrain(),"terrain scan and 18-plate projection");
+            var glass=Resources.Load<Shader>("Harbor/VisorGlass");
+            Expect(glass && (!graphics || glass.isSupported),"visor projection shader");
+            var display=p.GetComponent<HarborMenu>().Helmet;
+            Expect(!display.Visible,"no projection in external camera");
             Transform panel = skin.bones[21];
             Vector3 shutPosition = panel.localPosition;
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.W,Key.H));
@@ -179,12 +189,23 @@ namespace Titanium.Harbor
             yield return null;
             yield return null;
             Expect(p.FirstPerson,"camera switch");
+            Expect(display.Visible,"sealed first person projection");
             Expect(EyeCheck.Visible(skin,false),"no eyes in first person");
+            InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.DpadDown));
+            yield return null;
+            yield return null;
+            Expect(!display.Powered && display.Visible && !visor.Open,"controller display off, seal intact");
+            InputSystem.QueueStateEvent(pad,new GamepadState());
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.F2));
+            yield return null;
+            yield return null;
+            Expect(display.Powered && !visor.Open,"keyboard restarts display");
             p.ChangeVisor();
             visor.Advance(.4f);
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));
             yield return null;
             yield return null;
+            Expect(!display.Visible,"drop projection on removal");
             Expect(!suit.Equipped && !visor.Open && !visor.Moving && skin.sharedMesh==mesh &&
                 skin.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly,"unequip in first person");
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.Start));
@@ -353,6 +374,17 @@ namespace Titanium.Harbor
                     if (next==Vector2.down) Expect(delta.z<-.2f,"push off after pivot "+sample);
                     if (next==Vector2.right) Expect(delta.x>1.2f,"sharp turn "+sample);
                 }
+            }
+            Expect(LandingCheck.Voice(),"fall voice selection and motor pitch");
+            Expect(LandingCheck.Gauge(),"hud-05 outline and vertical fill");
+            Expect(LandingCheck.Parts(),"independent armour zones");
+            Expect(LandingCheck.Stride(p,false) && LandingCheck.Stride(p,true),"walking and sprint clearance");
+            foreach (int hz in new[]{30,60,120})
+            {
+                Expect(LandingCheck.Drop(p,3,hz,false),"short drop "+hz);
+                Expect(LandingCheck.Drop(p,9,hz,false),"surviving fall "+hz);
+                Expect(LandingCheck.Drop(p,19,hz,false),"fatal fall and return "+hz);
+                Expect(LandingCheck.Drop(p,12,hz,true),"armoured landing "+hz);
             }
             var baked=new Mesh();
             var shell=skin.sharedMesh.GetTriangles(0);

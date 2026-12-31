@@ -17,6 +17,9 @@ namespace Titanium.Harbor
         public CharacterController Body { get; private set; }
         public Camera View { get; private set; }
         public WalkerRig Rig { get; private set; }
+        internal Transform Quay { get; private set; }
+        internal FallSequence Falls { get; private set; }
+        internal LandingHealth Health => Falls.Health;
         public bool UsingPad { get; private set; }
         public UpdateNotice Updater { get; private set; }
         public string Notice { get; private set; }
@@ -33,6 +36,7 @@ namespace Titanium.Harbor
         float flightBank;
         Vector3 flightVelocity;
         public bool Flying => flying;
+        internal float MeasuredSpeed { get; private set; }
         public float Heading => heading;
         bool sprinting, focused = true;
         HarborMenu menu;
@@ -53,7 +57,7 @@ namespace Titanium.Harbor
                 pipeline.msaaSampleCount = 4;
             View.nearClipPlane = .035f;
             View.farClipPlane = 1450;
-            HarborMap.Create();
+            Quay=HarborMap.Create();
             gameObject.layer = 2;
             Body = gameObject.AddComponent<CharacterController>();
             Body.height = 1.91f;
@@ -64,6 +68,7 @@ namespace Titanium.Harbor
             Body.slopeLimit = 48;
             Body.minMoveDistance = 0;
             Rig = new WalkerRig(transform, Testing);
+            Falls = new FallSequence(this);
             menu = gameObject.AddComponent<HarborMenu>();
             Title=new MainMenu(this,menu);
             Respawn();
@@ -72,6 +77,7 @@ namespace Titanium.Harbor
             else
             {
                 sound = gameObject.AddComponent<HarborAudio>();
+                gameObject.AddComponent<LimbDrives>();
                 Updater = new UpdateNotice(message => Notice = message);
                 Updater.Check(version);
             }
@@ -79,7 +85,9 @@ namespace Titanium.Harbor
 
         public void Respawn()
         {
+            Falls.Reset();
             Body.enabled = false;
+            MeasuredSpeed = 0;
             transform.position = Spawn;
             Body.enabled = true;
             velocity = Vector3.zero;
@@ -143,6 +151,7 @@ namespace Titanium.Harbor
 
         public void ChangeOutfit()
         {
+            if (Falls.Locked) return;
             sound?.StopServo();
             Rig.Outfit.Toggle();
             if (!Rig.Outfit.Equipped) { Rig.HideThrust(); flying = false; flightVelocity = Vector3.zero; flightBank = 0; }
@@ -151,7 +160,7 @@ namespace Titanium.Harbor
 
         public void ToggleFlight()
         {
-            if (!Rig.Outfit.Equipped) return;
+            if (!Rig.Outfit.Equipped || Falls.Locked) return;
             flying = !flying;
             if (flying)
             {
@@ -208,15 +217,18 @@ namespace Titanium.Harbor
                 if (shell || trim)
                 {
                     suit.Paint(suit.Shell + (shell ? 1 : 0), suit.Trim + (trim ? 1 : 0));
-                    menu.ShowFinish();
+                    menu.ShowFinish(true);
                 }
             }
             if (Paused) { menu.Navigate(kb, pad); return; }
+            if (FirstPerson && suit.Equipped && !Rig.Visor.Open &&
+                (kb?.f2Key.wasPressedThisFrame == true || pad?.dpad.down.wasPressedThisFrame == true))
+                menu.Helmet.Toggle();
             if (kb?.vKey.wasPressedThisFrame == true || pad?.buttonNorth.wasPressedThisFrame == true) ToggleView();
             if (kb?.fKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true) ToggleFlight();
             if (kb?.rKey.wasPressedThisFrame == true || pad?.selectButton.wasPressedThisFrame == true)
             { Respawn(); return; }
-            if (kb?.f1Key.wasPressedThisFrame == true || pad?.dpad.up.wasPressedThisFrame == true) menu.Hints();
+            if (kb?.f1Key.wasPressedThisFrame == true || pad?.dpad.up.wasPressedThisFrame == true) menu.Hints(true);
             Vector2 keys = Vector2.zero;
             if (kb != null)
             {
@@ -293,9 +305,19 @@ namespace Titanium.Harbor
 
         public void Simulate(Vector2 input, bool fast, bool jump, float dt, bool thrust = false, bool descend = false)
         {
+            if (Falls.Locked)
+            {
+                velocity=Vector3.zero;
+                vertical=buffered=grace=MeasuredSpeed=bob=0;
+                Falls.Recover(dt);
+                return;
+            }
             if (flying && Rig.Outfit.Equipped)
             {
+                Vector3 start=transform.position;
+                float descent=flightVelocity.y;
                 SimulateFlight(input, fast, thrust, descend, dt);
+                Falls.Track(start,descent,dt);
                 return;
             }
             bool landed = Body.isGrounded;
@@ -316,18 +338,20 @@ namespace Titanium.Harbor
             if (transform.position.y < -3.7f) { Respawn(); return; }
             Vector3 motion = transform.position - before;
             motion.y = 0;
+            MeasuredSpeed = motion.magnitude / dt;
             float speed = motion.magnitude / dt;
             // Do not bank unused speed while pressing into a wall.
             if (Body.isGrounded && (hit & CollisionFlags.Sides) != 0 && speed < velocity.magnitude)
                 velocity = motion / dt;
             Rig.Animate(motion / dt, Body.isGrounded, vertical, dt, heading, turnRate, braking);
-            if (Body.isGrounded && !landed && vertical < -5)
+            Falls.Track(before,vertical,dt);
+            if (Body.isGrounded && !landed && vertical < -5 && !Falls.Locked)
             {
                 var leftHeel = Rig.Heel(0);
                 var rightHeel = Rig.Heel(1);
                 sound?.Step(leftHeel.y < rightHeel.y ? leftHeel : rightHeel, 1, true, Rig.Outfit.Equipped);
             }
-            else if (Rig.Contact>=0)
+            else if (!Falls.Locked && Rig.Contact>=0)
                 sound?.Step(Rig.Heel(Rig.Contact), Mathf.Clamp01(speed / 5.65f), false, Rig.Outfit.Equipped);
             bob = Mathf.Lerp(bob, Mathf.Sin(Rig.Stride * 2 * Mathf.PI) * .012f * Mathf.Clamp01(speed / 2), dt * 14);
         }
@@ -361,6 +385,7 @@ namespace Titanium.Harbor
             if (transform.position.y < -3.7f) { Respawn(); return; }
             velocity = new Vector3(flightVelocity.x, 0, flightVelocity.z);
             Vector3 motion = (transform.position - before) / dt;
+            MeasuredSpeed = motion.magnitude;
             float targetHeading = motion.sqrMagnitude > .4f ? Mathf.Atan2(motion.x, motion.z) * Mathf.Rad2Deg : heading;
             float yawError = Mathf.DeltaAngle(heading, targetHeading);
             heading = Mathf.Repeat(heading + Mathf.Clamp(yawError, -150 * dt, 150 * dt), 360);
@@ -407,6 +432,11 @@ namespace Titanium.Harbor
             Quaternion rot = Quaternion.Euler(pitch, Yaw, flying ? -flightBank * .42f : 0);
             View.fieldOfView = FirstPerson ? 73 : 59 + 7 * Rig.Cruise;
             Vector3 focus = transform.position + Vector3.up * (FirstPerson ? 1.74f + bob : 1.36f);
+            if (Falls.Locked || Falls.Dive>0 || Falls.Brace>0)
+            {
+                float head=Rig.Visor.Head.position.y-transform.position.y;
+                focus.y=transform.position.y+(FirstPerson ? Mathf.Max(.33f,head+.08f) : Mathf.Clamp(head+.24f,.72f,1.36f));
+            }
             if (!FirstPerson)
             {
                 Vector3 boom = rot * new Vector3(.42f, 0, -3.65f);
@@ -417,6 +447,8 @@ namespace Titanium.Harbor
                 focus += boom.normalized * distance;
                 Rig.Show(distance > .52f);
             }
+            var kick=Falls.Rumble;
+            if (kick.sqrMagnitude>0) rot*=Quaternion.Euler(kick*(FirstPerson ? .68f : 1));
             View.transform.SetPositionAndRotation(focus, rot);
             if (!Paused) Rig.DrawThrust(View.transform);
         }

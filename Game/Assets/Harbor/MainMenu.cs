@@ -149,6 +149,7 @@ namespace Titanium.Harbor
             {"Switch camera","V","Y / Triangle"},
             {"Equip armour","T","X / Square"},
             {"Toggle faceplate","H","RB / R1"},
+            {"Helmet display","F2","D-pad down"},
             {"Shell / trim","C / G","D-pad right / left"},
             {"Reset position","R","View / Share"},
             {"Pause","Esc","Menu / Options"},
@@ -177,7 +178,7 @@ namespace Titanium.Harbor
                 Text(x+i*176,y+60,i==0?"ACTION":i==1?"KEYBOARD":"GAMEPAD",14,gold,true);
             for(int i=0;i<bindings.GetLength(0);i++)
             {
-                float top=y+96+i*35;
+                float top=y+96+i*32;
                 Bar(new Rect(x,top-3,520,1),new Color(1,1,1,.12f));
                 for(int col=0;col<3;col++)
                     Text(x+176*col,top,bindings[i,col],16,col==0?Color.white:soft,col==0);

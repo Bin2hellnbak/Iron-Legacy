@@ -8,9 +8,9 @@ We are using **Unity 6 and C#** to build a standalone game for **Windows 10 and 
 
 ## Play on Windows
 
-**[Download the 3D Windows prototype](https://github.com/Bin2hellnbak/Titanium-Man/releases/download/v0.1.8/TitaniumMan-Win64-v0.1.8.zip)**. Right-click the ZIP, choose **Extract All** and open **TitaniumMan.exe** in the extracted folder. Keep all the files together. You can play without a GitHub account, Unity or Git.
+**[Download the 3D Windows prototype](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.8)**. Under Assets, download the ZIP starting with `TitaniumMan-Win64-`. Right-click the ZIP, choose **Extract All** and open **TitaniumMan.exe** in the extracted folder. Keep all the files together. You can play without a GitHub account, Unity or Git.
 
-Select **Play** with the mouse, Enter or A / Cross. The **Controls** page lists both input schemes. Walk with **WASD** or the **left stick**. Look with the mouse or right stick. Press **V** or **Y / Triangle** to change camera. Equip the metallic suit with **T** or **X / Square** and pause to choose colours. Use **H** or **RB / R1** to raise the faceplate. With the suit on, press **F** or **B / Circle** and hold **Space** or **A / Cross** to lift off. **F11** toggles native fullscreen. Both testers should see `v0.1.8` on the title screen and in the pause menu. See [Playtesting](PLAYTESTING.md) for controls, smaller updates, the previous trial and bug reports.
+Select **Play** with the mouse, Enter or A / Cross. The **Controls** page lists both input schemes. Walk with **WASD** or the **left stick**. Look with the mouse or right stick. Press **V** or **Y / Triangle** to change camera. Equip the metallic suit with **T** or **X / Square** and pause to choose colours. Use **H** or **RB / R1** to raise the faceplate. With the suit on, press **F** or **B / Circle** and hold **Space** or **A / Cross** to lift off. **F11** toggles native fullscreen. For v0.1.8, compare the build ID on the title screen with the first line of `VERSION.txt`. See [Playtesting](PLAYTESTING.md) for controls, smaller updates, the previous trial and bug reports.
 
 Starting with v0.1.2, pause and choose **Update & restart** when a newer release is available. Older builds need [one last manual update](PLAYTESTING.md#update-without-losing-your-record).
 

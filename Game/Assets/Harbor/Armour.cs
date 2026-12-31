@@ -17,7 +17,9 @@ namespace Titanium.Harbor
         };
         readonly SkinnedMeshRenderer skin;
         readonly Mesh street, plates;
+        internal Mesh Plates => plates;
         readonly Material metal;
+        internal Material Finish => metal;
         readonly Material[] streetMaterials, suitMaterials;
         readonly Faceplate visor;
         readonly string preferences;

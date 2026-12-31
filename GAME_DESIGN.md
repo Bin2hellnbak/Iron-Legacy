@@ -36,3 +36,23 @@ The director requested [a main menu and corrected helmet](https://github.com/Bin
 For [TM-014](https://github.com/Bin2hellnbak/Titanium-Man/issues/29), the director asked for less coasting with a weighty turn. Brake sideways motion independently of body rotation. Keep the momentum of the suit flight added in [#27](https://github.com/Bin2hellnbak/Titanium-Man/pull/27). The raised plate should stop just above the eyes. Use machined panel edges, graphite, exposed alloy and routed cables on the existing surfaces. Preserve both paint choices.
 
 For [TM-016](https://github.com/Bin2hellnbak/Titanium-Man/issues/32), the director asked for eyes that can look around and natural blinks. Use coordinated gaze with occasional glances and a quicker close than release. Keep the character’s original head shape in both outfits. The eyes remain active in the paused outfit preview.
+
+For [TM-017](https://github.com/Bin2hellnbak/Titanium-Man/issues/35), the director requested a quick first-person helmet startup. Let the physical faceplate seal before the two blue projections meet. Assemble the readouts near the centre, then move them to the edges so the middle of the view stays clear. Use actual movement and camera values. Keep controls available throughout.
+
+When power cuts out, the display briefly breaks up over the real hinged plate. A manual display switch lets players look through the lenses. As a first tuning pass, each session starts full and lasts 24 hours on foot or 12 in flight. Removing the suit recharges it in two hours of active play. Pausing freezes the gauge. An empty battery cuts the projection and keeps flight and visor controls available for a safe return.
+
+## High falls
+
+[TM-018](https://github.com/Bin2hellnbak/Titanium-Man/issues/37) adds freefall and separate landing responses at the director's request. The first tuning pass measures lost height since the apex. Ordinary jumps and drops of up to four metres are safe. Unprotected hard falls cost eight health per additional metre from a pool of 100. Show the remaining fraction in a white heart outside the suit. The fill rises from the bottom. Damage persists across outfit changes. Survivors get back up after the ragdoll settles. Lethal falls end with a short pause and a fresh spawn at the quay. Resetting restores health.
+
+Use the director's `hud-05.svg` outline outside the suit. The white gauge fills vertically through a fixed angular heart. Half health puts the horizontal edge at the centre. Leave a dark line between the fill and the white frame to keep full health readable in daylight.
+
+The suit protects its wearer, hides the heart and braces for a three-point landing before a hard impact. The impact rings out against the surface and kicks up dust. Holding altitude and normal powered touchdowns should keep their existing feel.
+
+[TM-019](https://github.com/Bin2hellnbak/Titanium-Man/issues/39) carries the falling pose and velocity into the collapse. Every fall that costs pilot health triggers a reaction. Keep this rule local to falling. The suit takes damage independently in 18 zones. A hard landing sends load into the boots and shins, reaching the thighs on larger hits. Brief lens vibration and a heavier metallic impact scale with speed. Show armour integrity exclusively in the powered first-person visor. Place one silhouette on the left and only label its weakest area when damaged. Only respawning or starting fresh restores the plates. No movement penalties are attached to plate damage in this pass.
+
+Keep foot tracks separate in both outfits. Use a stronger arm swing, forward lean and restrained hip roll at sprint speed. The 12 joint drives in the suit follow local movement. Fast swings raise pitch. Let the motors settle quietly between movements.
+
+The director wants the original exterior of the faceplate preserved. For [TM-021](https://github.com/Bin2hellnbak/Titanium-Man/issues/43), use the exterior shading at `3aa3251` as the baseline. Keep the extra depth and hardware on the inner surface.
+
+[TM-020](https://github.com/Bin2hellnbak/Titanium-Man/issues/41) uses low shaft and gear harmonics for the limb drives. The first joint to reach the ground in an unarmoured collapse triggers a single body thump. Keep the voice separate. The sealed visor projects fine scales, a model-derived suit diagram and a terrain pulse. The pulse samples the actual map surfaces out to 340 metres every 16 seconds. The view returns to the unlit faceplate when powered down. Both perspectives use the same armour mesh, hinge, material and lining. Build relief into the inward face of the plate so the carrier rails and nose brace follow it as it opens.
