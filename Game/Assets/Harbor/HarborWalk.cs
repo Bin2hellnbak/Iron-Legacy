@@ -17,6 +17,7 @@ namespace Titanium.Harbor
         public CharacterController Body { get; private set; }
         public Camera View { get; private set; }
         public WalkerRig Rig { get; private set; }
+        internal HarborClock Clock { get; private set; }
         internal Transform Quay { get; private set; }
         internal FallSequence Falls { get; private set; }
         internal LandingHealth Health => Falls.Health;
@@ -57,7 +58,8 @@ namespace Titanium.Harbor
                 pipeline.msaaSampleCount = 4;
             View.nearClipPlane = .035f;
             View.farClipPlane = 1450;
-            Quay=HarborMap.Create();
+            Quay=HarborMap.Create(out var clock);
+            Clock=clock;
             gameObject.layer = 2;
             Body = gameObject.AddComponent<CharacterController>();
             Body.height = 1.91f;
@@ -111,7 +113,11 @@ namespace Titanium.Harbor
             if (!value && Body && !Testing && Title?.Visible!=true) Pause(true);
         }
 
-        void OnDestroy() => Rig?.ReleaseThrust();
+        void OnDestroy()
+        {
+            Clock?.Release();
+            Rig?.ReleaseThrust();
+        }
 
         void OnDisable()
         {
@@ -221,6 +227,7 @@ namespace Titanium.Harbor
                 }
             }
             if (Paused) { menu.Navigate(kb, pad); return; }
+            Clock.Advance(dt);
             if (FirstPerson && suit.Equipped && !Rig.Visor.Open &&
                 (kb?.f2Key.wasPressedThisFrame == true || pad?.dpad.down.wasPressedThisFrame == true))
                 menu.Helmet.Toggle();
@@ -450,6 +457,7 @@ namespace Titanium.Harbor
             var kick=Falls.Rumble;
             if (kick.sqrMagnitude>0) rot*=Quaternion.Euler(kick*(FirstPerson ? .68f : 1));
             View.transform.SetPositionAndRotation(focus, rot);
+            Clock.Illuminate(Rig);
             if (!Paused) Rig.DrawThrust(View.transform);
         }
     }

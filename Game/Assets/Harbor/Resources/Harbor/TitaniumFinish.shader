@@ -33,6 +33,8 @@ SubShader {
             float4 _EyeView, _Optics;
         CBUFFER_END
 
+        float4 _QuayCycle;
+
         struct Varyings {
             float4 position : SV_POSITION;
             float2 uv : TEXCOORD0;
@@ -114,6 +116,7 @@ SubShader {
 
         half3 machined(float3 p, half3 colour, half3 sky, float pixel, bool mask, bool fixedCap) {
             float x = abs(p.x-2.7);
+            half night = _QuayCycle.z * (1-_Portrait);
             if (mask) {
                 // The inset light and its alloy bezel share one mirrored contour.
                 float y;
@@ -121,7 +124,9 @@ SubShader {
                 half glass = 1-smoothstep(-pixel,pixel,opening);
                 half3 lens = lerp(half3(.22,.91,1.58),half3(.85,1.9,2.5),saturate(.9-y*.16));
                 colour = groove(colour,opening-1.65,1.55,pixel,sky);
+                lens += half3(3.8,22,39)*night;
                 colour = lerp(colour,lens,glass);
+                colour += half3(.014,.45,1.04)*night*exp2(-.115*abs(opening));
                 float cheek = x-(44+.42*(p.y-1660));
                 float fade = smoothstep(1652,1660,p.y)*(1-smoothstep(1715,1724,p.y));
                 colour = lerp(colour,groove(colour,cheek,.74,pixel,sky),fade);
@@ -151,7 +156,23 @@ SubShader {
                 colour *= 1-.5*ribs*lineMask(r-45,1.9,pixel);
                 half3 lens = lerp(half3(.86,1.7,2.44),half3(.34,1.08,1.68),saturate(r/38));
                 lens *= 1-.12*lineMask(r-33,.49,pixel);
+                lens += half3(2.3,13,25)*night*(1-.32*saturate(r/38));
                 colour = lerp(colour,lens,1-smoothstep(38-pixel,38+pixel,r));
+                colour += half3(.019,.30,.78)*night*exp2(-.051*abs(r-38));
+            }
+            // Recessed emitters stay on the original skinned surface even when
+            // the gloves open and the flight layer rotates the entire limb.
+            if (night > 0 && (p.y < 66 || (x > 225 && p.y > 836 && p.y < 962))) {
+                float2 palm = float2(abs(p.x)-275,p.z-65);
+                float face = dot(palm,float2(.951,.309));
+                float2 port = float2(dot(palm,float2(-.309,.951)),p.y-(p.x<0 ? 905 : 891));
+                float2 sole = float2(abs(p.x)-188,p.z-12);
+                float palmDisc = max(length(port)-21,face-33);
+                float bootDisc = max(length(sole)-37,p.y-31);
+                float heel = max(length(float2((abs(p.x)-181)*.54,p.y-36))-7,p.z+135);
+                float edge = min(palmDisc,min(bootDisc,heel));
+                half led = 1-smoothstep(-pixel,pixel,edge);
+                colour += night*(half3(1.7,13,23)*led + half3(.016,.36,.97)*exp2(-.14*abs(edge)));
             }
             // A fine brushed finish disappears once the grain is subpixel.
             float grain = sin(4.6*p.y+.75*p.z+.24*x)*sin(.64*x+.35*p.y);
@@ -214,6 +235,8 @@ SubShader {
             half edge = Pow4(1-ndv)*(1-ndv);
             half3 fresnel = lerp(spec,half3(.97,.98,1),edge);
             half3 sky = environment(reflect(-v,n),rough);
+            half dark = _QuayCycle.x * (1-_Portrait);
+            sky *= lerp(half3(1,1,1), half3(.047,.094,.196),dark);
             half3 ambient = paint*(.119+.064*n.y) + sky*(fresnel + .033 + .105*edge);
             half3 direct = sun.color*sun.shadowAttenuation*ndl*
                 (paint*(.16+.11*(1-metal)) + (spec+.15)*lobe);
@@ -244,7 +267,7 @@ SubShader {
                 }
                 return half4(liningColour,1);
             }
-            half3 colour = (ambient+direct)*orm.r + glow;
+            half3 colour = (ambient*lerp(1,.44,dark)+direct)*orm.r + glow;
             half inset = jointInset(mm);
             if (inset > 0) {
                 float2 jointUV = float2(x+.68*mm.z,mm.y);

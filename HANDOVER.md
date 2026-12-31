@@ -8,7 +8,7 @@ Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned iss
 
 ## Current test build · v0.1.9
 
-[TM-022](https://github.com/Bin2hellnbak/Titanium-Man/issues/45) · gider44p2 on `feat/tm-022-vector-jets`. Check [step 12](PLAYTESTING.md#extract-and-play) in third person and from inside the visor. The palm direction uses the glove bind pose. Keep the wrist pivot, glove opening and emitter locations together if the mesh changes.
+[TM-022](https://github.com/Bin2hellnbak/Titanium-Man/issues/45) · gider44p2 on `feat/tm-022-vector-jets`. Check [step 12](PLAYTESTING.md#extract-and-play) in third person and from inside the visor. The palm direction uses the glove bind pose. Keep the wrist pivot, glove opening and emitter locations together if the mesh changes. Check the first sunset after 39 seconds of play, pause through part of the night and verify the suit lights fade again at dawn.
 
 ## Previous flight build · v0.1.8
 

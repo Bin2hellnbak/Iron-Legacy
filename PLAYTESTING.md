@@ -25,6 +25,8 @@
 | Switch helmet display in first person (TM-017 builds) | F2 | D-pad down |
 | Choose a pause option | Mouse or arrows and Enter | D-pad or left stick and A / Cross |
 
+A day lasts eight minutes of active play. Expect the first sunset about 39 seconds after you start. Check the eye lenses, chest circle, palms and boots at night. Pause to hold the sky still and resume to advance it again.
+
 Choose **Play** to start in street clothes. The title shows a preview of the armour in your saved paint. While paused, choose **Main menu** and then **Continue** to return to the same spot in this session. Equip the armour in third person to see the pearl shell and silver trim. You can also click **Equip armour** and either row of colours in the pause menu. The game remembers your colours across launches in `armour.txt` beside the trial record.
 
 Use **Pause → Quit game** to exit. Mobile controls are deferred.

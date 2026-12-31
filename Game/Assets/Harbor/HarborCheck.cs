@@ -233,6 +233,7 @@ namespace Titanium.Harbor
             yield return null;
             InputSystem.QueueStateEvent(keys,new KeyboardState());
             Vector3 frozen=p.transform.position;
+            float pausedTime = p.Clock.Seconds;
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));
             yield return null;
             yield return null;
@@ -251,6 +252,7 @@ namespace Titanium.Harbor
             yield return null;
             yield return null;
             Expect(p.transform.position==frozen,"paused movement");
+            Expect(p.Clock.Seconds==pausedTime,"pause holds the sky");
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.Start));
             yield return null;
             yield return null;
@@ -404,6 +406,21 @@ namespace Titanium.Harbor
             }
             Destroy(baked);
             Expect(stretch < .06f, "armour stretch in sprint and jump");
+            var sky = p.Clock;
+            sky.Advance(HarborClock.Period-sky.Seconds);
+            float afternoon = RenderSettings.sun.intensity;
+            Expect(sky.Night==0 && afternoon>2, "late afternoon start");
+            sky.Advance(39);
+            Expect(sky.Night>0 && sky.Night<1, "gradual sunset");
+            sky.Advance(120);
+            sky.Illuminate(p.Rig);
+            Expect(sky.Night==1 && RenderSettings.sun.intensity<afternoon &&
+                Shader.GetGlobalVector("_QuayCycle").z==1, "moonlight and suit emitters");
+            sky.Advance(120);
+            Expect(sky.Night>0 && sky.Night<1, "gradual sunrise");
+            sky.Advance(HarborClock.Period-279);
+            sky.Illuminate(p.Rig);
+            Expect(sky.Night==0 && Mathf.Abs(RenderSettings.sun.intensity-afternoon)<.001f, "daylight returns");
             // Exercise vertical thrust and both turn directions independently
             // of the frame rate and verify the visible mesh, not just the inputs.
             foreach (int hz in new[]{30,60,120})

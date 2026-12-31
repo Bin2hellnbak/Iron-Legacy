@@ -91,7 +91,7 @@ namespace Titanium.Harbor
                 bool boot = i < 2;
                 int side = i%2, s = side*2-1;
                 var joint = bones[(boot ? 11 : 8)+side*8];
-                var offset = boot ? new Vector3(.009f*s,-.098f,.034f) : new Vector3(.034f*s,-.028f,.005f);
+                var offset = boot ? new Vector3(.010f*s,-.098f,.066f) : new Vector3(.034f*s,s<0 ? -.019f : -.033f,.005f);
                 var nozzle = joint.TransformPoint(offset);
                 var axis = boot ? -joint.up : joint.TransformDirection(FlightPose.PalmNormal(s));
                 var frame = Quaternion.LookRotation(axis, boot ? joint.forward : -joint.up);

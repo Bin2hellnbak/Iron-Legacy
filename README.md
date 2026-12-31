@@ -16,7 +16,7 @@ On v0.1.5 or later, choose **Update & restart** on the main menu. On v0.1.2 thro
 
 ## Live devlog
 
-**31 December 2026 · v0.1.9** — The gloves open as you lift off. The palms and soles face down together, then tilt back as you accelerate. Look for the blue glow on the armour and the changing shape of each flame as you bank. [Share flight feedback](https://github.com/Bin2hellnbak/Titanium-Man/issues/45)
+**31 December 2026 · v0.1.9** — Watch the sun set over North Quay. The suit lights glow at night and the dock lamps light your landing. The gloves open as you lift off. The palms and soles face down together, then tilt back as you accelerate. Look for the blue glow on the armour and the changing shape of each flame as you bank. [Share flight feedback](https://github.com/Bin2hellnbak/Titanium-Man/issues/45)
 
 **31 December 2026 · v0.1.8** — Lift off, accelerate and steer through a turn. The suit leans forward as it picks up speed and the hand and boot jets bank with it. [Share flight feedback](https://github.com/Bin2hellnbak/Titanium-Man/issues/31)
 

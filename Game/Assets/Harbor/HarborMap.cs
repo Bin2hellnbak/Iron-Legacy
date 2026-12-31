@@ -7,11 +7,12 @@ namespace Titanium.Harbor
     public sealed class HarborMap
     {
         readonly Yard y = new();
-        readonly Material iron, white, yellow, rust, cement, navy, glass, steel, orange;
+        readonly Material iron, white, yellow, rust, cement, navy, glass, steel, orange, lamps;
         const string Metal = "rusty_metal_02_diff_1k";
         HarborMap()
         {
             iron=y.Finish("303D46","",.44f,.35f);
+            lamps=y.Finish("F6F2E5");
             white=y.Finish("E2DDD0");
             yellow=y.Finish("FFB928");
             rust=y.Finish("CD7350",Metal);
@@ -22,7 +23,7 @@ namespace Titanium.Harbor
             orange=y.Finish("DF5220","",.39f,.18f);
         }
 
-        public static Transform Create()
+        public static Transform Create(out HarborClock clock)
         {
             var map=new HarborMap();
             map.Surroundings();
@@ -33,6 +34,7 @@ namespace Titanium.Harbor
             map.Crane();
             map.y.Flush();
             Physics.SyncTransforms();
+            clock = new HarborClock(map.y.Root,map.lamps,map.glass);
             return map.y.Root;
         }
 
@@ -125,7 +127,7 @@ namespace Titanium.Harbor
                 y.Beam(iron,new(x,.6f,z),new(x,6.4f,z),.126f,true);
                 y.Beam(iron,new(x,6.32f,z),new(x*.71f,6.8f,z),.11f);
                 y.Box(iron,x*.71f,6.8f,z,.94f,.19f,.55f);
-                y.Box(white,x*.71f,6.69f,z,.83f,.045f,.45f);
+                y.Box(lamps,x*.71f,6.69f,z,.83f,.045f,.45f);
             }
         }
 
