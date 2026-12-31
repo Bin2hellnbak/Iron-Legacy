@@ -116,6 +116,48 @@ namespace Titanium.Harbor
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.W,Key.T));
             yield return null;
             yield return null;
+            var bay=p.Gantry;
+            Expect(bay.Active && !suit.Equipped,"keyboard requests MK3 fitting");
+            int pieces=0;
+            bool locked=false;
+            for(int frame=0;frame<1500 && bay.Active;frame++)
+            {
+                Vector3 from=p.transform.position;
+                bay.Step(1/60f);
+                Expect(Vector3.Distance(from,p.transform.position)<.3f,"continuous gantry walk");
+                if(bay.Count>0)
+                {
+                    pieces=bay.Count;
+                    locked |= bay.Seated==pieces;
+                    Expect(bay.Indices==(int)suit.Plates.GetIndexCount(0),"complete MK3 shell");
+                }
+            }
+            Debug.Log("MK3 panels "+pieces+" at "+p.transform.position+" equipped "+suit.Equipped);
+            Expect(!bay.Active && locked && pieces>=48 && bay.Remaining<.1f,"walk inside and lock each plate");
+            p.ToggleFlight();
+            Expect(p.Flying,"MK3 enables flight after seal");
+            p.ToggleFlight();
+            suit.Toggle();
+            foreach(var start in new[]{new Vector3(21,.05f,-16),new Vector3(-25,.05f,24),
+                new Vector3(14,3.25f,12),new Vector3(-18,.05f,-9),new Vector3(0,.05f,18)})
+            {
+                p.Respawn();
+                p.Body.enabled=false;
+                p.transform.position=start;
+                p.Body.enabled=true;
+                p.ChangeOutfit();
+                for(int i=0;i<850 && bay.Active && bay.Count==0;i++) bay.Step(1/30f);
+                Expect(bay.OnPad && bay.Count==pieces,"bay route from "+start+" ended at "+p.transform.position);
+                p.Pause(true);
+                float progress=bay.Progress;
+                bay.Step(.5f);
+                Expect(bay.Progress==progress,"paused assembly stays put");
+                p.Pause(false);
+                p.ChangeOutfit();
+                Expect(!bay.Active && !suit.Equipped && skin.sharedMesh==mesh,"cancel restores street rig");
+            }
+            suit.Toggle();
+            p.Respawn();
             Expect(suit.Equipped && skin.sharedMesh!=mesh && skin.sharedMesh.bindposes.Length==22 &&
                 skin.sharedMesh.subMeshCount==2 && skin.sharedMesh.GetIndexCount(1)>6000,"armour and bind poses");
             // Compare against the original skin in bind space. Each visible face
@@ -277,8 +319,16 @@ namespace Titanium.Harbor
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));
             yield return null;
             yield return null;
+            Expect(bay.Active && !suit.Equipped && p.Paused,"paused fitting waits for resume");
+            bay.Step(1);
+            Expect(p.transform.position==frozen,"paused approach stays put");
+            p.Pause(false);
+            for(int frame=0;frame<800 && bay.Active;frame++) bay.Step(1/60f,true);
+            p.Respawn();
+            p.Pause(true);
+            frozen=p.transform.position;
             Expect(suit.Equipped && suit.Shell==1 && suit.Trim==2 &&
-                skin.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly,"outfit restored while paused");
+                skin.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly,"controller fit restores first person and colours");
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.DpadRight));
             yield return null;
             yield return null;

@@ -6,6 +6,10 @@
 
 Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) and open pull requests with [TASKS.md](TASKS.md). Both developers can play without Unity. Only the machine exporting the game needs the editor.
 
+## MK3 gantry · TM-027
+
+[Issue #55](https://github.com/Bin2hellnbak/Titanium-Man/issues/55) · gider44p2 on `feat/tm-027-mk3-gantry`. See [step 7](PLAYTESTING.md#extract-and-play). `BayRoute` checks the quay and observation ramp. High roofs require a return to the quay. `Mk3Gantry` owns the approach and fitting clock. `BayPanels` partitions the posed metal submesh in bind space, keeps the pilot’s original face and hands control back to the wearable rig at the seal. Recheck the cut positions if the shell changes. No save migration.
+
 ## Settings and jet colour · TM-026
 
 [Issue #53](https://github.com/Bin2hellnbak/Titanium-Man/issues/53) · Bin2hellnbak on `feat/tm-026-display-and-thrust`. Both menus share SettingsMenu and DisplayOptions. Keep F11 and menu changes on the same path. The Harbor.Display preferences belong to the player and are separate from game files. The smoke run uses an isolated display model. Test both navigation paths and a real relaunch before promotion.

@@ -30,6 +30,7 @@ namespace Titanium.Harbor
         public void Show()
         {
             if (Visible) return;
+            player.Gantry.Cancel();
             var view=player.View;
             world=view.cullingMask;
             clear=view.clearFlags;
@@ -148,7 +149,7 @@ namespace Titanium.Harbor
             {"Run","Shift","RT / L3"},
             {"Jump","Space","A / Cross"},
             {"Switch camera","V","Y / Triangle"},
-            {"Equip armour","T","X / Square"},
+            {"MK3 gantry / remove","T","X / Square"},
             {"Toggle faceplate","H","RB / R1"},
             {"Helmet display","F2","D-pad down"},
             {"Shell / trim","C / G","D-pad right / left"},

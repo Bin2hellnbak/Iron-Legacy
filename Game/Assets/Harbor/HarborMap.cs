@@ -149,8 +149,18 @@ namespace Titanium.Harbor
         {
             y.Section("West warehouse");
             var siding=y.Finish("5B737C","",.44f,.19f);
-            y.Box(siding,-18,4.62f,2,20,9.24f,27,true);
-            y.Box(cement,-18,.56f,2,20.2f,1.12f,27.25f);
+            // Keep the old roof height and outside footprint. Leave a clear
+            // 8.6 m opening under the raised south shutter.
+            y.Box(siding,-18,4.62f,15.35f,20,9.24f,.3f,true);
+            y.Box(siding,-18,6.62f,-11.35f,20,5.24f,.3f,true);
+            y.Block(new(-18,9.12f,2),new(20,.24f,27),Quaternion.identity);
+            for(int s=-1;s<=1;s+=2)
+            {
+                y.Box(siding,-18+s*9.85f,4.62f,2,.3f,9.24f,27,true);
+                y.Box(cement,-18+s*9.85f,.56f,2,.46f,1.12f,27.25f);
+                y.Box(siding,-18+s*7.15f,2,-11.35f,5.7f,4,.3f,true);
+                y.Box(cement,-18+s*7.15f,.56f,-11.42f,5.7f,1.12f,.38f);
+            }
             y.Box(iron,-18,9.29f,2,21,.34f,28);
             y.Box(yellow,-18,9.14f,2,20.96f,.09f,28.04f);
             for(int i=0;i<7;i++)
@@ -168,11 +178,16 @@ namespace Titanium.Harbor
                     y.Box(yellow,-7.55f,4.92f,z+2.21f,.28f,.18f,4.06f);
                 }
             }
-            for(int m=0;m<66;m++) y.Box(siding,-27.87f+m*.30f,5,-11.54f,.10f,8,.13f);
+            for(int m=0;m<66;m++)
+            {
+                bool opening=Abs(-9.87f+m*.3f)<4.34f;
+                y.Box(siding,-27.87f+m*.30f,opening?6.5f:5,-11.54f,.10f,opening?5:8,.13f);
+            }
             y.Box(navy,-18,6.38f,-11.7f,17,3.1f,.21f);
             y.Sign("N O R T H   /   0 7",new(-18,6.42f,-11.83f),1.59f,Color.white);
-            y.Box(iron,-18,2,-11.67f,9,4,.31f,true);
-            for(int i=0;i<18;i++) y.Box(steel,-18,.11f+.217f*i,-11.86f,8.65f,.19f,.13f);
+            y.Box(iron,-18,4.34f,-11.67f,9,.67f,.31f);
+            y.Sign("MK3    /    SERVICE BAY",new(-18,4.34f,-11.86f),.35f,Color.white);
+            ServiceBay.Build(y);
             for(int i=-1;i<=1;i+=2)
             {
                 y.Beam(yellow,new(-18+4.8f*i,0,-12.42f),new(-18+4.8f*i,1.26f,-12.42f),.22f,true);

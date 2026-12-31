@@ -9,7 +9,7 @@ namespace Titanium.Harbor
         {
             const float dt = 1/60f;
             player.Respawn();
-            if (!player.Rig.Outfit.Equipped) player.ChangeOutfit();
+            if (!player.Rig.Outfit.Equipped) player.Rig.Outfit.Toggle();
             var jets = player.GetComponent<ThrusterAudio>();
             var burners = new AudioSource[4];
             var valves = new AudioSource[4];

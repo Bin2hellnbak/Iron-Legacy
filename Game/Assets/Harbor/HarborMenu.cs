@@ -116,7 +116,7 @@ namespace Titanium.Harbor
             Type(new(x+211,132,130,28),Helmet.PowerLabel,15,Color.white,true);
             Rect button = new(x+24,171,294,40);
             Fill(button,new Color(1,1,1,.1f));
-            Type(new(x+39,171,267,40),(pad?"X":"T")+(suit.Equipped?"    Remove armour":"    Equip armour"),17,Color.white,true);
+            Type(new(x+39,171,267,40),(pad?"X":"T")+(player.Gantry.Active?(suit.Equipped?"    Finish fitting":"    Cancel fitting"):suit.Equipped?"    Remove armour":"    Walk to MK3 gantry"),17,Color.white,true);
             if (GUI.Button(button,GUIContent.none,GUIStyle.none)) player.ChangeOutfit();
             if (!suit.Equipped) return;
             Swatches(suit,x+24,224,false,pad?"D-pad →":"C");
@@ -131,7 +131,7 @@ namespace Titanium.Harbor
         void OnGUI()
         {
             if (player.Testing) return;
-            if (Helmet.Visible && !player.Paused && !player.Title.Visible)
+            if (!player.Gantry.Active && Helmet.Visible && !player.Paused && !player.Title.Visible)
             {
                 Helmet.Draw(player,panel);
                 if ((Helmet.Powered && Helmet.Clock < VisorDisplay.Duration) || Time.unscaledTime >= manualUntil) return;
@@ -173,6 +173,22 @@ namespace Titanium.Harbor
                 PaintPanel(w-376,pad);
                 if (!pad) Type(new(51,h-112,390,27),"F11    Toggle fullscreen",15,amber);
                 Type(new(51,h-80,390,30),pad?"D-pad   Select       A   Confirm       B   Back":"↑ ↓   Select      Enter   Confirm      Esc   Back",15,Color.white);
+            }
+            else if (player.Gantry.Active || player.Gantry.Blocked)
+            {
+                var bay=player.Gantry;
+                float x=(w-516)*.5f;
+                Fill(new(x,h-82,516,48),ink);
+                Fill(new(x,h-36,516*bay.Progress,3),amber);
+                if (bay.Blocked) Type(new(x+20,h-82,490,48),"Reach the quay floor, then request the MK3 again.",17,amber,true);
+                else
+                {
+                    Type(new(x+18,h-82,260,48),"MK3    /    "+bay.Label,16,amber,true);
+                    string hint=bay.OnPad?(pad?"A   Skip       ":"Space   Skip       "):"";
+                    Type(new(x+294,h-82,222,48),hint+(player.Rig.Outfit.Equipped?"":pad?"X   Cancel":"T   Cancel"),16,Color.white);
+                }
+                GUI.matrix=Matrix4x4.identity;
+                return;
             }
             else if (Time.unscaledTime<helpUntil)
             {

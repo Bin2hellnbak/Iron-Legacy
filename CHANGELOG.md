@@ -4,6 +4,8 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- [MK3 gantry](https://github.com/Bin2hellnbak/Titanium-Man/issues/55) opens the warehouse and adds a guided walk to a service platform. Two arms and a crown press fit 72 moving sections in eight stages.
+
 ### Changed
 
 - [Display and flight](https://github.com/Bin2hellnbak/Titanium-Man/issues/53) adds Settings to the title and pause menus. Fullscreen, resolution and VSync are saved on this PC. VSync starts on and Auto uses the monitor resolution in fullscreen.
