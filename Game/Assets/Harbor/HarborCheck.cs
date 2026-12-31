@@ -119,8 +119,11 @@ namespace Titanium.Harbor
             var bay=p.Gantry;
             Expect(bay.Active && !suit.Equipped,"keyboard requests MK3 fitting");
             int pieces=0;
-            bool locked=false;
-            for(int frame=0;frame<1500 && bay.Active;frame++)
+            bool locked=false, chest=false, lifted=false, catches=false;
+            var mark=TitleArt.Wordmark();
+            Expect(mark.width==1494 && mark.height==426,"Iron Legacy title");
+            Destroy(mark);
+            for(int frame=0;frame<2200 && bay.Active;frame++)
             {
                 Vector3 from=p.transform.position;
                 bay.Step(1/60f);
@@ -128,12 +131,18 @@ namespace Titanium.Harbor
                 if(bay.Count>0)
                 {
                     pieces=bay.Count;
-                    locked |= bay.Seated==pieces;
+                    float height=p.Rig.Bones[8].position.y-p.transform.position.y;
+                    float other=p.Rig.Bones[16].position.y-p.transform.position.y;
+                    if(bay.Label=="CHEST" && bay.Seated>=40) chest |= Mathf.Max(height,other)<1.19f;
+                    if(bay.Label=="ARM LIFT" && chest && Mathf.Min(height,other)>1.32f) lifted=true;
+                    if(bay.Label=="ARMS") Expect(lifted,"lift both arms after the chest");
+                    catches |= bay.Latched>bay.Seated;
+                    locked |= bay.Seated==pieces && bay.Latched==pieces;
                     Expect(bay.Indices==(int)suit.Plates.GetIndexCount(0),"complete MK3 shell");
                 }
             }
             Debug.Log("MK3 panels "+pieces+" at "+p.transform.position+" equipped "+suit.Equipped);
-            Expect(!bay.Active && locked && pieces>=48 && bay.Remaining<.1f,"walk inside and lock each plate");
+            Expect(!bay.Active && locked && lifted && catches && pieces==72 && bay.Remaining<.1f,"walk inside and lock each plate");
             p.ToggleFlight();
             Expect(p.Flying,"MK3 enables flight after seal");
             p.ToggleFlight();

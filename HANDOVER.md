@@ -6,6 +6,10 @@
 
 Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) and open pull requests with [TASKS.md](TASKS.md). Both developers can play without Unity. Only the machine exporting the game needs the editor.
 
+## Iron Legacy · TM-029
+
+[Issue #58](https://github.com/Bin2hellnbak/Titanium-Man/issues/58) · gider44p2 on `feat/tm-029-iron-legacy`. Preserve the company, product, executable and release paths when editing the visible brand. `BayPose` holds the tool clock for the lift. The suit is baked with the final arm pose before the live pilot lowers his arms for the first stroke. `BayCassette` reuses drive parts across strokes within a fitting. Check [step 7](PLAYTESTING.md#extract-and-play) including cancellation during the lift.
+
 ## MK3 gantry · TM-027
 
 [Issue #55](https://github.com/Bin2hellnbak/Titanium-Man/issues/55) · gider44p2 on `feat/tm-027-mk3-gantry`. See [step 7](PLAYTESTING.md#extract-and-play). `BayRoute` checks the quay and observation ramp. High roofs require a return to the quay. `Mk3Gantry` owns the approach and fitting clock. `BayPanels` partitions the posed metal submesh in bind space, keeps the pilot’s original face and hands control back to the wearable rig at the seal. Recheck the cut positions if the shell changes. No save migration.

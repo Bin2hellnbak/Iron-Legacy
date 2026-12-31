@@ -215,7 +215,7 @@ namespace Titanium.Trial
             board.rectTransform.sizeDelta = scale.referenceResolution;
             board.Course = Run;
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            Label("TITANIUM MAN", -371, 290, 32, Ice, 245);
+            Label("IRON LEGACY", -371, 290, 32, Ice, 245);
             Label("CHECKPOINT TRIAL", -145, 288, 16, Cyan, 182);
             status = Label("", 118, 288, 17, Slate, 200);
             record = Label("", 315, 288, 17, Slate, 185);

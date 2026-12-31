@@ -1,4 +1,6 @@
-# Titanium Man
+# Iron Legacy
+
+The game uses the name **Iron Legacy** on screen. Keep the existing Titanium Man install, file names and save folders for compatibility.
 
 Titanium Man is a game in early planning. Two developers and their AI assistants share this repository. The game director sets the creative direction and approves major technical choices.
 
@@ -16,7 +18,7 @@ On v0.1.5 or later, choose **Update & restart** on the main menu. On v0.1.2 thro
 
 ## Live devlog
 
-**MK3 assembly** — The south shutter on the west warehouse is open. Follow the floor lights to the platform or call for the suit from the quay. The tools fit the boots first and lower the faceplate last. [Share gantry feedback](https://github.com/Bin2hellnbak/Titanium-Man/issues/55)
+**MK3 assembly** — The south shutter on the west warehouse is open. Follow the floor lights to the platform or call for the suit from the quay. The platform clamps the boots, then the tools fit the legs, waist and chest. The pilot raises both arms for the gauntlets before the helmet closes. [Share gantry feedback](https://github.com/Bin2hellnbak/Titanium-Man/issues/55)
 
 **31 December 2026 · v0.1.10** — Bank left and right over North Quay. Hold forward and sprint to pull in the arms and legs, then drive the jets back. A pressure wave follows the suit as it picks up speed. [Share flight feedback](https://github.com/Bin2hellnbak/Titanium-Man/issues/50)
 
