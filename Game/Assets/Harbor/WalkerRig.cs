@@ -26,6 +26,22 @@ namespace Titanium.Harbor
         public Vector3 Heel(int foot) => bone[11 + 8 * foot].TransformPoint(0, -.098f, -.057f);
 
         internal Transform[] Bones => bone;
+        internal SkinnedMeshRenderer Skin => renderer;
+
+        internal void Brace(float amount)
+        {
+            bone[0].localPosition=Vector3.Lerp(bone[0].localPosition,new Vector3(0,.94f,-.015f),amount);
+            for(int i=0;i<21;i++)
+            {
+                Quaternion goal=i switch
+                {
+                    6=>Quaternion.Euler(0,0,-41),14=>Quaternion.Euler(0,0,41),
+                    7 or 15=>Quaternion.Euler(-12,0,0),
+                    _=>Quaternion.identity
+                };
+                bone[i].localRotation=Quaternion.Slerp(bone[i].localRotation,goal,amount);
+            }
+        }
         public Faceplate Visor { get; }
         public Armour Outfit { get; }
 

@@ -17,6 +17,7 @@ namespace Titanium.Harbor
         public CharacterController Body { get; private set; }
         public Camera View { get; private set; }
         public WalkerRig Rig { get; private set; }
+        internal Mk3Gantry Gantry { get; private set; }
         internal HarborClock Clock { get; private set; }
         internal Transform Quay { get; private set; }
         internal FallSequence Falls { get; private set; }
@@ -77,6 +78,7 @@ namespace Titanium.Harbor
             Falls = new FallSequence(this);
             menu = gameObject.AddComponent<HarborMenu>();
             Title=new MainMenu(this,menu);
+            Gantry=new Mk3Gantry(this);
             Respawn();
             Title.Show();
             thrusters = gameObject.AddComponent<ThrusterAudio>();
@@ -92,6 +94,7 @@ namespace Titanium.Harbor
 
         public void Respawn()
         {
+            Gantry?.Cancel();
             thrusters?.Silence();
             Falls.Reset();
             Body.enabled = false;
@@ -121,6 +124,7 @@ namespace Titanium.Harbor
 
         void OnDestroy()
         {
+            Gantry?.Release();
             Clock?.Release();
             Rig?.ReleaseThrust();
         }
@@ -135,6 +139,7 @@ namespace Titanium.Harbor
         public void Pause(bool value)
         {
             Paused = value;
+            Gantry?.Pause(value);
             if (value) { Rig?.HideThrust(); buffered = 0; sprinting = false; menu.Selection = 0; }
             if (Testing) return;
             Cursor.lockState = value ? CursorLockMode.None : CursorLockMode.Locked;
@@ -153,14 +158,63 @@ namespace Titanium.Harbor
         {
             if (Falls.Locked) return;
             sound?.StopServo();
+            if (Gantry.Active) { Gantry.Cancel(); return; }
+            if (!Rig.Outfit.Equipped) { Gantry.Begin(); return; }
             Rig.Outfit.Toggle();
-            if (!Rig.Outfit.Equipped) { Rig.Surge.Reset(); Rig.HideThrust(); flying = false; flightVelocity = Vector3.zero; flightBank = 0; }
+            Rig.Surge.Reset();
+            Rig.HideThrust();
+            flying = false;
+            flightVelocity = Vector3.zero;
+            flightBank = 0;
             menu.ShowFinish();
+        }
+
+        internal void BeginApproach()
+        {
+            velocity=Vector3.zero;
+            vertical=turnRate=buffered=grace=bob=MeasuredSpeed=0;
+            sprinting=pivoting=false;
+        }
+
+        internal void Approach(Vector3 requested,float dt)
+        {
+            float target=Mathf.Atan2(requested.x,requested.z)*Mathf.Rad2Deg;
+            float old=heading;
+            heading=Mathf.MoveTowardsAngle(heading,target,510*dt);
+            Yaw=Mathf.MoveTowardsAngle(Yaw,target,145*dt);
+            pitch=Mathf.MoveTowards(pitch,12,65*dt);
+            float aim=Mathf.Clamp01(Vector3.Dot(Quaternion.Euler(0,heading,0)*Vector3.forward,requested.normalized));
+            Vector3 before=transform.position;
+            Body.Move((requested*Mathf.Max(.1f,aim)-Vector3.up*3)*dt);
+            var motion=(transform.position-before)/dt;
+            motion.y=0;
+            MeasuredSpeed=motion.magnitude;
+            Rig.Animate(motion,Body.isGrounded,0,dt,heading,Mathf.DeltaAngle(old,heading)/dt,0);
+            if(Rig.Contact>=0) sound?.Step(Rig.Heel(Rig.Contact),MeasuredSpeed/5.65f,false,false);
+        }
+
+        internal void Align(float dt,float amount,bool skip)
+        {
+            MeasuredSpeed=0;
+            var old=heading;
+            heading=skip?180:Mathf.MoveTowardsAngle(heading,180,355*dt);
+            Rig.Animate(Vector3.zero,true,0,dt,heading,Mathf.DeltaAngle(old,heading)/dt,0);
+            Rig.Brace(amount);
+        }
+
+        internal void EndApproach()
+        {
+            BeginApproach();
+            Rig.Reset();
+            Yaw=heading;
+            Rig.Animate(Vector3.zero,Body.isGrounded,0,0,heading,0,0);
+            Rig.Show(!FirstPerson);
+            RestoreView();
         }
 
         public void ToggleFlight()
         {
-            if (!Rig.Outfit.Equipped || Falls.Locked) return;
+            if (Gantry.Active || !Rig.Outfit.Equipped || Falls.Locked) return;
             flying = !flying;
             Rig.Surge.Reset();
             if (flying)
@@ -211,6 +265,14 @@ namespace Titanium.Harbor
             var suit = Rig.Outfit;
             if (kb?.tKey.wasPressedThisFrame == true || pad?.buttonWest.wasPressedThisFrame == true)
                 ChangeOutfit();
+            if (Gantry.Active && !Paused)
+            {
+                if (kb?.rKey.wasPressedThisFrame==true || pad?.selectButton.wasPressedThisFrame==true)
+                { Respawn(); return; }
+                Clock.Advance(dt);
+                Gantry.Step(dt,kb?.spaceKey.wasPressedThisFrame==true || pad?.buttonSouth.wasPressedThisFrame==true);
+                return;
+            }
             if (suit.Equipped)
             {
                 if (kb?.hKey.wasPressedThisFrame == true || pad?.rightShoulder.wasPressedThisFrame == true)
@@ -412,6 +474,7 @@ namespace Titanium.Harbor
         void LateUpdate()
         {
             if (Title.Visible) { Title.Frame(); return; }
+            if (Gantry.OnPad) { Gantry.Frame(); return; }
             if (!Paused) { portrait=0; PlaceView(Time.deltaTime); }
             else if (!FirstPerson) FrameOutfit();
         }

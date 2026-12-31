@@ -1,0 +1,169 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace Titanium.Harbor
+{
+    sealed class BayTools
+    {
+        public const float Beat=1.16f;
+        readonly Transform mount;
+        readonly Transform[] joints=new Transform[2], wrists=new Transform[2], bases=new Transform[2];
+        readonly Transform[] links=new Transform[4], rods=new Transform[4], claws=new Transform[4];
+        readonly Transform press,shaft;
+        readonly AudioSource drive, latch;
+        readonly AudioClip seal;
+        int last=-1;
+
+        public BayTools(Transform quay,bool testing)
+        {
+            mount=new GameObject("MK3 / manipulators").transform;
+            mount.SetParent(quay,false);
+            mount.SetPositionAndRotation(ServiceBay.Pad,Quaternion.Euler(0,180,0));
+            var steel=Finish("8799AA",.66f);
+            var black=Finish("162330",.42f);
+            var gold=Finish("F6951A",.28f);
+            var white=Finish("CCEFFF",.13f);
+            white.EnableKeyword("_EMISSION");
+            white.SetColor("_EmissionColor",new Color(.54f,2.9f,4.5f));
+            for(int i=0;i<2;i++)
+            {
+                int side=2*i-1;
+                bases[i]=Hub("Rail bearing",.38f);
+                joints[i]=Hub("Elbow",.265f);
+                wrists[i]=Hub("Wrist",.15f);
+                for(int j=0;j<2;j++)
+                {
+                    int k=i*2+j;
+                    links[k]=Piece(mount,"Ram",j==0?gold:black,Vector3.zero,Vector3.one);
+                    rods[k]=Piece(mount,"Piston",steel,Vector3.zero,Vector3.one,true);
+                    claws[k]=Piece(wrists[i],"Clamp",steel,Vector3.zero,new(.205f,.034f,.068f));
+                    Piece(claws[k],"Tip",black,new(-side*.43f,0,0),new(.21f,1.45f,1.06f));
+                }
+            }
+            shaft=Piece(mount,"Press ram",steel,Vector3.zero,Vector3.one,true);
+            press=Piece(mount,"Crown press",black,new(0,2.42f,-.4f),new(.28f,.2f,.32f));
+            Piece(press,"Jaw",steel,new(0,-.55f,0),new(.69f,.4f,.76f));
+            Piece(press,"Index",white,new(0,0,.51f),new(.42f,.17f,.05f));
+            if(!testing)
+            {
+                drive=Voice();
+                drive.clip=Resources.Load<AudioClip>("Harbor/VisorOpen");
+                latch=Voice();
+                seal=Resources.Load<AudioClip>("Harbor/VisorClose");
+            }
+            Park();
+
+            AudioSource Voice()
+            {
+                var source=mount.gameObject.AddComponent<AudioSource>();
+                source.playOnAwake=false;
+                source.spatialBlend=.68f;
+                source.minDistance=3;
+                source.volume=.24f;
+                return source;
+            }
+
+            Transform Hub(string name,float size)
+            {
+                var t=new GameObject(name).transform;
+                t.SetParent(mount,false);
+                for(int j=0;j<4;j++)
+                {
+                    float width=size*(1-j*.21f);
+                    var cap=Piece(t,"Pivot",j switch {0=>black,1=>steel,2=>black,_=>white},
+                        new(0,0,j*size*.16f),new(width,size*(j==0?.26f:.063f),width),true);
+                    cap.localRotation=Quaternion.Euler(90,0,0);
+                }
+                return t;
+            }
+        }
+
+        static Material Finish(string hex,float metal)
+        {
+            var m=new Material(Resources.Load<Material>("Harbor/Base"));
+            ColorUtility.TryParseHtmlString("#"+hex,out var c);
+            m.color=c;
+            m.SetFloat("_Metallic",metal);
+            m.SetFloat("_Smoothness",.53f);
+            return m;
+        }
+
+        static Transform Piece(Transform parent,string name,Material mat,Vector3 centre,Vector3 size,bool round=false)
+        {
+            var g=GameObject.CreatePrimitive(round?PrimitiveType.Cylinder:PrimitiveType.Cube);
+            var collider=g.GetComponent<Collider>();
+            collider.enabled=false;
+            Object.Destroy(collider);
+            g.name=name;
+            g.GetComponent<MeshRenderer>().sharedMaterial=mat;
+            g.transform.SetParent(parent,false);
+            g.transform.localPosition=centre;
+            g.transform.localScale=size;
+            return g.transform;
+        }
+
+        public void Pause(bool pause)
+        {
+            if(!drive) return;
+            if(pause) { drive.Pause(); latch.Pause(); }
+            else { drive.UnPause(); latch.UnPause(); }
+        }
+        public void Park()
+        {
+            Sample(-1);
+            last=-1;
+            if(drive) { drive.Stop(); latch.Stop(); }
+        }
+
+        public void Sample(float time)
+        {
+            static float S(float a,float b,float t)=>SmoothStep(0,1,InverseLerp(a,b,t));
+            float phase=Clamp(time/Beat,0,8);
+            int cycle=FloorToInt(phase);
+            float age=time-cycle*Beat;
+            int cue=cycle*2+(age>.73f?1:0);
+            if(time>=0 && drive && cue!=last && cycle<8)
+            {
+                if(cue%2==0) {drive.pitch=.82f+.055f*(cycle%4);drive.Play();}
+                else { latch.pitch=cycle==7?1:.76f+.08f*(cycle%3);latch.PlayOneShot(seal); }
+                last=cue;
+            }
+            float drop=S(7*Beat,7*Beat+.54f,time)-S(7*Beat+.73f,8*Beat,time);
+            press.localPosition=new(0,2.91f-.84f*drop,-.44f+.67f*drop);
+            Vector3 anchor=new(0,3.18f,-.68f);
+            shaft.localPosition=(anchor+press.localPosition)*.5f;
+            shaft.localRotation=Quaternion.FromToRotation(Vector3.up,anchor-press.localPosition);
+            shaft.localScale=new(.134f,(anchor-press.localPosition).magnitude*.5f,.134f);
+            for(int i=0;i<2;i++)
+            {
+                int side=i*2-1;
+                float t=age-i*.054f;
+                float travel=cycle>=7?0:S(.06f,.65f,t)-S(.83f,1.12f,t);
+                float Height(int k)=>k switch{0=>.13f,1=>.35f,2=>.69f,3=>1.04f,4=>1.38f,5=>1.25f,6=>1.72f,_=>1.06f};
+                float h=Lerp(Height(cycle-1),Height(cycle),S(0,.32f,age));
+                float aperture=.049f+.047f*(1-S(.51f,.75f,t)+S(.79f,1,t));
+                float reach=cycle switch {0=>.45f,1=>.42f,2=>.38f,3=>.38f,4=>.46f,5=>.85f,_=>.32f};
+                Vector3 shoulder=new(side*1.78f,h+.5f,-.59f);
+                Vector3 grip=new(side*Lerp(1.66f,reach,travel),h+.12f*(1-travel),
+                    Lerp(-.28f,cycle==5?.12f:cycle is 3 or 4?-.22f:-.02f,travel));
+                var elbow=(shoulder+grip)*.5f+new Vector3(side*(.48f-.31f*travel),.57f,-.22f);
+                bases[i].localPosition=shoulder;
+                joints[i].localPosition=elbow;
+                wrists[i].localPosition=grip;
+                wrists[i].localRotation=Quaternion.Euler(0,side*5,side*(1-travel)*29);
+                for(int j=0;j<2;j++)
+                {
+                    int k=i*2+j;
+                    claws[k].localPosition=new(-side*.082f,(j*2-1)*aperture,0);
+                    Vector3 a=j==0?shoulder:elbow, b=j==0?elbow:grip;
+                    float length=(b-a).magnitude;
+                    links[k].localPosition=Vector3.Lerp(a,b,.35f);
+                    links[k].localRotation=rods[k].localRotation=Quaternion.FromToRotation(Vector3.up,b-a);
+                    links[k].localScale=new(.142f,length*.7f,.161f);
+                    rods[k].localPosition=Vector3.Lerp(a,b,.81f);
+                    rods[k].localScale=new(.086f,length*.19f,.086f);
+                }
+            }
+        }
+    }
+}
