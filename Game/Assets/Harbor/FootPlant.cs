@@ -22,9 +22,9 @@ namespace Titanium.Harbor
             float power, bool grounded, float pivot)
         {
             float air=jump.Flight;
-            float stance = Mathf.Lerp(.53f, .25f, run);
+            float stance = Mathf.Lerp(.55f, .266f, run);
             float travel = stance * stride;
-            float contact = Mathf.Lerp(.347f, .317f, run);
+            float contact = Mathf.Lerp(.357f, .341f, run);
             float lift = 0, roll, z;
             float progress = phase / stance;
             if (phase < stance)
@@ -39,15 +39,18 @@ namespace Titanium.Harbor
                 // Recover the heel first, then drive the knee through and reach out.
                 float arc = Mathf.Sin(t * Mathf.PI);
                 float toeOff = contact - travel;
-                z = Mathf.Lerp(toeOff, contact, Ease(t)) - (.045f + .114f * run) * Mathf.Sin(t * Mathf.PI * 2);
-                lift = arc * (.095f + .22f * run) * (1.32f - .68f * t);
+                z = Mathf.Lerp(toeOff, contact, Ease(t)) - (.048f + .069f * run) * Mathf.Sin(t * Mathf.PI * 2);
+                lift = arc * (.081f + .157f * run) * (1.41f - .92f * t);
                 roll = Mathf.Lerp(37 + 10 * run, -12 + 7 * run, Ease((t - .28f) / .66f))
-                    + (8 + 18 * run) * arc;
+                    + (8 + 13 * run) * arc;
             }
-            Vector3 local = new(side * Mathf.Lerp(.178f, .092f - .03f * run + .015f*power, weight),
+            // Leave room for the whole boot as the heel rolls up, including
+            // the offset between the ankle and the toe in the bind pose.
+            float track = Mathf.Lerp(.178f, .116f - .009f*run + .024f*power, weight);
+            Vector3 local = new(side * track,
                 0, -.054f + z * drive);
             Vector3 sole = root.TransformPoint(local);
-            Quaternion yaw = root.rotation * Quaternion.Euler(0, -side * (9 + 6 * run) * weight, 0);
+            Quaternion yaw = root.rotation * Quaternion.Euler(0, -side * (1 + 2.5f * run) * weight, 0);
             if (grounded && air < .1f && phase < stance && weight > .36f && pivot < .72f)
             {
                 if (!planted)
@@ -64,6 +67,14 @@ namespace Titanium.Harbor
                 yaw = Quaternion.Slerp(yaw, facing, hold);
             }
             else Release();
+
+            // A world-space plant from the previous heading cannot cross the other leg.
+            Vector3 offset = root.InverseTransformPoint(sole);
+            if (offset.x * side < track - .012f)
+            {
+                offset.x = side * (track - .012f);
+                sole = root.TransformPoint(offset);
+            }
 
             Vector3 normal = Vector3.up;
             if (grounded && Physics.Raycast(sole + Vector3.up * .42f, Vector3.down, out var hit,
@@ -94,18 +105,18 @@ namespace Titanium.Harbor
 
         public void Apply(Transform root, Transform thigh, Transform shin, Transform foot, Transform toe)
         {
-            Solve(root, thigh, shin, foot, target);
+            Solve(root, thigh, shin, foot, target, Mathf.Sign(thigh.localPosition.x));
             foot.rotation = rotation;
             toe.localRotation = Quaternion.Euler(toeBend, 0, 0);
         }
 
-        static void Solve(Transform root, Transform hip, Transform knee, Transform foot, Vector3 target)
+        static void Solve(Transform root, Transform hip, Transform knee, Transform foot, Vector3 target, float side)
         {
             float a = knee.localPosition.magnitude, b = foot.localPosition.magnitude;
             Vector3 dir = (target - hip.position).normalized;
             float d = Mathf.Clamp(Vector3.Distance(hip.position, target), .16f, a + b - .0002f);
             float along = (a * a - b * b + d * d) / (2 * d);
-            Vector3 bend = Vector3.ProjectOnPlane(root.forward, dir).normalized;
+            Vector3 bend = Vector3.ProjectOnPlane(root.forward + root.right * (.095f * side), dir).normalized;
             Vector3 mid = dir * along + bend * Mathf.Sqrt(Mathf.Max(0, a * a - along * along));
             hip.rotation = Quaternion.FromToRotation(root.rotation * knee.localPosition, mid) * root.rotation;
             knee.rotation = Quaternion.FromToRotation(root.rotation * foot.localPosition, dir * d - mid) * root.rotation;

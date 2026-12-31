@@ -17,7 +17,15 @@ namespace Titanium.Harbor
             if (!player.Testing) Helmet.Pose(player);
         }
 
-        void OnDestroy() => Helmet.Release();
+        readonly HealthHeart heart=new();
+        readonly SuitPanel panel=new();
+
+        void OnDestroy()
+        {
+            Helmet.Release();
+            heart.Release();
+            panel.Release();
+        }
         GUIStyle label;
         float helpUntil, nextNavigation, finishUntil;
         float manualUntil;
@@ -123,7 +131,7 @@ namespace Titanium.Harbor
             if (player.Testing) return;
             if (Helmet.Visible && !player.Paused && !player.Title.Visible)
             {
-                Helmet.Draw(player);
+                Helmet.Draw(player,panel);
                 if ((Helmet.Powered && Helmet.Clock < VisorDisplay.Duration) || Time.unscaledTime >= manualUntil) return;
             }
             label ??= new GUIStyle(GUI.skin.label) { alignment=TextAnchor.MiddleLeft };
@@ -166,7 +174,7 @@ namespace Titanium.Harbor
             }
             if (player.Paused || Time.unscaledTime<helpUntil)
             {
-                float x=player.Paused?512:34;
+                float x=player.Paused ? 512 : player.Rig.Outfit.Equipped ? 34 : 96;
                 string text=pad?"LS  Move     RS  Look     RT / L3  Run     A  Jump     Y  View     Menu  Pause":
                     "WASD  Move    Mouse  Look    Shift  Run    Space  Jump    V  View    Esc  Pause";
                 Fill(new(x,h-76,704,42),ink);
@@ -181,13 +189,14 @@ namespace Titanium.Harbor
                 float y = Time.unscaledTime<helpUntil ? h-120 : h-76;
                 if (suit.Equipped) action += pad?"      RB   Visor      B   Flight":"      H   Visor      F   Flight";
                 if (suit.Equipped && player.FirstPerson) action += pad?"      D-pad ↓   HUD":"      F2   HUD";
-                Fill(new(34,y,suit.Equipped?790:176,42),ink);
-                Type(new(49,y,764,42),action,15,amber,true);
+                float x=suit.Equipped ? 34 : 96;
+                Fill(new(x,y,suit.Equipped?790:176,42),ink);
+                Type(new(x+15,y,764,42),action,15,amber,true);
             }
-            if (!player.Paused && !player.Rig.Outfit.Equipped)
+            if (!player.Paused)
             {
-                Fill(new(34,h-28,184,9),new Color(0,0,0,.63f));
-                Fill(new(36,h-26,180*player.Health.Value/(float)LandingHealth.Maximum,5),Color.white);
+                if(!player.Rig.Outfit.Equipped) heart.Draw(new Rect(30,h-81,52,52),player.Health.Value);
+                else if(!player.FirstPerson) panel.Draw(player.Falls.Suit,w,h,1,0);
             }
             if (player.Notice!=null)
             {

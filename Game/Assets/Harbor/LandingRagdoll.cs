@@ -15,7 +15,8 @@ namespace Titanium.Harbor
         readonly Vector3[] p=new Vector3[N], prev=new Vector3[N], rest=new Vector3[N];
         readonly Quaternion[] seed=new Quaternion[N], recovery=new Quaternion[N];
         readonly float[] floor=new float[N];
-        float baseY;
+        float baseY, approach;
+        Vector3 velocity;
 
         internal LandingRagdoll(Transform[] bones) => b=bones;
 
@@ -23,12 +24,21 @@ namespace Titanium.Harbor
         {
             timer=0;
             baseY=b[0].parent.position.y;
+            velocity=speed;
+            approach=float.PositiveInfinity;
             for(int i=0;i<N;i++)
             {
                 p[i]=rest[i]=b[i].position;
                 seed[i]=b[i].rotation;
                 Vector3 spin=Vector3.Cross(b[0].parent.forward*1.5f+b[0].parent.right*1.1f,p[i]-p[0]);
-                prev[i]=p[i]-(Vector3.ClampMagnitude(speed,3.8f)+spin)/100;
+                // The capsule stops above the prone body. Keep its full incoming
+                // speed up to the first actual joint contact. The remaining
+                // energy after that strike drives the constrained links.
+                float distance=p[i].y-Support(i);
+                approach=Mathf.Min(approach,Mathf.Max(0,distance)/Mathf.Max(.01f,-speed.y));
+                Vector3 residual=Vector3.ClampMagnitude(Vector3.ProjectOnPlane(speed,Vector3.up),4);
+                residual.y=Mathf.Max(-6.4f,speed.y*.46f);
+                prev[i]=p[i]-(residual+spin)/100;
             }
         }
 
@@ -42,6 +52,16 @@ namespace Titanium.Harbor
             p[j]-=shift;
         }
 
+        float Support(int i)
+        {
+            var sample=p[i];
+            sample.y=baseY+.68f;
+            float ground=baseY;
+            if(Physics.Raycast(sample,Vector3.down,out var hit,1.52f,1,QueryTriggerInteraction.Ignore))
+                ground=hit.point.y;
+            return ground+radius[i];
+        }
+
         void Integrate()
         {
             for(int i=0;i<N;i++)
@@ -50,12 +70,7 @@ namespace Titanium.Harbor
                 Vector3 delta=(x-prev[i])*.986f;
                 prev[i]=x;
                 p[i]+=delta+Vector3.down*.0015f;
-                var sample=p[i];
-                sample.y=baseY+.68f;
-                float ground=baseY;
-                if(Physics.Raycast(sample,Vector3.down,out var hit,1.52f,1,QueryTriggerInteraction.Ignore))
-                    ground=hit.point.y;
-                floor[i]=ground+radius[i];
+                floor[i]=Support(i);
                 if(p[i].y<=floor[i])
                 {
                     prev[i].x+=delta.x*.29f;
@@ -124,6 +139,18 @@ namespace Titanium.Harbor
         float timer;
         internal void Pose(float dt,float weight)
         {
+            // Fractional time counts even when a frame is shorter than one solver tick.
+            if(approach>0)
+            {
+                float step=Mathf.Min(approach,dt);
+                approach-=step;
+                dt-=step;
+                for(int i=0;i<N;i++)
+                {
+                    p[i]+=velocity*step;
+                    prev[i]+=velocity*step;
+                }
+            }
             timer+=dt;
             while(timer>=.01f)
             {
@@ -131,7 +158,7 @@ namespace Titanium.Harbor
                 timer-=.01f;
             }
             for(int i=0;i<N;i++) recovery[i]=b[i].localRotation;
-            b[0].position=Vector3.Lerp(b[0].position,p[0]+Vector3.up*.016f,weight);
+            b[0].position=Vector3.Lerp(b[0].position,p[0]+Vector3.up*(approach>0 ? 0 : .016f),weight);
             for(int i=0;i<N;i++)
             {
                 int j=tip[i];

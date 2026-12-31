@@ -28,6 +28,7 @@ No unassigned milestones. Search Issues for available bugs.
 | [TM-016 · Gaze and blinking](https://github.com/Bin2hellnbak/Titanium-Man/issues/32) | Bin2hellnbak (Codex) | Retest the v0.1.7 face in daylight and inside the open helmet. |
 | [TM-017 · First-person visor](https://github.com/Bin2hellnbak/Titanium-Man/issues/35) | Bin2hellnbak (Codex) | Retest the real lining, blue startup, shutdown static and battery in first person and flight. |
 | [TM-018 · High falls and health](https://github.com/Bin2hellnbak/Titanium-Man/issues/37) | Bin2hellnbak (Codex) | Check the dive, ground contact, damage, recovery, respawn and armoured impact. |
+| [TM-019 · Gait, impacts and suit health](https://github.com/Bin2hellnbak/Titanium-Man/issues/39) | Bin2hellnbak (Codex) | Retest both gaits, the heart, fall reactions and collapse, limb drives and localised damage after a hard landing. |
 
 ## Completed
 

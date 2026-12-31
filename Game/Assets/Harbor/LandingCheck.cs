@@ -13,9 +13,24 @@ namespace Titanium.Harbor
             player.transform.position=HarborWalk.Spawn+Vector3.up*height;
             player.Body.enabled=true;
             bool impact=false,dead=false,dive=false,braced=false;
+            float firstHip=0,firstKick=0;
+            bool next=false;
             for(int i=0;i<rate*5;i++)
             {
                 player.Simulate(Vector2.zero,false,false,1f/rate);
+                if(next)
+                {
+                    // At 9 m the capsule stops while the pelvis is still above ground.
+                    // The next frame must continue at well over the old 3.8 m/s cap.
+                    if(!suited && firstHip>.59f && (firstHip-player.Rig.Bones[0].position.y)*rate<8) return false;
+                    next=false;
+                }
+                if(!impact && player.Falls.Locked)
+                {
+                    firstHip=player.Rig.Bones[0].position.y;
+                    firstKick=player.Falls.Rumble.magnitude;
+                    next=true;
+                }
                 impact |= player.Falls.Locked;
                 dead |= player.Falls.Dead;
                 dive |= player.Falls.Dive>.35f;
@@ -24,7 +39,17 @@ namespace Titanium.Harbor
             if(!player.Body.isGrounded || player.Falls.Locked) return false;
             if(height<=3) return !impact && !dive && !dead && player.Health.Value==100;
             if(!impact || !dive || suited!=braced) return false;
-            if(suited) return !dead && player.Health.Value==100;
+            if(suited)
+            {
+                var hull=player.Falls.Suit;
+                int boot=hull[Plate.LeftBoot];
+                outfit.Toggle();
+                outfit.Toggle();
+                return !dead && player.Health.Value==100 && firstKick>.3f && player.Falls.Rumble==Vector3.zero &&
+                    boot<100 && boot==hull[Plate.RightBoot] && boot<hull[Plate.LeftShin] &&
+                    hull[Plate.RightShin]<100 && hull[Plate.Chest]==100 && hull[Plate.LeftHand]==100;
+            }
+            if(firstKick!=0) return false;
             if(height>=18) return dead && player.Health.Value==100;
             if(dead) return false;
             int remaining=player.Health.Value;
@@ -33,17 +58,53 @@ namespace Titanium.Harbor
             return Mathf.Abs(remaining-(100-(height-4)*8))<=2 && player.Health.Value==remaining;
         }
 
+        internal static bool Parts()
+        {
+            var hull=new SuitHealth();
+            hull.Land(9);
+            if(hull[Plate.RightBoot]!=100) return false;
+            hull.Hit(Plate.LeftHand,130);
+            hull.Hit(Plate.LeftHand,-40);
+            hull.Land(28);
+            if(hull[Plate.LeftHand]!=0 || hull[Plate.RightHand]!=100 || hull[Plate.RightThigh]>=100) return false;
+            hull.Reset();
+            return hull[Plate.LeftHand]==100 && hull[Plate.RightBoot]==100;
+        }
+
+        internal static bool Stride(HarborWalk player,bool armour)
+        {
+            if(player.Rig.Outfit.Equipped!=armour) player.Rig.Outfit.Toggle();
+            var bones=player.Rig.Bones;
+            foreach(bool run in new[]{false,true})
+            {
+                player.Respawn();
+                for(int i=0;i<100;i++)
+                {
+                    player.Simulate(Vector2.up,run,false,1/60f);
+                    if(i<30) continue;
+                    if(bones[19].position.x-bones[11].position.x<(armour?.185f:.161f) ||
+                        bones[18].position.x-bones[10].position.x<.15f ||
+                        bones[20].position.x-bones[12].position.x<.154f) return false;
+                }
+            }
+            return true;
+        }
+
         internal static bool Voice()
         {
-            if(ImpactVoice.Choose(0,-1,50,0,0)!=-1 || ImpactVoice.Choose(6,-1,0,0,1)!=-1 ||
-               ImpactVoice.Choose(6,-1,65,.97f,2)!=-1 || ImpactVoice.Choose(1,0,40,.1f,0)!=0)
-                return false;
+            if(ImpactVoice.Choose(0,-1,0)!=-1 || ImpactVoice.Choose(1,0,0)!=0) return false;
+            var breath=ImpactVoice.Exertion();
+            var rotor=LimbDrives.Rotor(0);
+            bool sound=breath.length>.3f && rotor.channels==1 && LimbDrives.Pitch(40)<LimbDrives.Pitch(380);
+            Object.Destroy(breath);
+            Object.Destroy(rotor);
+            if(!sound) return false;
             for(int prev=0;prev<6;prev++)
             {
                 int mask=0;
                 for(int k=0;k<5;k++)
                 {
-                    int picked=ImpactVoice.Choose(6,prev,42,.25f,k);
+                    int picked=ImpactVoice.Choose(6,prev,k);
                     if(picked<0 || picked>=6 || picked==prev) return false;
                     mask|=1<<picked;
                 }

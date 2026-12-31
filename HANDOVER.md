@@ -10,6 +10,10 @@ Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned iss
 
 **[v0.1.7](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.7) · [TM-016](https://github.com/Bin2hellnbak/Titanium-Man/issues/32)**. Bin2hellnbak (Codex) on `feat/tm-016-eyes`. Retest both outfits, the helmet in motion and the paused portrait. The [live devlog](CHANGELOG.md#live-devlog) covers the new glance and blink behaviour. See #32 for timing and download evidence. Keep flight animation changes with the owner of #31.
 
+## Movement and impact retest
+
+[TM-019](https://github.com/Bin2hellnbak/Titanium-Man/issues/39) · Bin2hellnbak (Codex) on `fix/tm-019-fall-contact`. Use [steps 15–18](PLAYTESTING.md#extract-and-play). `FallSequence` owns both health pools. Call `SuitHealth.Hit` for a named plate when a new damage source exists. Only hard landings apply plate damage today. `ReactToFall` belongs exclusively to damaging unprotected drops. Keep the local voice folder out of source and builds. `LimbDrives` samples local rotations after animation, including future flight poses. Keep #31 separate.
+
 ## Landing playtest
 
 [TM-018](https://github.com/Bin2hellnbak/Titanium-Man/issues/37) · Bin2hellnbak (Codex) on `feat/tm-018-fall-health`. Keep the landing layer after normal movement animation. Test the three outcomes over the flat starting area. Leave powered flight poses and jets with #31. Voice takes are player-local and optional. This branch contains no personal recordings. See the [test route](PLAYTESTING.md#extract-and-play).

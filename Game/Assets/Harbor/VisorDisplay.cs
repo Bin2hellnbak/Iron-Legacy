@@ -102,7 +102,7 @@ namespace Titanium.Harbor
             GUI.Label(rect,caption,text);
         }
 
-        internal void Draw(HarborWalk player)
+        internal void Draw(HarborWalk player,SuitPanel panel)
         {
             if (!Visible || Clock<=.05f || Event.current.type != EventType.Repaint) return;
             if (!glass)
@@ -139,6 +139,11 @@ namespace Titanium.Harbor
             glass.SetFloat("_Charge",Charge);
             Graphics.DrawTexture(new Rect(0,0,w,h),Texture2D.whiteTexture,glass);
             if(t<.25f)return;
+            float reveal=Ramp(.98f,Duration,t);
+            var previous=GUI.matrix;
+            GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
+            panel.Draw(player.Falls.Suit,width,height,Opacity*reveal,jitter+32*(1-reveal));
+            GUI.matrix=previous;
             left.x+=jitter; right.x-=jitter; center.x+=jitter*.6f;
             float boot=Ramp(.25f,.43f,t)*(1-Ramp(.78f,1.1f,t))*Opacity;
             Label(center*scale-Vector2.up*7*scale,"T I T A N I U M",14*scale,boot,true);

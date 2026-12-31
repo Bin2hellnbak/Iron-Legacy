@@ -10,6 +10,8 @@ namespace Titanium.Harbor
         AudioSource hit;
         AudioClip thud, clang, plate;
 
+        void Start() { if(!dust) Init(); }
+
         void Init()
         {
             var node=new GameObject("Impact at ground contact");
@@ -42,7 +44,8 @@ namespace Titanium.Harbor
             hit=node.AddComponent<AudioSource>();
             hit.playOnAwake=false;
             hit.spatialBlend=.89f;
-            hit.minDistance=4;
+            hit.minDistance=4.8f;
+            hit.priority=36;
             hit.dopplerLevel=0;
             thud=Impact();
             clang=Resources.Load<AudioClip>("Harbor/Steel5");
@@ -63,7 +66,12 @@ namespace Titanium.Harbor
                 float body=Mathf.Sin(52*a+7*(1-Mathf.Exp(-52*t)))*Mathf.Exp(-11*t);
                 float steel=(Mathf.Sin(306*a)+.62f*Mathf.Sin(684*a)+.23f*Mathf.Sin(1173*a))*Mathf.Exp(-8*t);
                 float contact=(.23f*noise+low)*Mathf.Exp(-35*t);
-                signal[i]=Mathf.Min(1,t*760)*(.45f*body+.12f*steel+.45f*contact);
+                // A second, lower resonance trails the sharp boot attack as the
+                // suspension bottoms out. Soft saturation leaves room for the samples.
+                float delay=Mathf.Max(0,t-.046f);
+                float load=Mathf.Sin(2*Mathf.PI*78*delay)*Mathf.Exp(-8*delay);
+                float mixed=.89f*body+.54f*load+.22f*steel+.61f*contact;
+                signal[i]=Mathf.Min(1,t*760)*mixed/Mathf.Sqrt(1+1.65f*mixed*mixed);
             }
             var clip=AudioClip.Create("Plate compression",rate,1,rate,false);
             clip.SetData(signal,0);
@@ -75,10 +83,11 @@ namespace Titanium.Harbor
             if(!dust) Init();
             var point=pos+Vector3.up*.06f;
             dust.transform.position=point;
-            hit.volume=.88f+.12f*force;
+            hit.volume=.94f+.06f*force;
+            hit.pitch=1-.105f*force;
             hit.PlayOneShot(thud);
-            hit.PlayOneShot(clang,.56f);
-            hit.PlayOneShot(plate,.62f);
+            hit.PlayOneShot(clang,.69f);
+            hit.PlayOneShot(plate,.79f);
             var random=new System.Random(Time.frameCount);
             float Rand() => (float)random.NextDouble();
             dust.Play();
