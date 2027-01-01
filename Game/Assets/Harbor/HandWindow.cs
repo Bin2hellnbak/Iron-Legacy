@@ -87,8 +87,11 @@ namespace Titanium.Harbor
             bool visible=t>=.657f && t<.719f;
             if(renderer.enabled!=visible)renderer.enabled=visible;
             if(!visible)return;
-            float bottom=Gauntlet.Opening(0,t)*.124f+.003f;
-            float top=Gauntlet.Opening(1,t)*.132f+.003f;
+            // Leave a sub-millimetre overlap against the lining. A wider
+            // overlap shows through the gaps under the articulated fingers.
+            const float overlap=.0002f;
+            float bottom=Gauntlet.Opening(0,t)*.124f+overlap;
+            float top=Gauntlet.Opening(1,t)*.132f+overlap;
             pos.Clear();normal.Clear();uv.Clear();tangent.Clear();indices.Clear();
             for(int i=0;i<source.Count;i+=3)
             {
