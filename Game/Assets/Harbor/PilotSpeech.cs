@@ -19,7 +19,9 @@ namespace Titanium.Harbor
                 bass+=low*low;
             }
             float rms=Sqrt(energy/data.Length);
+            // Lift quiet syllables above the noise floor on the face only.
             float voiced=Clamp01((rms-.003f)*48);
+            voiced*=1.8f-.8f*voiced;
             float loud=Clamp01((rms-.003f)*10);
             float bright=Clamp01(Sqrt(diff/(energy+.00001f))*1.65f-.18f);
             float round=Clamp01(bass/(energy+.00001f)*1.9f-.56f)*(1-bright);
@@ -67,6 +69,7 @@ namespace Titanium.Harbor
         readonly Vector3[] shapes=new Vector3[Slots];
         readonly HelmetSpeaker speaker=new();
         readonly WalkerRig rig;
+        readonly bool local;
         readonly AudioSource mouth;
         readonly AudioClip buffer;
         uint last;
@@ -74,13 +77,16 @@ namespace Titanium.Harbor
         bool received;
         float until;
 
-        internal PilotSpeech(WalkerRig rig)
+        internal PilotSpeech(WalkerRig rig,bool local=false)
         {
             this.rig=rig;
-            mouth=new GameObject("Proximity voice").AddComponent<AudioSource>();
+            this.local=local;
+            mouth=new GameObject(local ? "Hear myself" : "Proximity voice").AddComponent<AudioSource>();
             mouth.transform.SetParent(rig.Visor.Head,false);
             mouth.transform.localPosition=new Vector3(.002f,.005f,.103f);
-            mouth.spatialBlend=1;
+            mouth.spatialBlend=local ? 0 : 1;
+            mouth.volume=local ? .55f : 1;
+            mouth.bypassReverbZones=local;
             mouth.minDistance=2.8f;
             mouth.maxDistance=32;
             mouth.rolloffMode=AudioRolloffMode.Custom;
@@ -91,7 +97,7 @@ namespace Titanium.Harbor
             mouth.loop=true;
             mouth.playOnAwake=false;
             mouth.priority=12;
-            mouth.clip=buffer=AudioClip.Create("Nearby speech",Slots*Size,1,SpeechFrame.Rate,false);
+            mouth.clip=buffer=AudioClip.Create(mouth.name,Slots*Size,1,SpeechFrame.Rate,false);
         }
 
         internal void Push(in SpeechFrame frame)
@@ -99,15 +105,28 @@ namespace Titanium.Harbor
             if(received && unchecked((int)(frame.Number-last))<=0) return;
             received=true;
             last=frame.Number;
+            frame.Read(block);
+            QueueBlock();
+        }
+
+        internal void Monitor(float[] samples)
+        {
+            // The helmet filter must never alter the signal sent to the peer.
+            System.Array.Copy(samples,block,Size);
+            received=true;
+            QueueBlock();
+        }
+
+        void QueueBlock()
+        {
             int at=mouth.timeSamples/Size;
             int lead=(write-at+Slots)%Slots;
             if(!mouth.isPlaying || lead<1 || lead>10)
             {
                 Clear();
-                write=3;
+                write=local ? 2 : 3;
             }
-            frame.Read(block);
-            shapes[write]=SpeechShape.Measure(block);
+            if(!local) shapes[write]=SpeechShape.Measure(block);
             speaker.Filter(block,rig.Outfit.Equipped?1-rig.Visor.Travel:0);
             buffer.SetData(block,write*Size);
             write=(write+1)%Slots;
@@ -122,7 +141,7 @@ namespace Titanium.Harbor
         {
             if(!mouth.isPlaying) return;
             if(Time.unscaledTime>=until) { Clear(); return; }
-            rig.Mouth.Speak(shapes[mouth.timeSamples/Size%Slots]);
+            if(!local) rig.Mouth.Speak(shapes[mouth.timeSamples/Size%Slots]);
         }
 
         void Clear()
@@ -130,7 +149,7 @@ namespace Titanium.Harbor
             mouth.Stop();
             mouth.timeSamples=0;
             speaker.Reset();
-            rig.Mouth.Rest();
+            if(!local) rig.Mouth.Rest();
             System.Array.Clear(shapes,0,Slots);
             for(int i=0;i<Slots;i++) buffer.SetData(silence,i*Size);
         }
@@ -140,6 +159,10 @@ namespace Titanium.Harbor
             if(received) Clear();
             received=false;
         }
-        internal void Dispose() => Object.Destroy(buffer);
+        internal void Dispose()
+        {
+            if(mouth) Object.Destroy(mouth.gameObject);
+            Object.Destroy(buffer);
+        }
     }
 }

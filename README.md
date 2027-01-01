@@ -10,9 +10,11 @@ Press **J** in The City, type a question or command and press Enter. In **Settin
 
 English speech recognition runs on Windows. Commands work without the optional 1.15 GB local download. For spoken replies, set your own Windows user environment variable `FISH_API_KEY`, restart the game and enable Fish Audio. This sends reply text to Fish Audio and may use credits. Leave it off for text only. Keep keys private. See [setup](Tools/README.md#copilot).
 
-## Nearby voice
+## Voice in solo and multiplayer
 
-In **Settings → Display & chat**, choose **Your mic → Hold Z / R3** or **Open mic**. Your mic starts off each session. Voice goes directly to the other player within 32 metres over the same trusted network. The game does not encrypt this link or save recordings. Anyone in the second slot could hear you. Use a headset. An open mic can pick up anything you say, including the wake word. Pause or switch windows to stop sending. **Hear friend** mutes incoming voice independently. Jarvis uses separate controls.
+In **Settings → Display & chat**, choose **Your mic → Hold Z / R3** or **Open mic**. Your mic starts off each session. In third person with your face visible, your lips follow your voice even offline or while waiting for a friend. Turn on **Hear myself** with headphones to hear your voice as you play. Lower the visor to hear the helmet speaker. Turning this setting off leaves your lips and outgoing voice active.
+
+In multiplayer, voice goes directly to the other player within 32 metres over the same trusted network. The game does not encrypt this link or save recordings. Anyone in the second slot could hear you. Use a headset. An open mic can pick up anything you say, including the wake word. Pause or switch windows to stop sending. **Hear friend** mutes incoming voice independently. Jarvis uses separate controls.
 
 Walk onto the west warehouse platform and press **E** or **X / Square** at the prompt. The first pilot gets the bay. The original fitting shortcuts still work.
 

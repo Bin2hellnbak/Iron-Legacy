@@ -163,7 +163,7 @@ namespace Titanium.Harbor
         {
             if (player.Testing || player.Assistant.Typing) return;
             label ??= new GUIStyle(GUI.skin.label) { alignment=TextAnchor.MiddleLeft };
-            if(player.Crew.HasPeer && !player.Paused && !player.Title.Visible && player.Crew.Voice.Label is string mic)
+            if(!player.Paused && !player.Title.Visible && player.Crew.Voice.Label is string mic)
             {
                 var prior=GUI.matrix;
                 float ratio=Mathf.Min(Screen.width/1280f,Screen.height/720f);

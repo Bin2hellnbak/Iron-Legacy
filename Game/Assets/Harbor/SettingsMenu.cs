@@ -11,14 +11,14 @@ namespace Titanium.Harbor
         readonly DisplayOptions display;
         public bool Visible { get; private set; }
         public int Selection { get; private set; }
-        const int Rows = 7;
+        const int Rows = 8;
         float nextStick;
         Vector2 pointer;
         GUIStyle label;
         static readonly Color Gold = new Color32(255,188,64,255);
         static readonly Color Ink = new Color32(9,19,26,255);
         static readonly Color Soft = new Color32(192,209,220,255);
-        static readonly string[] Names = {"Window mode","Resolution","VSync","Your mic","Hear friend"};
+        static readonly string[] Names = {"Window mode","Resolution","VSync","Your mic","Hear friend","Hear myself"};
 
         public SettingsMenu(HarborWalk player,DisplayOptions display)
         {
@@ -43,11 +43,12 @@ namespace Titanium.Harbor
                 case 2: display.ToggleSync(); break;
                 case 3: player.Crew.Voice.Change(direction); break;
                 case 4: player.Crew.Voice.ToggleHear(); break;
-                case 5:
+                case 5: player.Crew.Voice.ToggleSelf(); break;
+                case 6:
                     if (player.Notice!=null) player.Updater?.Install();
                     else player.Updater?.Retry();
                     break;
-                case 6: Visible=false; break;
+                case 7: Visible=false; break;
             }
         }
 
@@ -71,7 +72,7 @@ namespace Titanium.Harbor
             if (step!=0) Selection=(Selection+step+Rows)%Rows;
             else if (keys?.enterKey.wasPressedThisFrame==true || pad?.buttonSouth.wasPressedThisFrame==true)
                 Change(Selection,1);
-            else if (adjust!=0 && Selection<5) Change(Selection,adjust);
+            else if (adjust!=0 && Selection<Names.Length) Change(Selection,adjust);
         }
 
         static void Fill(Rect r,Color color)
@@ -105,33 +106,37 @@ namespace Titanium.Harbor
             Text(new(x,y+48,width,28),"I R O N    L E G A C Y      /      S E T T I N G S",14,Gold,true);
             Text(new(x-2,y+77,width,58),"Display & chat",42,Color.white,true);
             Text(new(x,y+137,width,24),"DISPLAY",14,Gold,true);
-            Text(new(x,y+326,width,24),"NEARBY VOICE    /    CURRENT SESSION",14,Gold,true);
-            Text(new(x,y+462,width,27),"Your mic goes to the nearby player only. Use a headset.",15,Soft);
+            var voice=player.Crew.Voice;
+            Text(new(x,y+300,width,24),"VOICE    /    SOLO + MULTIPLAYER",14,Gold,true);
+            string hint=voice.Mode==0 ? "Use Your mic to animate your lips. Use headphones for playback." :
+                voice.HearSelf ? "Use headphones to prevent echo. Nearby players can hear you." :
+                "Voice is local in solo play and shared with nearby players.";
+            Text(new(x,y+469,width,26),hint,15,Soft);
 
             int clicked=-1, direction=1;
             for (int row=0;row<Rows;row++)
             {
-                float top=y+(row<3 ? 164+row*54 : row<5 ? 352+(row-3)*54 : row==5 ? 498 : 583);
-                Rect r=new(x,top,width,48);
+                float top=y+(row<3 ? 162+row*47 : row<Names.Length ? 326+(row-3)*48 : row==6 ? 498 : 583);
+                Rect r=new(x,top,width,42);
                 bool over=r.Contains(Event.current.mousePosition);
                 if (over && moved) Selection=row;
-                bool selected=row==Selection, disabled=row==5 && pending;
+                bool selected=row==Selection, disabled=row==6 && pending;
                 bool press=over && !disabled && Mouse.current?.leftButton.isPressed==true;
                 Color ink=disabled ? Soft : selected ? Ink : Color.white;
                 Fill(r,press ? Color.white : selected && !disabled ? Gold : new Color(1,1,1,over?.14f:.075f));
-                Fill(new(x-8,top,3,48),selected ? Gold : new Color(1,1,1,.17f));
-                string name=row<5 ? Names[row] : row==6 ? "Back" :
+                Fill(new(x-8,top,3,42),selected ? Gold : new Color(1,1,1,.17f));
+                string name=row<Names.Length ? Names[row] : row==7 ? "Back" :
                     update?.Busy==true ? "Updating…" : update?.Checking==true ? "Checking for updates…" :
                     player.Notice==null ? "Check for updates" : "Update & restart";
-                Text(new(x+18,top,290,54),name,20,ink,true);
-                if (row<5)
+                Text(new(x+18,top,290,42),name,20,ink,true);
+                if (row<Names.Length)
                 {
                     string value=row==0 ? (display.Fullscreen ? "Fullscreen" : "Windowed") :
                         row==1 ? display.Resolution : row==2 ? (display.Sync ? "On" : "Off") :
-                        row==3 ? player.Crew.Voice.Choice : player.Crew.Voice.Hear ? "On" : "Off";
-                    Text(new(x+230,top,46,52),"‹",29,ink,true,true);
-                    Text(new(x+276,top,212,54),value,18,ink,true,true);
-                    Text(new(x+488,top,46,52),"›",29,ink,true,true);
+                        row==3 ? voice.Choice : (row==4 ? voice.Hear : voice.HearSelf) ? "On" : "Off";
+                    Text(new(x+230,top,46,42),"‹",29,ink,true,true);
+                    Text(new(x+276,top,212,42),value,18,ink,true,true);
+                    Text(new(x+488,top,46,42),"›",29,ink,true,true);
                 }
                 if (GUI.Button(r,GUIContent.none,GUIStyle.none) && !disabled)
                 {
