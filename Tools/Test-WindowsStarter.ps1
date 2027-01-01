@@ -14,9 +14,9 @@ function Assert-Player([string]$Expected, [string[]]$Flags = @()) {
 try {
     Set-Content "$player/VERSION.txt" -Value @('old','Commit test','SourceTime 10')
     Assert-Player $player
-    $staged = (New-Item -ItemType Directory -Path "$base/Fixture/Game/TitaniumMan_Data" -Force).Parent.FullName
+    $staged = (New-Item -ItemType Directory -Path "$base/Fixture/Game/IronLegacy_Data" -Force).Parent.FullName
     Set-Content "$staged/VERSION.txt" -Value @('new','Commit test2','SourceTime 20')
-    $entries = foreach ($name in 'TitaniumMan.exe','UnityPlayer.dll','TitaniumMan_Data/globalgamemanagers','VERSION.txt') {
+    $entries = foreach ($name in 'IronLegacy.exe','UnityPlayer.dll','IronLegacy_Data/globalgamemanagers','VERSION.txt') {
         if ($name -ne 'VERSION.txt') { Set-Content -LiteralPath "$staged/$name" -Value 'Inert test data' }
         @{path=$name;hash=(Get-FileHash -LiteralPath "$staged/$name").Hash}
     }

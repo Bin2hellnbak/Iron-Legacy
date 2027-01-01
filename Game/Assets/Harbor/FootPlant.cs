@@ -24,14 +24,16 @@ namespace Titanium.Harbor
             float air=jump.Flight;
             float stance = Mathf.Lerp(.55f, .266f, run);
             float travel = stance * stride;
-            float contact = Mathf.Lerp(.357f, .341f, run);
+            float contact = Mathf.Lerp(.395f+.018f*power, .341f, run);
+            float toeAngle = Mathf.Lerp(36-4*power,47,run);
+            float heelAngle = Mathf.Lerp(-14+4*power,-5,run);
             float lift = 0, roll, z;
             float progress = phase / stance;
             if (phase < stance)
             {
                 z = contact - phase * stride;
-                roll = Mathf.Lerp(-12, -5, run) * (1 - Ease(progress / .2f))
-                    + (37 + 10 * run) * Ease((progress - .63f) / .37f);
+                roll = heelAngle * (1 - Ease(progress / (.24f-.07f*power)))
+                    + toeAngle * Ease((progress - .63f) / .37f);
             }
             else
             {
@@ -41,7 +43,7 @@ namespace Titanium.Harbor
                 float toeOff = contact - travel;
                 z = Mathf.Lerp(toeOff, contact, Ease(t)) - (.048f + .069f * run) * Mathf.Sin(t * Mathf.PI * 2);
                 lift = arc * (.081f + .157f * run) * (1.41f - .92f * t);
-                roll = Mathf.Lerp(37 + 10 * run, -12 + 7 * run, Ease((t - .28f) / .66f))
+                roll = Mathf.Lerp(toeAngle,heelAngle,Ease((t - .26f) / .69f))
                     + (8 + 13 * run) * arc;
             }
             // Leave room for the whole boot as the heel rolls up, including
@@ -49,6 +51,12 @@ namespace Titanium.Harbor
             float track = Mathf.Lerp(.178f, .116f - .009f*run + .024f*power, weight);
             Vector3 local = new(side * track,
                 0, -.054f + z * drive);
+            if(phase>stance)
+            {
+                float swing=Mathf.Sin(Mathf.PI*(phase-stance)/(1-stance));
+                local.x+=side*swing*swing*drive*(.012f+.014f*power)*(1-run);
+                lift+=.013f*swing*power*(1-run);
+            }
             Vector3 sole = root.TransformPoint(local);
             Quaternion yaw = root.rotation * Quaternion.Euler(0, -side * (1 + 2.5f * run) * weight, 0);
             if (grounded && air < .1f && phase < stance && weight > .36f && pivot < .72f)

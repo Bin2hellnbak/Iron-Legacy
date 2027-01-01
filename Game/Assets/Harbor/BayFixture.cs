@@ -74,7 +74,7 @@ namespace Titanium.Harbor
                     // Route four catches to separate stations on a saddle.
                     // The boot jaws run across the width of the shoe. The
                     // thigh and helmet pairs are stacked vertically.
-                    float gap=.134f*(1-Ease(.53f,.785f,t));
+                    float gap=BayPanels.Clearance(group)*(1-Ease(.53f,.785f,t));
                     if(group==6)
                         foot=new(side*(.214f+.99f*slide+gap+.043f*wave),
                             1.628f+.60f*slide+.048f*wave,-.021f-.19f*slide+sign*.153f);

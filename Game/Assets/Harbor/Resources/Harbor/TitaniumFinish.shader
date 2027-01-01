@@ -1,4 +1,4 @@
-Shader "Titanium/Armour" {
+Shader "Iron Legacy/Armour" {
 Properties {
     _Plate ("Panel mask", 2D) = "white" {}
     _Relief ("Tangent normal", 2D) = "bump" {}
@@ -243,6 +243,22 @@ SubShader {
             half3 direct = sun.color*sun.shadowAttenuation*ndl*
                 (paint*(.16+.11*(1-metal)) + (spec+.15)*lobe);
             half3 glow = lightMask*half3(.38,1.36,2.4);
+            // Only the two new armhole panels use this tag. Shallow graphite
+            // bellows run across each socket in rest space, so they bend with
+            // the sleeve without a sliding texture or a bright exposed lining.
+            if (i.uv.x < -1.5)
+            {
+                float z = mm.z + 41.;
+                float rib = (mm.y + .0019*z*z) * .125;
+                half fade = 1. - smoothstep(.19, .58, fwidth(rib));
+                half crown = .5 + .5 * cos(6.283185 * rib);
+                half band = lerp(.56, smoothstep(.08,.81,crown), fade);
+                half glint = fade * pow(saturate(.5+.5*cos(6.283185*(rib-.17))), 12.);
+                half3 rubber = half3(.037,.046,.058) * (.34 + .66*band);
+                half3 reflection = sky * (.020 + .035*band + .10*edge);
+                half3 rim = (.035*band + .07*glint) * min(lobe,1.5) + .035*glint;
+                return half4(rubber*(.33+ndl) + reflection + sun.color*ndl*rim*sun.shadowAttenuation,1);
+            }
             if (i.uv.x < -.5)
             {
                 float2 panelUV = float2(x-.78*mm.z, mm.y+.26*mm.z);

@@ -1,4 +1,4 @@
-# Shared rules for Titanium Man
+# Shared rules for Iron Legacy
 
 These rules apply to both developers' AI assistants across the repository. Use the same task IDs, ownership records and review process regardless of which assistant is working.
 
@@ -6,7 +6,7 @@ The director has authorized each assistant to finish its own routine, tested cha
 
 ## Before every task
 
-1. Check `git status --short --branch` and run `git fetch origin`. Review recent commits, remote branches, [open issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) and [open pull requests](https://github.com/Bin2hellnbak/Titanium-Man/pulls), including drafts. If using GitHub directly, read the current branch heads and compare them with the revision you plan to edit.
+1. Check `git status --short --branch` and run `git fetch origin`. Review recent commits, remote branches, [open issues](https://github.com/Bin2hellnbak/Iron-Legacy/issues) and [open pull requests](https://github.com/Bin2hellnbak/Iron-Legacy/pulls), including drafts. If using GitHub directly, read the current branch heads and compare them with the revision you plan to edit.
 2. Read the latest shared documents on `origin/main` before editing. Start with [README](README.md), this file and [CLAUDE](CLAUDE.md). Check [design](GAME_DESIGN.md), [priorities](ROADMAP.md), [tasks](TASKS.md), [changes](CHANGELOG.md) and [handover](HANDOVER.md). On an existing branch, also read its updates and any instructions for the files in scope.
 3. Read [Playtesting](PLAYTESTING.md), [build instructions](Tools/README.md) and the issues assigned to your developer. Check for overlap by issue number, task ID, feature and affected files. Respect existing assignments, including work visible only in a branch or draft. Preserve unexpected local edits. Use a separate clean checkout or worktree if necessary.
 
@@ -27,7 +27,7 @@ The director has authorized each assistant to finish its own routine, tested cha
 ## Windows and Unity
 
 - Keep `Game/Assets` and its `.meta` files together. Track package and project settings. Exclude player output, editor caches, licenses and local settings. Coordinate scene edits before touching the same scene or prefab.
-- Keep the native Windows x64 player self-contained. Store user data under `Application.persistentDataPath`. Preserve the company and product names and migrate save formats safely.
+- Keep the native Windows x64 player self-contained. Store user data under `Application.persistentDataPath`. Keep both Unity company and product set to `Iron Legacy`. Preserve the one-time import from the former profile and the update path for older installations. Keep historical task IDs and release assets intact.
 - Keep builds and releases separate. Publish a stable release only with explicit approval. Review code before letting a trusted branch use Unity credentials. Never run secret-bearing workflows on untrusted contributions.
 - Require a successful run, the actual downloadable ZIP and a checked extraction before reporting a hosted build as working. Record the ID, link and test environment. Distinguish automated checks, assistant-driven tests and human playtests. Never infer Windows 10 coverage from a Windows 11 run.
 

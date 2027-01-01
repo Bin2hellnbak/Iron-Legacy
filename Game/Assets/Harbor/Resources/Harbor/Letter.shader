@@ -1,4 +1,4 @@
-Shader "Titanium/Letter" {
+Shader "Iron Legacy/Letter" {
 Properties { _MainTex ("Text", 2D) = "white" {} }
 SubShader {
  Tags { "Queue"="Transparent" "RenderPipeline"="UniversalPipeline" }

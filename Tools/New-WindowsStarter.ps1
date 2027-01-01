@@ -18,7 +18,7 @@ if (Test-Path -LiteralPath $Destination) { throw 'Use a fresh destination. Exist
 $stage = (New-Item -ItemType Directory -Path $Destination).FullName
 $player = Join-Path $stage 'Player'
 [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path -LiteralPath $Zip).Path, $player)
-foreach ($name in 'TitaniumMan.exe','VERSION.txt','UnityPlayer.dll','TitaniumMan_Data/globalgamemanagers') {
+foreach ($name in 'IronLegacy.exe','VERSION.txt','UnityPlayer.dll','IronLegacy_Data/globalgamemanagers') {
     if (!(Test-Path -LiteralPath (Join-Path $player $name) -PathType Leaf)) { throw "Incomplete player, missing $name" }
 }
 
@@ -26,8 +26,8 @@ foreach ($name in 'TitaniumMan.exe','VERSION.txt','UnityPlayer.dll','TitaniumMan
 $framework = Join-Path $env:windir 'Microsoft.NET/Framework64/v4.0.30319'
 $refs = 'mscorlib','System','System.Core','System.Runtime.Serialization','System.Xml','System.IO.Compression','System.Windows.Forms' |
     ForEach-Object { '/reference:' + (Join-Path $framework "$_.dll") }
-$output = Join-Path $stage 'TitaniumMan.exe'
-$icon = [Drawing.Icon]::ExtractAssociatedIcon((Join-Path $player 'TitaniumMan.exe'))
+$output = Join-Path $stage 'IronLegacy.exe'
+$icon = [Drawing.Icon]::ExtractAssociatedIcon((Join-Path $player 'IronLegacy.exe'))
 $ico = Join-Path $stage 'Starter.ico'
 $stream = [IO.File]::Create($ico)
 try { $icon.Save($stream) } finally { $stream.Dispose(); $icon.Dispose() }

@@ -15,16 +15,17 @@ namespace Titanium.Harbor
         readonly int[] triangles;
         readonly int[] section;
         int count, trimmed;
+        public readonly LowerWindow Lower;
 
-        public FitCloth(Mesh mesh,int[] face)
+        public FitCloth(SkinnedMeshRenderer skin,int[] face)
         {
+            var mesh=skin.sharedMesh;
             vertices=mesh.vertices;
             triangles=mesh.triangles;
             count=triangles.Length;
             section=new int[vertices.Length];
             var weights=mesh.boneWeights;
             var crown=new Vector3[vertices.Length];
-            var pit=new Vector3[vertices.Length];
             var deltas=new Vector3[Layers][];
             for(int i=0;i<Layers;i++) deltas[i]=new Vector3[vertices.Length];
             for(int i=0;i<vertices.Length;i++)
@@ -74,31 +75,36 @@ namespace Titanium.Harbor
                     float inner=Blend(1.2f,1.3f,y)*(1-Blend(1.39f,1.46f,y))
                         *(1-Blend(.18f,.64f,sleeve));
                     deltas[4][i]=new Vector3(.023f*s,0,-.43f*(v.z+.03f))*inner;
-                    float seam=Blend(.015f,.2f,sleeve)*(1-Blend(.6f,.97f,sleeve));
-                    float gather=Blend(1.193f,1.243f,y)*(1-Blend(1.394f,1.46f,y))*seam;
-                    pit[i]=new Vector3(.014f*s,1.436f-y,0)*gather;
+                    float socket=Blend(.138f,.169f,x)*(1-Blend(.226f,.27f,x))
+                        *Blend(1.215f,1.29f,y)*(1-Blend(1.39f,1.45f,y));
+                    deltas[4][i]+=new Vector3(.051f*s,s<0 ? .054f : .041f,-.62f*(v.z+.025f))*socket;
                     continue;
                 }
 
                 // Use the same sloped knees, hip and waist as PlateCuts.
                 // Only the edge of the cloth rolls inside the adjoining rim.
-                float legX=s*Lerp(.187f,.095f,y);
-                float shinZ=Lerp(-.063f,-.033f,InverseLerp(.14f,.52f,y));
-                var leg=new Vector3(legX,y,shinZ);
                 var trunk=new Vector3(0,y,-.03f);
-                void Band(int layer,float d,Vector3 axis)
+                void Band(int layer,float d)
                 {
-                    float lip=layer switch { 1=>.005f, 2=>.004f, 4=>.007f, _=>.014f };
-                    if(d<-lip) section[i]=Min(section[i],layer);
+                    float cutoff=layer<3 ? .003f : layer==4 ? -.007f : -.014f;
+                    if(d<cutoff) section[i]=Min(section[i],layer);
+                    if(layer<3)
+                    {
+                        // Only points of a triangle straddling the sloped
+                        // opening can remain below its rim. Roll that short
+                        // edge up to the lip without scaling either leg.
+                        if(d>-.04f && d<.001f)deltas[layer][i]=Vector3.up*(.001f-d);
+                        return;
+                    }
                     if(d<-.06f || d>.018f)return;
                     float fold=SmoothStep(0,1,InverseLerp(.018f,-.014f,d));
-                    deltas[layer][i]=(axis-v)*(.32f*fold);
+                    deltas[layer][i]=(trunk-v)*(.32f*fold);
                 }
-                Band(0,y-.132f+.10f*v.z,leg);
-                Band(1,y-.523f+.12f*v.z,leg);
-                Band(2,y-.816f-.21f*x,leg);
-                Band(3,y-1.184f-.19f*x,trunk);
-                Band(4,y-1.59f,trunk);
+                Band(0,y-.132f+.10f*v.z);
+                Band(1,y-.523f+.12f*v.z);
+                Band(2,y-.816f-.21f*x);
+                Band(3,y-1.184f-.19f*x);
+                Band(4,y-1.59f);
                 if(y>1.53f && x>.115f)section[i]=Min(section[i],5);
             }
             // The jaw and the top of the shirt share the same height band.
@@ -115,9 +121,9 @@ namespace Titanium.Harbor
                         if(vertices[i].y<1.69f)crown[i]=Vector3.zero;
                     }
             }
+            Lower=new LowerWindow(skin,section,deltas);
             for(int i=0;i<Layers;i++)mesh.AddBlendShapeFrame("Rim "+i,100,deltas[i],null,null);
             mesh.AddBlendShapeFrame("Hair under helmet",100,crown,null,null);
-            mesh.AddBlendShapeFrame("Sleeve seam",100,pit,null,null);
         }
 
         static float Blend(float a,float b,float y)=>SmoothStep(0,1,InverseLerp(a,b,y));
@@ -149,28 +155,29 @@ namespace Titanium.Harbor
         public HandWindow PrepareHands(SkinnedMeshRenderer skin,Mesh pose)
         {
             FittingHands.Prepare(skin);
-            // Match the raised pose, including the gathered underarm.
-            for(int i=0;i<=Layers+2;i++)skin.SetBlendShapeWeight(i,i==Layers?0:100);
+            // Match the raised pose, including the hand presentation.
+            for(int i=0;i<=Layers+1;i++)skin.SetBlendShapeWeight(i,i==Layers?0:100);
             skin.BakeMesh(pose);
-            for(int i=0;i<=Layers+2;i++)skin.SetBlendShapeWeight(i,0);
+            for(int i=0;i<=Layers+1;i++)skin.SetBlendShapeWeight(i,0);
             return new HandWindow(skin,pose,section,Gusset);
         }
+
+        public static float Fold(int layer,float t)=>layer<3 ? Blend(.562f,.629f,t) :
+            layer==4 ? Blend(.581f,.675f,t) : Blend(.645f,.735f,t);
 
         public void Tuck(SkinnedMeshRenderer skin,float time,float lift)
         {
             for(int i=0;i<Layers;i++)
             {
                 float t=time-i*BayTools.Beat;
-                float fold=i==4 ? Blend(.581f,.675f,t) : Blend(.645f,.735f,t);
+                float fold=Fold(i,t);
                 skin.SetBlendShapeWeight(i,100*fold);
             }
             skin.SetBlendShapeWeight(Layers,100*Blend(.597f,.721f,time-6*BayTools.Beat));
-            // Start gathering the underarm as the side shell comes in.
-            float seam=Blend(.605f,.742f,time-4*BayTools.Beat);
-            skin.SetBlendShapeWeight(Layers+1,100*Max(lift,seam));
-            skin.SetBlendShapeWeight(Layers+2,100*lift);
-            while(trimmed<5 && time>=trimmed*BayTools.Beat+(trimmed==4?.671f:.704f))
+            skin.SetBlendShapeWeight(Layers+1,100*lift);
+            while(trimmed<5 && time>=trimmed*BayTools.Beat+(trimmed==4?.671f:LowerWindow.Start))
                 RemoveCovered(skin,trimmed++);
+            Lower.Sample(time);
             float arm=time-5*BayTools.Beat;
             if(trimmed==5 && arm>=HandWindow.Start)RemoveCovered(skin,trimmed++);
         }

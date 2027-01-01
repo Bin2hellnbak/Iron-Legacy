@@ -73,7 +73,8 @@ namespace Titanium.Harbor
                 balance.Step(motion,bank,dt);
                 // Lift and acceleration open the jets before the torso catches up.
                 float power = Mathf.Clamp01(.72f * target + Mathf.Max(0, motion.y) * .09f +
-                    Mathf.Max(0, target - cruise) + Mathf.Abs(balance.Lead) * .005f + .22f*balance.Brake);
+                    Mathf.Max(0, target - cruise) + Mathf.Abs(balance.Lead) * .005f + .22f*balance.Brake +
+                    Mathf.InverseLerp(0,10,-motion.y)*Mathf.Max(0,balance.Lift));
                 load = Mathf.Lerp(load, power, 1 - Mathf.Exp(-13 * dt));
                 cruise = Mathf.Lerp(cruise, target, response);
                 climb = Mathf.Lerp(climb, Mathf.Clamp(motion.y / 10, -1, 1), response);
@@ -146,7 +147,7 @@ namespace Titanium.Harbor
                     - 55*surge.Elbow + 5*surge.Push - 2*buffet, 0, s*(3+2*lift+4*surge.Elbow));
 
                 var hand = bones[k+3];
-                var palm = course * Quaternion.Euler(tilt+2*trim-2*lift,0,.52f*roll+.09f*(lead-roll)+2*sway)
+                var palm = course * Quaternion.Euler(tilt+2*trim-2*lift+3*elbow-5*surge.Elbow,0,.52f*roll+.16f*(lead-roll)+2*sway+2*s*brake)
                     * Quaternion.Euler(0,s*(-8+29*cruise-9*elbow+5*trim+12*surge.Elbow),s*90) * Glove(s);
                 var before = hand.localRotation;
                 Aim(hand,palm);
@@ -158,7 +159,7 @@ namespace Titanium.Harbor
                 Pose(k+4, -12+6*cruise+8*stagger-tuck-3*trim-(31+s*6)*surge.Hip+8*surge.Kick, s*(3+inside),
                     s*(2-2*cruise+4*inside+trim+6*surge.Kick+2*surge.Hip)+.15f*(balance.Trail-roll));
                 Pose(k+5, Mathf.Max(2,24-15*cruise-6*stagger+knee+4*trim+(57+s*8)*surge.Knee-8*surge.Kick), 0, 0);
-                var sole = course * Quaternion.Euler(tilt+2*cruise-1.5f*trim,0,.52f*roll+.055f*(balance.Trail-roll)+sway)
+                var sole = course * Quaternion.Euler(tilt+2*cruise-1.5f*trim+3*trailing-5*surge.Knee,0,.52f*roll+.13f*(balance.Trail-roll)+sway+2*s*brake)
                     * Quaternion.Euler(0,s*5,0);
                 Aim(bones[k+6],sole);
                 Pose(k+7, 0, 0, 0);

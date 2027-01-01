@@ -12,6 +12,7 @@ namespace Titanium.Harbor
         {
             public Transform pivot, shell;
             public BayCassette drive;
+            public AirPlate air;
             public BayFeed loader;
             public Transform fork;
             public Vector3 staged;
@@ -84,6 +85,7 @@ namespace Titanium.Harbor
         readonly Material finish;
         readonly Mesh clothes, liner;
         readonly GameObject rack;
+        readonly bool airborne;
         int[] face;
         FitCloth tailoring;
         HandWindow opening;
@@ -134,8 +136,9 @@ namespace Titanium.Harbor
                 central=id==71,glove=group==5 && detail==6,feed=feed,clearance=clamp};
         }
 
-        public BayPanels(WalkerRig rig)
+        public BayPanels(WalkerRig rig,bool airborne=false)
         {
+            this.airborne=airborne;
             pilot=rig.Skin;
             outfit=rig.Outfit;
             clothes=pilot.sharedMesh;
@@ -155,7 +158,7 @@ namespace Titanium.Harbor
             skin.sharedMaterials=pilot.sharedMaterials;
             skin.updateWhenOffscreen=true;
             liner=Object.Instantiate(clothes);
-            for(int j=0;j<2;j++)
+            for(int j=0;!airborne && j<2;j++)
             {
                 guides[j]=new SleeveGuides(rack.transform,2*j-1,stock);
                 fixtures[j]=new BayFixture(rack.transform,2*j-1,stock);
@@ -201,7 +204,8 @@ namespace Titanium.Harbor
         {
             face=FitCloth.FaceIndices(suit,clothes);
             yield return null;
-            tailoring=new FitCloth(liner,face);
+            skin.sharedMesh=liner;
+            tailoring=new FitCloth(skin,face);
             yield return null;
             var cuts=Bake(rig,suit);
             yield return null;
@@ -222,32 +226,36 @@ namespace Titanium.Harbor
                 var renderer=obj.AddComponent<MeshRenderer>();
                 if(p.group==7) renderer.sharedMaterial=finish;
                 else renderer.sharedMaterials=surfaces;
-                if(p.glove) p.hand=new Gauntlet(cuts,id,p.pivot,renderer,plate,stock);
+                if(p.glove && !airborne) p.hand=new Gauntlet(cuts,id,p.pivot,renderer,plate,stock);
                 else
                 {
                     var anchor=plate.Socket(id==71?new Vector3(0,-.64f,1).normalized:p.normal);
                     p.drive=new BayCassette(p.pivot,p.shell,stock,anchor,p.normal,plate.mesh.bounds.size.magnitude,id);
+                    if(airborne)p.air=new AirPlate(id,p.pivot,p.normal,p.clearance,anchor,stock.lamp);
                 }
-                int lane=p.glove ? 0 : p.group==6 ? -1 : p.clearance.z<0 ? -1 : 1;
-                var key=(p.group,p.side,lane);
-                if(!magazine.TryGetValue(key,out p.loader))
-                    magazine[key]=p.loader=new BayFeed(rack.transform,stock,p.group,p.side,lane,p.glove);
-                float gap=p.group is 3 or 4?.251f:.134f;
-                p.staged=p.centre+p.feed+p.clearance*gap;
-                if(p.group==2)p.staged.y-=.123f;
-                if(p.group==7)p.pivot.localRotation=Quaternion.AngleAxis(-40,Vector3.right);
-                p.shell.localPosition=.006f*p.clearance;
-                // The glove already has three pads. Other shells use a
-                // separate loading point away from the powered catch.
-                if(!p.glove)
+                if(!airborne)
                 {
-                    var direction=p.loader.Axis+Vector3.up*((id&2)==0?.62f:-.62f);
-                    if(p.group is 3 or 4)direction+=Vector3.left*Mathf.Sign(p.centre.x)*.77f;
-                    if(p.group==5)direction=p.loader.Axis-Vector3.up*.84f;
-                    if(p.group==7)direction=Vector3.up+Vector3.right*.63f;
-                    var socket=p.staged+p.pivot.localRotation*(p.shell.localPosition+
-                        plate.Socket(Quaternion.Inverse(p.pivot.localRotation)*direction.normalized));
-                    p.fork=p.loader.Fork(socket,stock);
+                    int lane=p.glove ? 0 : p.group==6 ? -1 : p.clearance.z<0 ? -1 : 1;
+                    var key=(p.group,p.side,lane);
+                    if(!magazine.TryGetValue(key,out p.loader))
+                        magazine[key]=p.loader=new BayFeed(rack.transform,stock,p.group,p.side,lane,p.glove);
+                    float gap=Clearance(p.group);
+                    p.staged=p.centre+p.feed+p.clearance*gap;
+                    if(p.group==2)p.staged.y-=.123f;
+                    if(p.group==7)p.pivot.localRotation=Quaternion.AngleAxis(-40,Vector3.right);
+                    p.shell.localPosition=.006f*p.clearance;
+                    // The glove already has three pads. Other shells use a
+                    // separate loading point away from the powered catch.
+                    if(!p.glove)
+                    {
+                        var direction=p.loader.Axis+Vector3.up*((id&2)==0?.62f:-.62f);
+                        if(p.group is 3 or 4)direction+=Vector3.left*Mathf.Sign(p.centre.x)*.77f;
+                        if(p.group==5)direction=p.loader.Axis-Vector3.up*.84f;
+                        if(p.group==7)direction=Vector3.up+Vector3.right*.63f;
+                        var socket=p.staged+p.pivot.localRotation*(p.shell.localPosition+
+                            plate.Socket(Quaternion.Inverse(p.pivot.localRotation)*direction.normalized));
+                        p.fork=p.loader.Fork(socket,stock);
+                    }
                 }
                 parts.Add(p);
                 yield return null;
@@ -288,16 +296,35 @@ namespace Titanium.Harbor
                 outfit.Portrait(true);
                 rack.SetActive(true);
             }
-            for(int j=0;j<2;j++)
+            if(!airborne)
             {
-                guides[j].Sample(time-5*BayTools.Beat,tools.Feed(2*j-1,false));
-                fixtures[j].Sample(time,tools.Feed(2*j-1,time>=7*BayTools.Beat));
+                for(int j=0;j<2;j++)
+                {
+                    guides[j].Sample(time-5*BayTools.Beat,tools.Feed(2*j-1,false));
+                    fixtures[j].Sample(time,tools.Feed(2*j-1,time>=7*BayTools.Beat));
+                }
+                Load(elapsed,time);
             }
-            Load(elapsed,time);
+            int station=Mathf.FloorToInt(time/BayTools.Beat);
+            float lastPress=1;
             Seated=Latched=0;
             foreach(var p in parts)
             {
                 float t=time-p.start;
+                if(airborne)
+                {
+                    float age=elapsed-p.start-(p.group>=5 ? BayPose.Ready-BayPose.Raise : 0);
+                    if(p.group==station)lastPress=Mathf.Min(lastPress,p.air.Press(age));
+                    if(!p.air.Visible(age)) {p.pivot.gameObject.SetActive(false);continue;}
+                    if(!p.pivot.gameObject.activeSelf)p.pivot.gameObject.SetActive(true);
+                    if(p.seated) {Seated++; Latched++; continue;}
+                    float travel=p.air.Travel(age,p.pivot,p.centre);
+                    p.shell.localPosition=p.clearance*(.012f*(1-travel));
+                    if(travel>0)p.drive.Advance(travel,p.pivot.position);
+                    if(p.drive.Closed)Latched++;
+                    if(travel>=1) {p.seated=true; Seated++;}
+                    continue;
+                }
                 if(t<0)continue;
                 if(p.seated)
                 {
@@ -312,7 +339,7 @@ namespace Titanium.Harbor
                 float sweep=Mathf.Sin(Mathf.PI*slide);
                 bool torso=p.group is 3 or 4;
                 if(torso)gap=BayFixture.TorsoGap(p.side,t);
-                float clearance=torso?.251f:.134f;
+                float clearance=Clearance(p.group);
                 var offset=p.feed*slide+p.clearance*(clearance*gap);
                 if(p.glove)
                 {
@@ -336,6 +363,10 @@ namespace Titanium.Harbor
                     if(p.group==2) offset.y-=.123f*slide+.078f*sweep;
                     else offset.y+=.048f*sweep;
                 }
+                // The greave cut rises towards the rear. Keep the front
+                // edge on its own plane while the last gap closes.
+                if(p.group==1 && p.bank>0)
+                    offset.y-=.12f*(offset.z+.006f*(1-Ease(.70f,.785f,t)))*(1-slide);
                 p.pivot.localPosition=p.centre+offset;
                 p.shell.localPosition=p.clearance*(.006f*(1-Ease(.70f,.785f,t)));
                 if(!p.drive.Closed)
@@ -354,6 +385,13 @@ namespace Titanium.Harbor
                 if(p.drive.Closed) Latched++;
             }
             if(covered) return;
+            if(airborne && station>=0)
+            {
+                // Individual deliveries are staggered. Keep the pilot visible
+                // until the last inbound piece starts its actual docking stroke.
+                float stroke=lastPress<=0?0:Mathf.Lerp(.53f,.79f,lastPress);
+                time=station*BayTools.Beat+stroke;
+            }
             tailoring.Tuck(skin,time,lift);
             opening.Sample(time-5*BayTools.Beat);
             // The fringe is still visible after the side plates latch.
@@ -372,6 +410,22 @@ namespace Titanium.Harbor
                 }
             }
         }
+        public static float Clearance(int group)=>group switch {0=>.239f,3 or 4=>.251f,_=>.134f};
+
+        // The toe bridge is sloped. Project its vertical travel onto the
+        // front/back cut as well as the carrier and catch travel.
+        public static float LowerLimit(int group,int sign,float t)
+        {
+            float slide=1-Ease(.045f,.61f,t);
+            float wave=Mathf.Sin(Mathf.PI*slide);
+            bool belt=group==3;
+            float gap=belt?BayFixture.TorsoGap(sign,t):1-Ease(.53f,.785f,t);
+            float limit=(belt?.52f:.29f)*slide+Clearance(group)*gap+(belt?.28f:.043f)*wave
+                +.006f*(1-Ease(.70f,.785f,t));
+            if(group==0)limit-=sign*.37f*(.13f*slide+.048f*wave);
+            return limit-.0015f;
+        }
+
         static float SleeveGap(float side,float t)=>1-Ease(side<0?.510f:.555f,.705f,t);
 
         // Use the carrier stroke and latch take-up for both cloth boundaries.
@@ -408,6 +462,7 @@ namespace Titanium.Harbor
                 Object.Destroy(p.shell.GetComponent<MeshFilter>().sharedMesh);
             }
             opening?.Release();
+            tailoring?.Lower.Release();
             stock.Release();
             Object.Destroy(rack);
             Object.Destroy(liner);

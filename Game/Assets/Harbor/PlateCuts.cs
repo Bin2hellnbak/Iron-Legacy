@@ -32,14 +32,16 @@ namespace Titanium.Harbor
 
         // Each leaf is one latch. Paired leaves share a carrier path, so
         // the toe box, greave, cuisse, belt and breastplate stay recognisable.
+        public static float Bank(int group,Vector3 p)=>group==0?p.z+.043f-.37f*p.y:p.z+.023f;
+
         static Cut Pattern()
         {
             static Cut LeftRight(Func<int,Cut> pair) => new(v=>v.p.x,pair(0),pair(8));
-            static Cut FrontBack(int i) => new(v=>v.p.z+.023f,new(i),new(i+1));
+            static Cut FrontBack(int i) => new(v=>Bank(i/16,v.p),new(i),new(i+1));
             static Cut Legs(int side)
             {
                 Cut Boot(int i) => new(v=>Abs(v.p.x)-.18f-.19f*v.p.z,new(i),new(i+1));
-                Cut boots=new(v=>v.p.z+.043f-.37f*v.p.y,Boot(side),Boot(side+2));
+                Cut boots=new(v=>Bank(0,v.p),Boot(side),Boot(side+2));
                 Cut shins=new(v=>v.p.y-.346f-.22f*v.p.z,FrontBack(16+side),FrontBack(18+side));
                 Cut thighs=new(v=>v.p.y-.683f+.24f*v.p.z,FrontBack(32+side),FrontBack(34+side));
                 return new(v=>v.p.y-.132f+.10f*v.p.z,boots,

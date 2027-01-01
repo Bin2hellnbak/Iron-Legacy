@@ -22,6 +22,63 @@ namespace Titanium.Harbor
             if(!ok) {failed=true; Debug.LogError("Harbor check failed at "+action);}
         }
 
+        // Exercise both shoulders with the real skinning matrices. An arm can
+        // have short edges yet still pull a wide curtain across the ribcage.
+        void CheckArmholes(WalkerRig rig)
+        {
+            var skin=rig.Skin;
+            var bones=rig.Bones;
+            var saved=Array.ConvertAll(bones,b=>b.localRotation);
+            var baked=new Mesh();
+            try
+            {
+                for(int outfit=0;outfit<2;outfit++)
+                {
+                    if(outfit==1) rig.Outfit.Toggle();
+                    var mesh=skin.sharedMesh;
+                    var rest=mesh.vertices;
+                    var triangles=mesh.GetTriangles(0);
+                    foreach(float lift in new[]{35f,74f,100f})
+                    {
+                        for(int k=5;k<=13;k+=8)
+                        {
+                            int s=k==5?-1:1;
+                            bones[k].localRotation=Quaternion.Euler(0,0,s*8);
+                            bones[k+1].localRotation=Quaternion.Euler(0,0,s*lift);
+                            bones[k+2].localRotation=Quaternion.identity;
+                        }
+                        skin.BakeMesh(baked);
+                        var points=baked.vertices;
+                        var toChest=bones[2].worldToLocalMatrix*skin.transform.localToWorldMatrix;
+                        float longest=0;
+                        int left=0, right=0;
+                        bool clear=true;
+                        for(int j=0;j<triangles.Length;j++)
+                        {
+                            int a=triangles[j], b=triangles[j%3==2?j-2:j+1];
+                            if(rest[a].y<1.24f || rest[a].y>1.51f || Mathf.Abs(rest[a].x)<.095f) continue;
+                            float extra=Vector3.Distance(points[a],points[b])-Vector3.Distance(rest[a],rest[b]);
+                            longest=Mathf.Max(longest,extra);
+                            if(lift!=74) continue;
+                            Vector3 p=toChest.MultiplyPoint3x4(points[a]);
+                            float x=Mathf.Abs(p.x);
+                            if(x<.235f || x>.30f) continue;
+                            if(p.x<0) left++; else right++;
+                            if(p.y<.055f) clear=false;
+                        }
+                        Expect(longest<.040f,mesh.name+" shoulder stretch at "+lift);
+                        if(lift==74) Expect(left>0 && right>0 && clear,mesh.name+" underarm clearance");
+                    }
+                }
+            }
+            finally
+            {
+                if(rig.Outfit.Equipped) rig.Outfit.Toggle();
+                for(int i=0;i<bones.Length;i++) bones[i].localRotation=saved[i];
+                Destroy(baked);
+            }
+        }
+
         // Bind-space index count alone cannot catch missing surfaces or a
         // paper-thin cut. Compare actual outer area in the final fitting pose.
         static double Area(Mesh mesh)
@@ -215,6 +272,7 @@ namespace Titanium.Harbor
             var skin=p.GetComponentInChildren<SkinnedMeshRenderer>();
             Expect(skin && skin.bones.Length==22 && skin.sharedMesh.vertexCount>10000,"skin");
             Expect(EyeCheck.Visible(skin,true),"street eyes");
+            CheckArmholes(p.Rig);
             foreach (int hz in new[]{30,60,120}) Expect(EyeCheck.Timing(hz),"blink timing and glances "+hz);
             // A single long cap between cuff and finger once stretched across each palm.
             var mesh = skin.sharedMesh;
@@ -239,6 +297,7 @@ namespace Titanium.Harbor
                 Expect(HarborAudio.Take((Surface)surface,variant)!=null,"footstep sample");
             var suit=p.Rig.Outfit;
             Expect(!suit.Equipped && suit.Shell==0 && suit.Trim==1,"street outfit and default paints");
+            yield return CallCheck.Run(p,keys,pad,Expect);
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.W,Key.T));
             yield return null;
             yield return null;
@@ -249,7 +308,8 @@ namespace Titanium.Harbor
             SkinnedMeshRenderer lining=null;
             Mesh fittingSkin=null;
             Vector2 reach=Vector2.zero;
-            int armFrames=0;
+            int armFrames=0, lowerMask=0;
+            MeshRenderer exposed=null;
             var travel=new System.Collections.Generic.Dictionary<Transform,Vector3>();
             var racks=new System.Collections.Generic.List<Transform>();
             var extended=new System.Collections.Generic.HashSet<Transform>();
@@ -276,8 +336,29 @@ namespace Titanium.Harbor
                         rack=p.Rig.Skin.transform.Find("MK3 plates");
                         lining=rack.GetComponent<SkinnedMeshRenderer>();
                         fittingSkin=lining.sharedMesh;
+                        exposed=rack.Find("Lower opening").GetComponent<MeshRenderer>();
+                        var delta=new Vector3[fittingSkin.vertexCount];
+                        for(int leg=0;leg<3;leg++)
+                        {
+                            int rim=fittingSkin.GetBlendShapeIndex("Rim "+leg);
+                            fittingSkin.GetBlendShapeFrameVertices(rim,0,delta,null,null);
+                            bool intact=true;
+                            foreach(var d in delta)
+                                if(d.x!=0 || d.z!=0 || Mathf.Abs(d.y)>.042f) intact=false;
+                            Expect(intact,"no radial leg scaling during fitting");
+                        }
                         foreach(Transform part in rack)
                             if(part.name.StartsWith("Magazine ") && part.Find("Shuttle"))racks.Add(part);
+                    }
+                    // At contact the plates are still separated. Require
+                    // actual fabric in each gap, not just a nonempty head.
+                    int station=padFrames/240-1;
+                    if(station>=0 && station<4 && padFrames%240==165)
+                    {
+                        var strip=exposed.GetComponent<MeshFilter>().sharedMesh;
+                        Expect(exposed.enabled && strip.GetIndexCount(0)>0 && strip.bounds.size.x>.15f,
+                            "fabric between closing carriers "+station);
+                        lowerMask|=1<<station;
                     }
                     Expect(skin.forceRenderingOff && skin.sharedMesh==suit.Plates,
                         "preloaded wearable renderer");
@@ -383,6 +464,7 @@ namespace Titanium.Harbor
                     Expect(bay.Indices==(int)suit.Plates.GetIndexCount(0),"complete MK3 shell");
                 }
             }
+            Expect(lowerMask==15,"all four lower stations sampled");
             Expect(travel.Count==72 && racks.Count==25 && returned.Count==racks.Count,
                 "all magazine slides deliver and retract");
             Expect(fringeChecked && faceChecked,"full head to retained face behind the seated visor");
@@ -745,6 +827,7 @@ namespace Titanium.Harbor
                     if (next==Vector2.right) Expect(delta.x>1.2f,"sharp turn "+sample);
                 }
             }
+            CityCheck.Run(p,Expect);
             Expect(LandingCheck.Voice(),"fall voice selection and motor pitch");
             Expect(LandingCheck.Gauge(),"hud-05 outline and vertical fill");
             Expect(LandingCheck.Parts(),"independent armour zones");
@@ -802,7 +885,7 @@ namespace Titanium.Harbor
                 p.RestoreView();
                 var fire = skin.transform.Find("Suit exhaust").GetComponent<MeshFilter>();
                 var jet = fire.GetComponent<MeshRenderer>().sharedMaterial;
-                Expect(jet.shader.name == "Titanium/Exhaust" && (!graphics || jet.shader.isSupported),
+                Expect(jet.shader.name == "Iron Legacy/Exhaust" && (!graphics || jet.shader.isSupported),
                     "flight volume shader");
                 Expect(skin.GetBlendShapeWeight(0)>99 && suit.Finish.GetFloat("_JetPower")>.8f, "open hands and climb power");
                 CheckDirection(true);
@@ -871,6 +954,26 @@ namespace Titanium.Harbor
             suit.Toggle();
             p.ToggleFlight();
             Expect(!p.Flying, "flight blocked without suit");
+            // Cancel with the temporary trouser mesh active. Restart and
+            // skip from the same station without leaving a hidden pilot.
+            for(int pass=0;pass<2;pass++)
+            {
+                p.Respawn();
+                if(suit.Equipped)p.ChangeOutfit();
+                p.ChangeOutfit();
+                for(int i=0;i<1050 && bay.Active && !bay.OnPad;i++)bay.Step(1/60f);
+                Expect(bay.OnPad,"repeat gantry walk");
+                for(int i=0;i<640;i++)bay.Step(1/60f);
+                float progress=bay.Progress;
+                p.Pause(true);
+                bay.Step(.5f);
+                Expect(bay.Active && bay.Progress==progress,"hold gantry during leg contact");
+                p.Pause(false);
+                if(pass==0)bay.Cancel();
+                else bay.Step(1/60f,true);
+                Expect(!bay.Active && !skin.forceRenderingOff && suit.Equipped==(pass==1),
+                    "restore pilot on cancel and wearable on skip");
+            }
             if(!failed) Debug.Log("TM_SMOKE_PASS "+p.BuildId);
             Application.Quit(failed ? 1 : 0);
         }

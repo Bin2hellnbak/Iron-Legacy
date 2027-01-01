@@ -1,6 +1,10 @@
 # North Quay
 
-This is a temporary movement test. The director requested a realistic 3D map, a choice of first or third person, and gamepad support on Windows. The creative brief remains with [TM-002](https://github.com/Bin2hellnbak/Titanium-Man/issues/3).
+This is a temporary movement test. The director requested a realistic 3D map, a choice of first or third person, and gamepad support on Windows. The creative brief remains with [TM-002](https://github.com/Bin2hellnbak/Iron-Legacy/issues/3).
+
+## Waterfront loop
+
+`CoastalCity` builds Meridian to the north and Tideway to the east. Keep the road centres at x = 0, z = -20 and z = 112 clear through the three bridge approaches. `CityCheck` drives the player across each span, checks steel contact and overhead clearance on the four pads, and compares footfalls. The automatic fitting walk stays on the original quay to avoid routing across open water.
 
 ## Expand the map
 
@@ -24,6 +28,8 @@ The armour uses the original 4K panel and relief maps. A single time-sliced refl
 Dress shoe effects were generated with Sound and edited into six mono clips per material. Use a `Surface` argument on a solid `Yard.Box` or `Yard.Block` for steel and timber. Untagged ground uses concrete. `WalkerRig.Contact` determines the striking foot, and `Footing.Contact` queries the ground below the heel. Four independent 3D sources remain at the points of impact. The last clip of each set is reserved for landing.
 
 `Walker.bytes` stores two little-endian 32-bit counts (vertices and indices), eight floats per vertex (position, normal, UV), then four joint bytes and four normalized weight bytes per vertex, then 32-bit triangle indices. The bind pose lives in `WalkerRig`. Update both together if joint order changes.
+
+`Armholes.Open` splits the fused sleeve and rib surfaces once per skin in bind space. The two fitted seam planes depend on these specific scans. Refit them if the source meshes change. It adds a fabric lining from the tailoring atlas or a ribbed seal marked by U = −2 in the armour shader. Use the returned first head index for the visor pass. The head, hands and original bind matrices stay intact. `HarborCheck` raises both arms through three angles on each outfit and checks clearance and edge growth.
 
 Surface textures and sky come from Poly Haven under [CC0](https://polyhaven.com/license). See [Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02), [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02), [Aerial Rocks 04](https://polyhaven.com/a/aerial_rocks_04) and [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky).
 

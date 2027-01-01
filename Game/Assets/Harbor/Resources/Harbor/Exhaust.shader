@@ -1,4 +1,4 @@
-Shader "Titanium/Exhaust"
+Shader "Iron Legacy/Exhaust"
 {
     Properties { _MainTex ("Flow noise", 2D) = "white" {} }
     SubShader

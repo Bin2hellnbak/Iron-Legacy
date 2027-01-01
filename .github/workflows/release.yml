@@ -39,7 +39,7 @@ jobs:
           jq -e --arg repo "$GH_REPO" '.head_repository.full_name == $repo and .head_branch == "main" and .path == ".github/workflows/windows.yml" and (.event == "push" or .event == "workflow_dispatch") and .conclusion == "success"' <<< "$result" >/dev/null
           sha=$(jq -r .head_sha <<< "$result")
           attempt=$(jq -r .run_attempt <<< "$result")
-          name="TitaniumMan-Win64-${sha:0:12}-$RUN-$attempt.zip"
+          name="IronLegacy-Win64-${sha:0:12}-$RUN-$attempt.zip"
           digest=$(gh api "$path/artifacts?per_page=100" | jq -er --arg name "$name" '.artifacts[] | select(.name == $name and .expired == false) | .digest')
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
@@ -64,10 +64,20 @@ jobs:
           # Only the initial release needs the inventory of the first shared local ZIP.
           args=(-PreviousInventory Tools/initial-inventory.json)
           if [[ -n "$prior" ]]; then
-            gh release download "$prior" --pattern inventory.json
-            args=(-PreviousInventory inventory.json)
+            assets=$(gh release view "$prior" --json assets --jq '.assets[].name')
+            if grep -Fxq iron-legacy-inventory.json <<< "$assets"; then
+              gh release download "$prior" --pattern iron-legacy-inventory.json --pattern update.json
+              args=(-PreviousInventory iron-legacy-inventory.json)
+            else
+              gh release download "$prior" --pattern inventory.json
+              args=(-PreviousInventory inventory.json)
+            fi
           fi
           pwsh -NoProfile -File Tools/New-Update.ps1 -Zip "$ZIP" -Tag "$TAG" "${args[@]}"
+          # Old clients always ask latest for update.json, then fetch from its pinned tag.
+          if [[ -f update.json ]]; then cp update.json release-files/update.json; fi
+          test -s release-files/update.json
+          test -s release-files/iron-legacy.json
       - name: Publish the approved version
         env:
           ZIP: ${{ steps.selected.outputs.name }}
@@ -79,5 +89,5 @@ jobs:
             echo "::error::This tag already exists. Choose a new version."
             exit 1
           fi
-          gh release create "$TAG" "$ZIP" release-files/* --target "$SHA" --title "Titanium Man $TAG" \
-            --notes "Windows x64. Extract the full TitaniumMan ZIP and run TitaniumMan.exe. If your VERSION.txt matches a Patch-from ZIP, you can extract that smaller ZIP over a copy of your old folder instead. Ignore the JSON files. Build $RUN from $SHA. SHA256 $DIGEST."
+          gh release create "$TAG" "$ZIP" release-files/* --target "$SHA" --title "Iron Legacy $TAG" \
+            --notes "Windows x64. Extract the full IronLegacy ZIP and run IronLegacy.exe. Use Update & restart for existing installs. Other ZIPs and JSON files are for the updater. Build $RUN from $SHA. SHA256 $DIGEST."

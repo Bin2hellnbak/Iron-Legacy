@@ -1,4 +1,4 @@
-Shader "Titanium/TerrainPulse"
+Shader "Iron Legacy/TerrainPulse"
 {
     SubShader
     {

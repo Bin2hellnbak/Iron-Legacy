@@ -116,7 +116,7 @@ namespace Titanium.Harbor
             Type(new(x+211,132,130,28),Helmet.PowerLabel,15,Color.white,true);
             Rect button = new(x+24,171,294,40);
             Fill(button,new Color(1,1,1,.1f));
-            Type(new(x+39,171,267,40),(pad?"X":"T")+(player.Gantry.Active?(suit.Equipped?"    Finish fitting":"    Cancel fitting"):suit.Equipped?"    Remove armour":"    Walk to MK3 gantry"),17,Color.white,true);
+            Type(new(x+39,171,267,40),(pad?"X":"T")+(player.Fitting?(suit.Equipped?"    Finish fitting":"    Cancel fitting"):suit.Equipped?"    Remove armour":"    Walk to MK3 gantry"),17,Color.white,true);
             if (GUI.Button(button,GUIContent.none,GUIStyle.none)) player.ChangeOutfit();
             if (!suit.Equipped) return;
             Swatches(suit,x+24,224,false,pad?"D-pad →":"C");
@@ -128,10 +128,41 @@ namespace Titanium.Harbor
             if (GUI.Button(visor,GUIContent.none,GUIStyle.none)) player.ChangeVisor();
         }
 
+        void Methods(float w,float h,bool pad)
+        {
+            float x=(w-582)*.5f,y=(h-368)*.5f;
+            Fill(new(0,0,w,h),new Color(.01f,.025f,.045f,.42f));
+            Fill(new(x,y,582,368),new Color(.029f,.064f,.091f,.96f));
+            Fill(new(x,y,582,3),amber);
+            Type(new(x+32,y+17,480,26),"IRON LEGACY     /     MK3",15,amber,true);
+            Type(new(x+30,y+43,470,46),"Choose a fitting",32,Color.white,true);
+            var close=new Rect(x+509,y+21,46,46);
+            Type(new(close.x+12,close.y,32,46),"×",27,Color.white);
+            if(GUI.Button(close,GUIContent.none,GUIStyle.none)) { player.Choose(-1); return; }
+            for(int i=0;i<2;i++)
+            {
+                bool enabled=i==1 || player.CanWalk;
+                var r=new Rect(x+30,y+104+100*i,522,88);
+                bool hot=enabled && r.Contains(Event.current.mousePosition);
+                bool selected=enabled && (pad ? i==player.Method : hot || i==player.Method);
+                Fill(r,new Color(1,1,1,hot?.14f:selected?.1f:.045f));
+                if(i==player.Method) Fill(new Rect(r.x,r.y,4,88),amber);
+                var colour=enabled?Color.white:new Color(.55f,.62f,.67f);
+                Type(new(r.x+21,r.y+11,48,32),pad ? (i==player.Method?"A":"") : "0"+(i+1),18,enabled?amber:colour,true);
+                Type(new(r.x+73,r.y+11,434,32),i==0?"Walk to the gantry":"Call the armour",22,colour,true);
+                string note=i==1?"The plates fly to you and lock into place.":
+                    enabled?"Walk to the west bay for the full fitting.":"Return to North Quay for the gantry.";
+                Type(new(r.x+74,r.y+44,435,28),note,16,colour);
+                if(enabled && GUI.Button(r,GUIContent.none,GUIStyle.none)) { player.Choose(i); return; }
+            }
+            Type(new(x+32,y+309,530,34),pad?"D-pad   Select          A   Confirm          B   Back":
+                "1 / 2   Choose          ↑ ↓   Select          Enter   Confirm          Q   Back",15,amber,true);
+        }
+
         void OnGUI()
         {
             if (player.Testing) return;
-            if (!player.Gantry.Active && Helmet.Visible && !player.Paused && !player.Title.Visible)
+            if (!player.Fitting && Helmet.Visible && !player.Paused && !player.Title.Visible)
             {
                 Helmet.Draw(player,panel);
                 if ((Helmet.Powered && Helmet.Clock < VisorDisplay.Duration) || Time.unscaledTime >= manualUntil) return;
@@ -150,6 +181,12 @@ namespace Titanium.Harbor
             if (player.Title.Visible)
             {
                 player.Title.Draw(w,h);
+                GUI.matrix=Matrix4x4.identity;
+                return;
+            }
+            if (player.Choosing)
+            {
+                Methods(w,h,pad);
                 GUI.matrix=Matrix4x4.identity;
                 return;
             }
@@ -174,17 +211,18 @@ namespace Titanium.Harbor
                 if (!pad) Type(new(51,h-112,390,27),"F11    Toggle fullscreen",15,amber);
                 Type(new(51,h-80,390,30),pad?"D-pad   Select       A   Confirm       B   Back":"↑ ↓   Select      Enter   Confirm      Esc   Back",15,Color.white);
             }
-            else if (player.Gantry.Active || player.Gantry.Blocked)
+            else if (player.Fitting || player.Gantry.Blocked)
             {
                 var bay=player.Gantry;
+                var air=player.Delivery;
                 float x=(w-516)*.5f;
                 Fill(new(x,h-82,516,48),ink);
-                Fill(new(x,h-36,516*bay.Progress,3),amber);
-                if (bay.Blocked) Type(new(x+20,h-82,490,48),"Reach the quay floor, then request the MK3 again.",17,amber,true);
+                Fill(new(x,h-36,516*(air.Active?air.Progress:bay.Progress),3),amber);
+                if (bay.Blocked) Type(new(x+20,h-82,490,48),"Return to North Quay or press "+(pad?"LB":"Q")+" to call the armour.",17,amber,true);
                 else
                 {
-                    Type(new(x+18,h-82,276,48),"IRON LEGACY   /   "+bay.Label,16,amber,true);
-                    string hint=bay.OnPad?(pad?"A   Skip       ":"Space   Skip       "):"";
+                    Type(new(x+18,h-82,276,48),"IRON LEGACY   /   "+(air.Active?air.Label:bay.Label),16,amber,true);
+                    string hint=air.Active || bay.OnPad?(pad?"A   Skip       ":"Space   Skip       "):"";
                     Type(new(x+294,h-82,222,48),hint+(player.Rig.Outfit.Equipped?"":pad?"X   Cancel":"T   Cancel"),16,Color.white);
                 }
                 GUI.matrix=Matrix4x4.identity;
@@ -207,14 +245,14 @@ namespace Titanium.Harbor
             if (!player.Paused && Time.unscaledTime < Mathf.Max(helpUntil,finishUntil))
             {
                 var suit = player.Rig.Outfit;
-                string action = (pad?"X":"T")+(suit.Equipped?"   Remove armour":"   Equip armour");
+                string action = suit.Equipped ? (pad?"X":"T")+"   Remove armour" : pad?"LB   MK3 options      X   Gantry":"Q   MK3 options      T   Gantry";
                 if (suit.Equipped) action += (pad?"      D-pad →   Shell   ":"      C   Shell   ")+Armour.Palette[suit.Shell].Name+
                     (pad?"      D-pad ←   Trim   ":"      G   Trim   ")+Armour.Palette[suit.Trim].Name;
                 float y = Time.unscaledTime<helpUntil ? h-120 : h-76;
                 if (suit.Equipped) action += pad?"      RB   Visor      B   Flight":"      H   Visor      F   Flight";
                 if (suit.Equipped && player.FirstPerson) action += pad?"      D-pad ↓   HUD":"      F2   HUD";
                 float x=suit.Equipped ? 34 : 96;
-                Fill(new(x,y,suit.Equipped?790:176,42),ink);
+                Fill(new(x,y,suit.Equipped?790:312,42),ink);
                 Type(new(x+15,y,764,42),action,15,amber,true);
             }
             if (!player.Paused)

@@ -7,46 +7,14 @@ namespace Titanium.Harbor
     // The fitting pose is stationary during contact. Keep a temporary
     // unscaled copy of the exposed sleeves and palms. Clip against the moving
     // lips, interpolating across triangles to avoid a serrated skin edge.
-    sealed class HandWindow
+    sealed class HandWindow : ClothWindow
     {
         public const float Start=.532f;
-        enum Boundary { Wrist, Sleeve, Palm, Thumb }
-        struct Point
-        {
-            public Vector3 p,n;
-            public Vector4 tangent;
-            public Vector2 uv;
-            public Vector4 distances;
-
-            public static Point Lerp(Point a,Point b,float t)=>new()
-            {
-                p=Vector3.LerpUnclamped(a.p,b.p,t),
-                n=Vector3.LerpUnclamped(a.n,b.n,t),
-                tangent=Vector4.LerpUnclamped(a.tangent,b.tangent,t),
-                uv=Vector2.LerpUnclamped(a.uv,b.uv,t),
-                distances=Vector4.LerpUnclamped(a.distances,b.distances,t)
-            };
-        }
-
-        readonly Mesh mesh=new(){name="Receiver opening",indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};
-        readonly MeshRenderer renderer;
         readonly List<Point> source=new();
-        readonly Point[] a=new Point[10],b=new Point[10];
-        readonly List<Vector3> pos=new(),normal=new();
-        readonly List<Vector2> uv=new();
-        readonly List<Vector4> tangent=new();
-        readonly List<int> indices=new();
 
         public HandWindow(SkinnedMeshRenderer pilot,Mesh pose,int[] section,System.Func<int,int,int,bool> gusset)
+            : base(pilot,"Receiver opening")
         {
-            var obj=new GameObject("Receiver opening");
-            obj.transform.SetParent(pilot.transform,false);
-            obj.layer=pilot.gameObject.layer;
-            obj.AddComponent<MeshFilter>().sharedMesh=mesh;
-            renderer=obj.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial=pilot.sharedMaterial;
-            renderer.enabled=false;
-            mesh.MarkDynamic();
             var points=pose.vertices;
             var normals=pose.normals;
             var tangents=pose.tangents;
@@ -67,55 +35,6 @@ namespace Titanium.Harbor
             }
         }
 
-        static int Clip(Point[] input,int count,Point[] output,Boundary plane,float stop,float sign=1)
-        {
-            if(count==0)return 0;
-            float Distance(Point v)
-            {
-                var d=v.distances;
-                float value=d[(int)plane];
-                if(plane==Boundary.Palm && sign<0)
-                {
-                    float cuff=SmoothStep(0,1,InverseLerp(.042f,0,Abs(d.x)));
-                    value+=.0075f*cuff-.22f*SmoothStep(0,1,InverseLerp(-.013f,-.036f,d.x));
-                }
-                if(plane==Boundary.Sleeve)
-                {
-                    // The socket and the elbow have radiused returns.
-                    float shoulder=SmoothStep(0,1,InverseLerp(-.49f,-.525f,d.x));
-                    float elbow=SmoothStep(0,1,InverseLerp(.041f,0,Abs(d.x+.238f)));
-                    value-=sign*(.003f*shoulder+.008f*elbow);
-                }
-                return sign*(value-stop);
-            }
-            int write=0;
-            Point previous=input[count-1];
-            float p=Distance(previous);
-            for(int j=0;j<count;j++)
-            {
-                var v=input[j];
-                float q=Distance(v);
-                if((p<0)!=(q<0))output[write++]=Point.Lerp(previous,v,p/(p-q));
-                if(q>=0)output[write++]=v;
-                previous=v;
-                p=q;
-            }
-            return write;
-        }
-
-        void Emit(Point[] polygon,int n)
-        {
-            if(n<3)return;
-            int start=pos.Count;
-            for(int j=0;j<n;j++)
-            {
-                var v=polygon[j];
-                pos.Add(v.p);normal.Add(v.n);uv.Add(v.uv);tangent.Add(v.tangent);
-                if(j<2)continue;
-                indices.Add(start);indices.Add(start+j-1);indices.Add(start+j);
-            }
-        }
-
         readonly Point[] hand=new Point[10];
         public void Sample(float t)
         {
@@ -130,7 +49,7 @@ namespace Titanium.Harbor
             // Project the diagonal gate travel onto its own cutting plane.
             float gate=Gauntlet.Opening(2,t)*(.095f+.51f*.116f)+overlap;
             float back=BayPanels.SleeveLimit(-1,t),front=BayPanels.SleeveLimit(1,t);
-            pos.Clear();normal.Clear();uv.Clear();tangent.Clear();indices.Clear();
+            Begin();
             for(int i=0;i<source.Count;i+=3)
             {
                 a[0]=source[i];a[1]=source[i+1];a[2]=source[i+2];
@@ -156,14 +75,7 @@ namespace Titanium.Harbor
                 slot=Clip(b,slot,a,Boundary.Palm,-bottom-exposed);
                 Emit(a,slot);
             }
-            mesh.Clear();
-            mesh.SetVertices(pos);
-            mesh.SetNormals(normal);
-            mesh.SetTangents(tangent);
-            mesh.SetUVs(0,uv);
-            mesh.SetTriangles(indices,0);
+            Commit();
         }
-
-        public void Release()=>Object.Destroy(mesh);
     }
 }

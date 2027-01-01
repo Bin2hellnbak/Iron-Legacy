@@ -1,4 +1,4 @@
-Shader "Titanium/Eyes"
+Shader "Iron Legacy/Eyes"
 {
     Properties
     {
