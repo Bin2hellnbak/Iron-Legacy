@@ -252,7 +252,7 @@ namespace Titanium.Harbor
             int armFrames=0;
             var joining=new System.Collections.Generic.List<Vector3>();
             bool locked=false, chest=false, lifted=false, catches=false;
-            bool chestGuide=false, visorPins=false;
+            bool chestGuide=false, visorPins=false, faceChecked=false;
             var mark=TitleArt.Wordmark();
             Expect(mark.width==1494 && mark.height==426,"Iron Legacy title");
             Destroy(mark);
@@ -278,7 +278,18 @@ namespace Titanium.Harbor
                     Expect(lining.sharedMesh==fittingSkin && fittingSkin.GetIndexCount(0)>0,
                         "continuous pilot renderer through helmet lock");
                     if(bay.Seated>=71)
+                    {
                         Expect(fittingSkin.GetIndexCount(0)==suit.Plates.GetIndexCount(1),"original face behind visor");
+                        if(!faceChecked)
+                        {
+                            int fold=fittingSkin.GetBlendShapeIndex("Rim 4");
+                            var delta=new Vector3[fittingSkin.vertexCount];
+                            fittingSkin.GetBlendShapeFrameVertices(fold,0,delta,null,null);
+                            foreach(int vertex in fittingSkin.GetTriangles(0))
+                                Expect(delta[vertex].sqrMagnitude<1e-12f,"collar fold leaves face fixed");
+                            faceChecked=true;
+                        }
+                    }
                     foreach(Transform carrier in rack)
                         if(carrier.name.StartsWith("Carrier ") && carrier.gameObject.activeSelf)
                             Expect(carrier.localScale==Vector3.one,"full-size carrier throughout travel");

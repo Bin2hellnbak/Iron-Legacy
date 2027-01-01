@@ -54,11 +54,15 @@ namespace Titanium.Harbor
         readonly Vector3 home;
         readonly Quaternion basis;
         readonly float size, travel, spin;
+        readonly float clampOffset;
         readonly Vector3 normal;
         public bool Closed {get; private set;}
 
         public BayCassette(Transform carrier, Transform shell, Stock mat, Vector3 point, Vector3 outward, float span, int id)
         {
+            // The cuffs and helmet cheeks have no cavity for a recessed
+            // drive. Their carriers bear on the outside through the strut.
+            clampOffset=id/16==6 ? .22f : id/16==5 && id%8 is 4 or 5 ? .46f : 0;
             this.carrier=carrier;
             this.shell=shell;
             stock=mat;
@@ -116,7 +120,8 @@ namespace Titanium.Harbor
             Transform body=drive.body, left=drive.left, right=drive.right, cam=drive.cam;
             float close=Ease(.38f,.69f,t);
             float sink=Ease(.64f,.82f,t);
-            body.localPosition=home+normal*(travel*(1-close)-size*(.17f+.06f*sink));
+            float seat=clampOffset>0 ? clampOffset+.18f*sink : -.17f-.06f*sink;
+            body.localPosition=home+normal*(travel*(1-close)+size*seat);
             body.localRotation=basis;
             body.localScale=Vector3.one*size;
             left.localPosition=new(Lerp(-.64f,-.34f,Ease(.26f,.55f,t)),0,.1f);

@@ -16,7 +16,7 @@ namespace Titanium.Harbor
         readonly int[] section;
         int count, trimmed;
 
-        public FitCloth(Mesh mesh)
+        public FitCloth(Mesh mesh,int[] face)
         {
             vertices=mesh.vertices;
             triangles=mesh.triangles;
@@ -35,6 +35,18 @@ namespace Titanium.Harbor
                 float sleeve=Arm(w.boneIndex0)*w.weight0+Arm(w.boneIndex1)*w.weight1
                     +Arm(w.boneIndex2)*w.weight2+Arm(w.boneIndex3)*w.weight3;
                 section[i]=6;
+                // Let the shirt roll under the neck ring as the front bank
+                // arrives. Keep the beard, ears and chin clear of the fold.
+                if(y>1.558f && y<1.642f && x<.165f)
+                {
+                    float collar=Blend(1.558f,1.571f,y)*(1-Blend(1.599f,1.642f,y))
+                        *(1-Blend(.049f,.077f,v.z));
+                    float seam=1-Blend(.137f,.165f,x);
+                    var folded=new Vector3(Clamp(.65f*v.x,-.052f,.052f),y,-.046f+.465f*(v.z+.046f));
+                    deltas[4][i]=(folded-v)*(collar*seam);
+                    if(y<1.583f)section[i]=4;
+                    continue;
+                }
                 if(y>1.593f && x<.12f)
                 {
                     float hair=Blend(1.68f,1.758f,y)*(1-Blend(.012f,.065f,v.z));
@@ -42,8 +54,8 @@ namespace Titanium.Harbor
                     // Tuck the swept fringe under the crown, leaving the
                     // eyes, ears, nose and jaw at their original landmarks.
                     float fringe=Blend(1.796f,1.833f,y)*Blend(.016f,.066f,v.z);
-                    crown[i]=new Vector3(-v.x*(.16f*hair+.18f*fringe),
-                        -.019f*cap-.009f*fringe,-v.z*.13f*hair-.032f*fringe);
+                    crown[i]=new Vector3(-v.x*(.16f*hair+.18f*fringe+.14f*cap),
+                        -.023f*cap-.009f*fringe,-v.z*.13f*hair-.032f*fringe);
                     continue;
                 }
                 if(sleeve>.09f || y>1.125f && x>.235f)
@@ -53,7 +65,7 @@ namespace Titanium.Harbor
                     // stitched inner gusset folds into the shoulder opening.
                     float inner=Blend(1.2f,1.3f,y)*(1-Blend(1.39f,1.46f,y))
                         *(1-Blend(.18f,.64f,sleeve));
-                    deltas[4][i]=new Vector3(.023f*s,0,-.34f*(v.z+.03f))*inner;
+                    deltas[4][i]=new Vector3(.023f*s,0,-.43f*(v.z+.03f))*inner;
                     float seam=Blend(.015f,.2f,sleeve)*(1-Blend(.6f,.97f,sleeve));
                     float gather=Blend(1.193f,1.243f,y)*(1-Blend(1.394f,1.46f,y))*seam;
                     pit[i]=new Vector3(.014f*s,1.436f-y,0)*gather;
@@ -81,6 +93,16 @@ namespace Titanium.Harbor
                 Band(4,y-1.59f,trunk);
                 if(y>1.53f && x>.115f)section[i]=Min(section[i],5);
             }
+            // The jaw and the top of the shirt share the same height band.
+            // Exclude the actual face and matching UV splits from the shirt
+            // fold so releasing the cloth at helmet lock cannot move the chin.
+            if(face!=null)
+            {
+                var keep=new HashSet<Vector3>();
+                foreach(int i in face) keep.Add(vertices[i]);
+                for(int i=0;i<vertices.Length;i++)
+                    if(vertices[i].y>1.55f && keep.Contains(vertices[i]))deltas[4][i]=Vector3.zero;
+            }
             for(int i=0;i<Layers;i++)mesh.AddBlendShapeFrame("Rim "+i,100,deltas[i],null,null);
             mesh.AddBlendShapeFrame("Hair under helmet",100,crown,null,null);
             mesh.AddBlendShapeFrame("Sleeve seam",100,pit,null,null);
@@ -91,8 +113,10 @@ namespace Titanium.Harbor
         // The suit's face uses the original street vertices in a different
         // order. Remap just the indices, keeping UV seams distinct. Replacing
         // the skinned mesh at lock can leave one frame with only the eyes.
-        public int[] FaceIndices(Mesh suit,Vector2[] uv)
+        public static int[] FaceIndices(Mesh suit,Mesh mesh)
         {
+            var vertices=mesh.vertices;
+            var uv=mesh.uv;
             var face=suit.GetTriangles(1);
             var posed=suit.vertices;
             var tex=suit.uv;
@@ -129,7 +153,9 @@ namespace Titanium.Harbor
                 skin.SetBlendShapeWeight(i,100*fold);
             }
             skin.SetBlendShapeWeight(Layers,100*Blend(.597f,.721f,time-6*BayTools.Beat));
-            skin.SetBlendShapeWeight(Layers+1,100*lift);
+            // Start gathering the underarm as the side shell comes in.
+            float seam=Blend(.605f,.742f,time-4*BayTools.Beat);
+            skin.SetBlendShapeWeight(Layers+1,100*Max(lift,.73f*seam));
             skin.SetBlendShapeWeight(Layers+2,100*lift);
             while(trimmed<5 && time>=trimmed*BayTools.Beat+.704f)
                 RemoveCovered(skin,trimmed++);

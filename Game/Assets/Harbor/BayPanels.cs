@@ -196,9 +196,9 @@ namespace Titanium.Harbor
 
         IEnumerator Prepare(WalkerRig rig,Mesh suit)
         {
-            tailoring=new FitCloth(liner);
+            face=FitCloth.FaceIndices(suit,clothes);
             yield return null;
-            face=tailoring.FaceIndices(suit,clothes.uv);
+            tailoring=new FitCloth(liner,face);
             yield return null;
             var cuts=Bake(rig,suit);
             yield return null;
