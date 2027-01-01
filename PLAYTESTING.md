@@ -5,9 +5,16 @@
 With microphone input off and Fish Audio on, click **Test voice**. Confirm the selected voice plays once and Cancel test stops it. Return to play, hold B, wait for Listening and say “Jarvis, voice check”. Check meter activity. Keep holding until “Heard you” appears, then release. Expect one spoken reply after key-up. Repeat with a muted headset and listen for feedback after unmuting. Check the message after silence and verify switching windows stops the mic.
 
 1. Start offline. Confirm the microphone is off. Press J, type “mark here” and press Enter. Move away and request “fly to my waypoint”. Check hands-free fitting, collision, arrival and manual override. Try “land” and “help”.
-2. In Settings choose hold B. Wait for Listening and say “fly to pad two”. Release B and check the microphone closes. Try always-on, compare “status” with “Jarvis, status”, then pause and switch windows. Test denied microphone access and J fallback.
+2. In Settings choose hold B. Wait for Listening and say “fly to pad two”. Release B and check the microphone closes. Try Wake word, compare “status” with “Jarvis, status”, then pause and switch windows. Test denied microphone access and J fallback.
 3. Connect two pilots. Request “Jarvis, fly me to the nearest player”. Move the target, then disconnect. Check manual control on loss of contact and no target in solo.
 4. Check a local answer with Fish Audio off. Enable spoken replies only with an individual key. Compare a short reply, an offline failure and microphone recovery after playback. Confirm text remains usable.
+
+## Walk-up and voice checks
+
+1. Walk up to the west platform. Press E outside the prompt and then inside. Have both players try it together. Check that exactly one fitting begins and the other player sees the occupied prompt. Cancel, swap and repeat with X / Square.
+2. On two PCs on a trusted network, use headsets. Confirm **Your mic** is off. Choose **Hold Z / R3** and speak, release, then compare **Open mic**. Check **Hear friend** and test a missing mic, pause, focus loss, leaving, rejoining and going solo. No chat mic should be active in those states.
+3. Walk around the speaking pilot and out past 32 m. Listen at the head. Compare street clothes, open visor and closed visor. Check teeth, jaw, rounded vowels, quiet intervals, loud consonants and silence from the front and side. Repeat in both roles. Check latency and echoes on Radmin.
+4. With chat off, choose Jarvis **Wake word**. No idle Listening box or level meter should appear. Say “status” alone, then “Jarvis”, then “status”. Only the second status should trigger a reply. Let another prompt expire for six seconds and repeat after pausing. Check “Jarvis, voice check” and hold B separately.
 
 ## Play together
 
@@ -39,6 +46,8 @@ From spawn, follow the road past the orange crane and over the red bridge to Mer
 | Jump | Space | A / Cross |
 | Change view | V | Y / Triangle |
 | Choose gantry or call the MK3 while standing without armour | Q, then 1 or 2, or click | LB / L1, D-pad and A / Cross |
+| Use nearby gantry | E | X / Square |
+| Nearby push-to-talk when enabled | Hold Z | Hold R3 |
 | Walk to the MK3 gantry, cancel or remove armour | T | X / Square |
 | Finish fitting once on the pad | Space | A / Cross |
 | Open or close faceplate while equipped | H or pause menu | RB / R1 |

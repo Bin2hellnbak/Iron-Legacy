@@ -103,6 +103,8 @@ namespace Titanium.Harbor
         {
             var bounds = skin.localBounds;
             skin.sharedMesh = plated ? plates : street;
+            // Index zero means gloves on the suit and jaw on street clothes.
+            for(int i=0;i<skin.sharedMesh.blendShapeCount;i++) skin.SetBlendShapeWeight(i,0);
             skin.sharedMaterials = plated ? suitMaterials : streetMaterials;
             skin.localBounds = bounds;
         }

@@ -17,6 +17,9 @@ namespace Titanium.Harbor
         public bool Active { get; private set; }
         public bool OnPad => Active && next==path.Count;
         public float Remaining => Vector3.Distance(pilot.transform.position,ServiceBay.Pad);
+        internal bool WithinReach => !pilot.Paused && !pilot.Fitting && !pilot.Falls.Locked &&
+            !pilot.Rig.Outfit.Equipped && pilot.Body.isGrounded && Remaining<3.35f &&
+            Abs(pilot.transform.position.y-ServiceBay.Pad.y)<.45f;
         public int Count => panels?.Count??0;
         public int Latched => panels?.Latched??0;
         public int Seated => panels?.Seated??0;

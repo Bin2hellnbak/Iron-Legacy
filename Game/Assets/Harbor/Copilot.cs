@@ -19,7 +19,51 @@ namespace Titanium.Harbor
         public string Reply { get; private set; }
         string draft="", progress="", key;
         int mode, serial;
-        float until, quiet;
+        float until, quiet, wakeUntil;
+        bool Armed => mode==2 && wakeUntil>Time.unscaledTime;
+        bool Prompt => listening && (mode==1 || Armed);
+        internal bool PrivateCommand => Armed || Typing || (speaker && speaker.isPlaying) || (mode==1 && Keyboard.current?.bKey.isPressed==true);
+
+        // Only wake grammar runs in standby. One short window accepts a
+        // follow-up command, then dictation is disabled in the helper again.
+        void HeardWords(string words)
+        {
+            string clean=Clean(words);
+            if(mode==2)
+            {
+                if(clean=="jarvis")
+                {
+                    Capture(false);
+                    wakeUntil=Time.unscaledTime+6;
+                    until=0;
+                    Capture(true);
+                    return;
+                }
+                if(!Armed && !clean.StartsWith("jarvis ")) return;
+                Capture(false);
+            }
+            heard=true;
+            Submit(words);
+        }
+        internal bool TestWakeWindow()
+        {
+            if(!p.Testing) return false;
+            mode=2;
+            HeardWords("status");
+            bool standby=!Prompt && !heard;
+            HeardWords("Jarvis");
+            bool manual=Armed && Prompt;
+            HeardWords("voice check");
+            bool consumed=!Prompt && !Armed && Reply==Greeting;
+            HeardWords("Jarvis");
+            wakeUntil=Time.unscaledTime-.1f;
+            HeardWords("land");
+            bool expired=!Prompt && !heard;
+            Capture(false);
+            mode=0;
+            return standby && manual && consumed && expired;
+        }
+
         bool fish, listening, ready, installed, loading, asking, muted;
         int level, peak;
         bool heard, preview;
@@ -94,6 +138,7 @@ namespace Titanium.Harbor
 
         void Capture(bool active,bool finish=false)
         {
+            if(!active) wakeUntil=0;
             if(!active && !finish) serial++;
             if(active==listening) return;
             ready=false;
@@ -102,7 +147,7 @@ namespace Titanium.Harbor
             {
                 heard=false;
                 level=peak=0;
-                Send("listen "+(++serial));
+                Send((mode==2 && !Armed ? "wake " : "listen ")+(++serial));
             }
             else Send(finish ? "finish" : "mute");
         }
@@ -129,6 +174,7 @@ namespace Titanium.Harbor
             // finish before key-up, while the server is still preparing audio.
             if(preview && (!p.Settings.Visible || !Application.isFocused)) Hush();
             if(mode==1 && kb?.bKey.wasPressedThisFrame==true && AwakeForInput && !preview) Hush();
+            if(wakeUntil>0 && !Armed) Capture(false);
             bool want=allowed && (mode==2 || mode==1 && held);
             if(want!=listening) Capture(want,allowed && mode==1 && !held);
             while(messages.TryDequeue(out var msg))
@@ -145,13 +191,7 @@ namespace Titanium.Harbor
                         "I heard sound but missed the words. Hold B until Listening, then say voice check.");
                 else if(msg.StartsWith(prefix) && allowed && mode!=0 && AwakeForInput)
                 {
-                    string words=msg.Substring(prefix.Length);
-                    string clean=Clean(words);
-                    if(mode==1 || clean=="jarvis" || clean.StartsWith("jarvis "))
-                    {
-                        heard=true;
-                        Submit(words);
-                    }
+                    HeardWords(msg.Substring(prefix.Length));
                 }
                 else if(msg.StartsWith("error "))
                 {

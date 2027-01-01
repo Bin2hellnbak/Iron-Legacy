@@ -1,0 +1,145 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace Titanium.Harbor
+{
+    // Infer aperture, lip spread and rounding from the same audio block
+    // that is being played. No speech recognition or transcript needed.
+    internal static class SpeechShape
+    {
+        internal static Vector3 Measure(float[] data)
+        {
+            float energy=0,diff=0,bass=0,previous=0,low=0;
+            foreach(float x in data)
+            {
+                energy+=x*x;
+                diff+=(x-previous)*(x-previous);
+                previous=x;
+                low+=.18f*(x-low);
+                bass+=low*low;
+            }
+            float rms=Sqrt(energy/data.Length);
+            float voiced=Clamp01((rms-.003f)*48);
+            float loud=Clamp01((rms-.003f)*10);
+            float bright=Clamp01(Sqrt(diff/(energy+.00001f))*1.65f-.18f);
+            float round=Clamp01(bass/(energy+.00001f)*1.9f-.56f)*(1-bright);
+            return new Vector3((voiced*.41f+loud*.59f)*(1-.65f*bright),
+                voiced*bright,voiced*round);
+        }
+    }
+
+    // Limited bandwidth, a little grille resonance and a short internal
+    // reflection. Cross-fade as the plate moves, without pitching the voice.
+    internal sealed class HelmetSpeaker
+    {
+        float bass,high,body,weight;
+        readonly float[] reflection=new float[74];
+        int index;
+
+        internal void Filter(float[] block,float seal)
+        {
+            for(int i=0;i<block.Length;i++)
+            {
+                float x=block[i];
+                bass+=.105f*(x-bass);
+                high+=.75f*(x-bass-high);
+                body+=.31f*(high-body);
+                float driver=1.65f*high+.98f*(high-body);
+                driver/=1+Abs(driver)*.85f;
+                float wet=driver+.15f*reflection[index];
+                reflection[index]=driver;
+                index=(index+1)%reflection.Length;
+                weight=MoveTowards(weight,seal,.0015f);
+                block[i]=Clamp(Lerp(x,wet,weight),-.98f,.98f);
+            }
+        }
+        internal void Reset()
+        {
+            bass=high=body=weight=0;
+            System.Array.Clear(reflection,0,reflection.Length);
+        }
+    }
+
+    internal sealed class PilotSpeech
+    {
+        const int Size=SpeechFrame.Samples, Slots=50;
+        readonly float[] block=new float[Size], silence=new float[Size];
+        readonly Vector3[] shapes=new Vector3[Slots];
+        readonly HelmetSpeaker speaker=new();
+        readonly WalkerRig rig;
+        readonly AudioSource mouth;
+        readonly AudioClip buffer;
+        uint last;
+        int write;
+        bool received;
+        float until;
+
+        internal PilotSpeech(WalkerRig rig)
+        {
+            this.rig=rig;
+            mouth=new GameObject("Proximity voice").AddComponent<AudioSource>();
+            mouth.transform.SetParent(rig.Visor.Head,false);
+            mouth.transform.localPosition=new Vector3(.002f,.005f,.103f);
+            mouth.spatialBlend=1;
+            mouth.minDistance=2.8f;
+            mouth.maxDistance=32;
+            mouth.rolloffMode=AudioRolloffMode.Custom;
+            mouth.SetCustomCurve(AudioSourceCurveType.CustomRolloff,new AnimationCurve(
+                new Keyframe(0,1),new Keyframe(.09f,1),new Keyframe(.28f,.52f,-1.5f,-1.5f),
+                new Keyframe(.58f,.16f,-.64f,-.64f),new Keyframe(1,0)));
+            mouth.dopplerLevel=0;
+            mouth.loop=true;
+            mouth.playOnAwake=false;
+            mouth.priority=12;
+            mouth.clip=buffer=AudioClip.Create("Nearby speech",Slots*Size,1,SpeechFrame.Rate,false);
+        }
+
+        internal void Push(in SpeechFrame frame)
+        {
+            if(received && unchecked((int)(frame.Number-last))<=0) return;
+            received=true;
+            last=frame.Number;
+            int at=mouth.timeSamples/Size;
+            int lead=(write-at+Slots)%Slots;
+            if(!mouth.isPlaying || lead<1 || lead>10)
+            {
+                Clear();
+                write=3;
+            }
+            frame.Read(block);
+            shapes[write]=SpeechShape.Measure(block);
+            speaker.Filter(block,rig.Outfit.Equipped?1-rig.Visor.Travel:0);
+            buffer.SetData(block,write*Size);
+            write=(write+1)%Slots;
+            int ahead=(write+13)%Slots;
+            shapes[ahead]=Vector3.zero;
+            buffer.SetData(silence,ahead*Size);
+            if(!mouth.isPlaying) mouth.Play();
+            until=Time.unscaledTime+.26f;
+        }
+
+        internal void Tick()
+        {
+            if(!mouth.isPlaying) return;
+            if(Time.unscaledTime>=until) { Clear(); return; }
+            rig.Mouth.Speak(shapes[mouth.timeSamples/Size%Slots]);
+        }
+
+        void Clear()
+        {
+            mouth.Stop();
+            mouth.timeSamples=0;
+            speaker.Reset();
+            rig.Mouth.Rest();
+            System.Array.Clear(shapes,0,Slots);
+            for(int i=0;i<Slots;i++) buffer.SetData(silence,i*Size);
+        }
+
+        internal void Reset()
+        {
+            if(received) Clear();
+            received=false;
+        }
+        internal void Dispose() => Object.Destroy(buffer);
+    }
+}

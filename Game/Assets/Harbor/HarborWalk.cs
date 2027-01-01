@@ -168,12 +168,13 @@ namespace Titanium.Harbor
         {
             if (Testing) return;
             Assistant?.Suspend();
+            Crew?.Voice.Stop();
             cursor.Sync(false);
         }
 
         public void Pause(bool value)
         {
-            if (value) Assistant?.Suspend();
+            if (value) { Assistant?.Suspend(); Crew?.Voice.Stop(); }
             Paused = value;
             Gantry?.Pause(value);
             Delivery?.Pause(value);
@@ -352,7 +353,8 @@ namespace Titanium.Harbor
                 return;
             }
             var suit = Rig.Outfit;
-            if (kb?.tKey.wasPressedThisFrame == true || pad?.buttonWest.wasPressedThisFrame == true)
+            if ((kb?.eKey.wasPressedThisFrame==true && Gantry.WithinReach) ||
+                kb?.tKey.wasPressedThisFrame == true || pad?.buttonWest.wasPressedThisFrame == true)
                 ChangeOutfit();
             if (Fitting && !Paused)
             {

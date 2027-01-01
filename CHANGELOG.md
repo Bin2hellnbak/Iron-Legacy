@@ -4,6 +4,8 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- [TM-044 · Proximity voice and walk-up fitting](https://github.com/Bin2hellnbak/Iron-Legacy/issues/89) adds E at the bay, optional spatial voice, a closed-mask speaker effect and speech-driven lips and jaw. Hands-free Jarvis now waits for the wake word before opening a command prompt. Automated players run silently without changing the normal game volume.
+
 - Fixed a held B cancelling a spoken reply. Test the selected voice in Settings, watch the mic meter in play and say “Jarvis, voice check” without the optional AI download (TM-042).
 
 - [TM-043 · Multiplayer motion and sound](https://github.com/Bin2hellnbak/Iron-Legacy/issues/87) stops walking and footsteps at rest, shares the actual tumble and recovery, and plays suit, footfall and landing sounds at the other pilot. Nearby players hear the existing fitting music from the west bay.

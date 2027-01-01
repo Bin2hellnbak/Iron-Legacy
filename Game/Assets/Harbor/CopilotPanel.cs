@@ -39,8 +39,8 @@ namespace Titanium.Harbor
             }
             if(Option(0,182,90,"Off",mode==0)) SelectMode(0);
             if(Option(100,182,190,"Hold B to talk",mode==1)) SelectMode(1);
-            if(Option(300,182,190,"Always in play",mode==2)) SelectMode(2);
-            Line(new(x,y+232,490,54),mode==2?"Start with Jarvis. Listening stops in menus and when you switch windows.":
+            if(Option(300,182,190,"Wake word",mode==2)) SelectMode(2);
+            Line(new(x,y+232,490,54),mode==2?"Say “Jarvis”, then speak when Listening appears. Local wake detection uses your mic in play.":
                 mode==1?"Hold B, wait for Listening, speak and release.":"Press J in the city to type a command or question.",16,Color.white);
 
             Line(new(x,y+298,490,24),"SPOKEN REPLIES     /     OPTIONAL",14,cyan);
@@ -61,7 +61,7 @@ namespace Titanium.Harbor
             Line(new(x,y+383,490,50),string.IsNullOrWhiteSpace(key) ?
                 "Set FISH_API_KEY on this PC and restart to enable voice." :
                 voiceStatus.Length>0 ? voiceStatus :
-                "When on, reply text goes to Fish Audio. Microphone audio stays on this PC. API charges may apply.",16,Color.white);
+                "When on, reply text goes to Fish Audio. Jarvis processes speech locally. API charges may apply.",16,Color.white);
 
             Line(new(x,y+449,490,24),"GENERAL QUESTIONS     /     LOCAL AI",14,cyan);
             if(Option(0,480,490,loading?"Checking files...  "+progress:installed?"Installed    /    Verify or repair":"Download Qwen + llama.cpp    /    1.15 GB",false)
@@ -79,6 +79,7 @@ namespace Titanium.Harbor
 
         void SelectMode(int value)
         {
+            Capture(false);
             mode=value;
             muted=false;
             PlayerPrefs.SetInt("pilot.mic",mode);
@@ -117,18 +118,18 @@ namespace Titanium.Harbor
                 }
                 bool visible=Time.unscaledTime<until && Reply!=null;
                 bool speaking=speaker.isPlaying;
-                if(visible || listening || Guide.Active || asking || pending!=null || speaking)
+                if(visible || Prompt || Guide.Active || asking || pending!=null || speaking)
                 {
                     float x=w*.5f-300;
                     string state=Guide.Active ? "AUTO   /   "+Guide.Label : "J A R V I S";
-                    state+=listening ? ready ? (heard && mode==1 ? "     /     Heard you - release B" : "     /     Listening") :
+                    state+=Prompt ? ready ? (heard && mode==1 ? "     /     Heard you - release B" : "     /     Listening") :
                         "     /     Mic starting" : speaking ? "     /     Speaking" : pending!=null ? "     /     Preparing voice..." : "     /     J  Type";
                     float height=visible?Mathf.Clamp(52+Mathf.Ceil(Reply.Length/60f)*21,84,236):36;
                     float top=p.Crew.Notice==null?32:82;
                     Bar(new(x-14,top,628,height),dark);
                     Bar(new(x-14,top,3,height),cyan);
                     Line(new(x,top+1,600,34),state,15,cyan);
-                    if(listening && ready)
+                    if(Prompt && ready)
                     {
                         Bar(new(x+468,top+14,120,8),new Color(1,1,1,.17f));
                         Bar(new(x+468,top+14,120*Mathf.Clamp01(level/100f),8),cyan);

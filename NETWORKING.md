@@ -76,3 +76,34 @@ Guest PASS
 ```
 
 This checks source playback and sampled poses. Listen for balance, watch movement between samples and repeat on two physical PCs over Radmin using [PLAYTESTING](PLAYTESTING.md). The temporary controls and alternate ports are absent from the release.
+
+## Nearby chat and bay interaction (TM-044)
+
+The west deck extends 2.7 m each way. Grounded unarmoured pilots within 3.35 m of the centre get a prompt. E and the existing gamepad command go through the same host-owned lease as the fitting shortcuts. Both roles can cancel. The other pilot can still use air delivery.
+
+[CrewVoice](Game/Assets/Harbor/CrewVoice.cs) captures only after the local player opts in. Mic off, Hold Z / R3 and Open mic are separate from Jarvis. Focus loss, pause, leaving and private command input suspend sending. A departure clears the mic choice. The game sends nearby speech directly to the other pilot over the existing trusted LAN transport. There is no application-level encryption, cloud chat service, transcript, microphone file or stored voice history. Use headphones. An enabled open mic can transmit other sounds in the room, including the wake word. Use push-to-talk for selective sharing.
+
+- [CrewState](Game/Assets/Harbor/CrewState.cs) sends independent 20 ms frames over unreliable RPCs. Each contains a 4-byte sequence and 320 companded samples at 16 kHz mono. The upper payload budget is 16,200 bytes/s per talker plus overhead, separate from pose traffic. The sender gates silence and range, and the receiver checks membership, sequence, range and mute.
+- [PilotSpeech](Game/Assets/Harbor/PilotSpeech.cs) buffers about 60 ms of audio near the head. The speaker effect rolls off bass and adds a short reflection and saturation according to visor travel. [TalkingFace](Game/Assets/Harbor/TalkingFace.cs) uses the playback position to time jaw, rounding and spread on both versions of the supplied head. This is an acoustic approximation, with no word recognition for chat.
+- The Jarvis speech helper enables a separate local wake grammar for “Jarvis” and supported prefixed commands. General dictation is off in standby. A single follow-up or six-second timeout returns to standby. Push-to-talk and typed commands still work independently.
+
+### Verification
+
+Two isolated Windows processes on one PC used synthetic samples, simulated keys and separate ports. The 50a pair granted the guest's request. The 50d pair granted the host's. The two observers agreed each time. Excerpts from 50d follow.
+
+```text
+Host connected=True local=0 remote=1 rtt=17 UnityTransport LAN=True count=1
+Guest connected=True local=1 remote=0 rtt=33 UnityTransport LAN=True count=1
+Host out=0.06528679 speech=80 blend=1 live=True peak=0.7883815 at=(0.002, 0.005, 0.103)
+Guest out=0.1216946 speech=80 blend=1 live=True peak=0.7883815 at=(0.002, 0.005, 0.103)
+Host Speaker wet=1
+Guest Speaker wet=1
+Host Open wet=0
+Guest Open wet=0
+Host E owner=0 mine=True busy=False
+Guest E owner=0 mine=False busy=True
+Host PASS
+Guest PASS
+```
+
+The listener check now enforces zero volume before smoke tests. Do not change the Windows mixer or unmute automation. Test with the DSP clock, playback data and visual captures. The first close-ups exposed a non-finite lower arch and a gap through the mouth at an angle. Added bounded crown profiles, a continuous oral lining and tests for both arch bounds. Check the face and actual microphone response on two PCs using [PLAYTESTING](PLAYTESTING.md). No real microphone was opened in automated checks.

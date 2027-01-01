@@ -29,6 +29,19 @@ namespace Titanium.Harbor
         void GuestPoseRpc(PilotFrame pose,RpcParams rpc=default) =>
             session.Receive(pose,rpc.Receive.SenderClientId);
 
+        internal void Talk(SpeechFrame frame)
+        {
+            if(IsServer) HostVoiceRpc(frame);
+            else GuestVoiceRpc(frame);
+        }
+
+        [Rpc(SendTo.NotServer, Delivery=RpcDelivery.Unreliable, InvokePermission=RpcInvokePermission.Server)]
+        void HostVoiceRpc(SpeechFrame frame) => session.Listen(frame,NetworkManager.ServerClientId);
+
+        [Rpc(SendTo.Server, Delivery=RpcDelivery.Unreliable)]
+        void GuestVoiceRpc(SpeechFrame frame,RpcParams rpc=default) =>
+            session.Listen(frame,rpc.Receive.SenderClientId);
+
         internal void Claim(uint ticket)
         {
             if(IsServer) Decide(NetworkManager.ServerClientId,ticket);

@@ -161,7 +161,9 @@ namespace Titanium.Harbor
             {"Jump","Space","A / Cross"},
             {"Switch camera","V","Y / Triangle"},
             {"MK3 fitting options","Q","LB / L1"},
-            {"MK3 gantry / remove","T","X / Square"},
+            {"Use at gantry","E","X / Square"},
+            {"Walk / remove","T","X / Square"},
+            {"Proximity chat","Hold Z","Hold R3"},
             {"Toggle faceplate","H","RB / R1"},
             {"Helmet display","F2","D-pad down"},
             {"Shell / trim","C / G","D-pad right / left"},
@@ -192,7 +194,7 @@ namespace Titanium.Harbor
                 Text(x+i*176,y+60,i==0?"ACTION":i==1?"KEYBOARD":"GAMEPAD",14,gold,true);
             for(int i=0;i<bindings.GetLength(0);i++)
             {
-                float top=y+90+i*30;
+                float top=y+88+i*26;
                 Bar(new Rect(x,top-3,520,1),new Color(1,1,1,.12f));
                 for(int col=0;col<3;col++)
                     Text(x+176*col,top,bindings[i,col],16,col==0?Color.white:soft,col==0);
