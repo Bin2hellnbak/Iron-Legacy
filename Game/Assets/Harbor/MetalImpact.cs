@@ -43,8 +43,13 @@ namespace Titanium.Harbor
             renderer.sharedMaterial=material;
             hit=node.AddComponent<AudioSource>();
             hit.playOnAwake=false;
-            hit.spatialBlend=.89f;
+            hit.spatialBlend=GetComponent<HarborWalk>() ? .89f : 1;
             hit.minDistance=4.8f;
+            if(hit.spatialBlend==1)
+            {
+                hit.rolloffMode=AudioRolloffMode.Linear;
+                hit.maxDistance=38;
+            }
             hit.priority=36;
             hit.dopplerLevel=0;
             thud=Impact();
@@ -107,6 +112,12 @@ namespace Titanium.Harbor
                 };
                 dust.Emit(p,1);
             }
+        }
+
+        void OnDisable()
+        {
+            if(hit) hit.Stop();
+            if(dust) dust.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
         }
 
         void OnDestroy()

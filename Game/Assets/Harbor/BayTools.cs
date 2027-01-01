@@ -12,7 +12,7 @@ namespace Titanium.Harbor
         readonly Transform press,shaft;
         readonly Transform[] anchors=new Transform[4];
         readonly AudioSource drive, latch, score;
-        bool started;
+        bool started, observing, held;
         readonly AudioClip seal;
         int last=-1;
 
@@ -70,6 +70,10 @@ namespace Titanium.Harbor
                 score.clip=Resources.Load<AudioClip>("Harbor/ColdSteel");
                 score.volume=.62f;
                 score.priority=32;
+                score.dopplerLevel=0;
+                score.rolloffMode=AudioRolloffMode.Linear;
+                score.minDistance=5;
+                score.maxDistance=40;
                 drive=Voice();
                 drive.clip=Resources.Load<AudioClip>("Harbor/VisorOpen");
                 latch=Voice();
@@ -133,7 +137,38 @@ namespace Titanium.Harbor
         public void StartScore()
         {
             if(started || !score || !score.clip) return;
+            score.spatialBlend=0;
+            score.volume=.62f;
+            score.timeSamples=0;
             score.Play();
+            started=true;
+        }
+
+        // This machine already has the score. Seek to the operator's clock
+        // on first sight (including late join), then let the audio clock run.
+        // No music data is sent and packet jitter cannot restart the track.
+        internal void Listen(float time,bool pause)
+        {
+            if(!score || !score.clip) return;
+            if(!observing)
+            {
+                observing=true;
+                score.spatialBlend=1;
+                score.volume=.52f;
+                drive.spatialBlend=latch.spatialBlend=1;
+                drive.dopplerLevel=latch.dopplerLevel=0;
+                drive.rolloffMode=latch.rolloffMode=AudioRolloffMode.Linear;
+                drive.maxDistance=latch.maxDistance=22;
+            }
+            if(held!=pause)
+            {
+                held=pause;
+                Pause(pause);
+            }
+            if(held || time>=score.clip.length-.04f) return;
+            if(!started || Mathf.Abs(score.time-time)>.22f)
+                score.timeSamples=Clamp(RoundToInt(time*score.clip.frequency),0,score.clip.samples-1);
+            if(!started || !score.isPlaying) score.Play();
             started=true;
         }
 
@@ -155,7 +190,19 @@ namespace Titanium.Harbor
         {
             Sample(-1);
             last=-1;
-            if(drive) { started=false; score.Stop(); drive.Stop(); latch.Stop(); }
+            if(!drive) return;
+            started=held=false;
+            score.Stop();
+            drive.Stop();
+            latch.Stop();
+            if(observing)
+            {
+                observing=false;
+                drive.spatialBlend=latch.spatialBlend=.68f;
+                drive.rolloffMode=latch.rolloffMode=AudioRolloffMode.Logarithmic;
+                drive.maxDistance=latch.maxDistance=500;
+                drive.dopplerLevel=latch.dopplerLevel=1;
+            }
         }
 
         public void Sample(float time)

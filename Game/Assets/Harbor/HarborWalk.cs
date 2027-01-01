@@ -19,6 +19,15 @@ namespace Titanium.Harbor
         public WalkerRig Rig { get; private set; }
         internal CrewSession Crew { get; private set; }
         internal float Bank => flightBank;
+        internal byte FootSignal { get; private set; }
+
+        void Contact(int foot,float speed,bool landing)
+        {
+            // Repeat the last contact across packets. Low bits identify the
+            // heel and touchdown, upper bits change even for the same foot.
+            FootSignal=(byte)(((FootSignal+4)&252) | foot | (landing?2:0));
+            sound?.Step(Rig.Heel(foot),Mathf.Clamp01(speed/5.65f),landing,Rig.Outfit.Equipped);
+        }
         internal Mk3Gantry Gantry { get; private set; }
         internal Copilot Assistant { get; private set; }
         internal AirFit Delivery { get; private set; }
@@ -259,7 +268,7 @@ namespace Titanium.Harbor
             motion.y=0;
             MeasuredSpeed=motion.magnitude;
             Rig.Animate(motion,Body.isGrounded,0,dt,heading,Mathf.DeltaAngle(old,heading)/dt,0);
-            if(Rig.Contact>=0) sound?.Step(Rig.Heel(Rig.Contact),MeasuredSpeed/5.65f,false,false);
+            if(Rig.Contact>=0) Contact(Rig.Contact,MeasuredSpeed,false);
         }
 
         internal void Align(float dt,float amount,bool skip)
@@ -513,10 +522,10 @@ namespace Titanium.Harbor
             {
                 var leftHeel = Rig.Heel(0);
                 var rightHeel = Rig.Heel(1);
-                sound?.Step(leftHeel.y < rightHeel.y ? leftHeel : rightHeel, 1, true, Rig.Outfit.Equipped);
+                Contact(leftHeel.y < rightHeel.y ? 0 : 1,5.65f,true);
             }
             else if (!Falls.Locked && Rig.Contact>=0)
-                sound?.Step(Rig.Heel(Rig.Contact), Mathf.Clamp01(speed / 5.65f), false, Rig.Outfit.Equipped);
+                Contact(Rig.Contact,speed,false);
             bob = Mathf.Lerp(bob, Mathf.Sin(Rig.Stride * 2 * Mathf.PI) * .012f * Mathf.Clamp01(speed / 2), dt * 14);
         }
 

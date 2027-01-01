@@ -13,6 +13,13 @@ namespace Titanium.Harbor
         readonly FallPose fall;
         readonly ThrusterAudio engines;
         readonly HarborAudio sound;
+        readonly LimbDrives joints;
+        readonly ImpactVoice voice;
+        readonly BodyImpact body;
+        readonly MetalImpact metal;
+        readonly AirFit.Sounds air;
+        byte strike, foot;
+        bool visor;
         readonly Mesh street;
         readonly Material clothes;
         PilotFrame last, target;
@@ -30,7 +37,14 @@ namespace Titanium.Harbor
             fall=new FallPose(rig.Bones);
             engines=root.AddComponent<ThrusterAudio>();
             engines.Setup(rig);
-            sound=pilot.GetComponent<HarborAudio>();
+            sound=root.AddComponent<HarborAudio>();
+            joints=root.AddComponent<LimbDrives>();
+            joints.Setup(rig);
+            voice=root.AddComponent<ImpactVoice>();
+            voice.Bind(rig.Visor.Head,true);
+            body=root.AddComponent<BodyImpact>();
+            metal=root.AddComponent<MetalImpact>();
+            air=new AirFit.Sounds(root,true);
         }
 
         internal bool Accept(PilotFrame value)
@@ -43,10 +57,17 @@ namespace Titanium.Harbor
                 root.transform.position=value.Position;
                 rig.Reset();
                 yaw=value.Heading;
+                // The first snapshot establishes a baseline, not an event log.
+                foot=value.Foot;
+                strike=value.Strike;
+                visor=value.Open;
                 visible=true;
                 PilotContacts.Join(root.transform);
             }
             last=snap?value:target;
+            // Blend from the dive actually visible on the observer. Starting
+            // at a fresh standing pose would give a one-frame pop on impact.
+            if(value.Landing && !last.Landing) last.Fall=new LandingFrame(rig.Bones);
             target=value;
             from=root.transform.position;
             interval=Mathf.Clamp(Time.unscaledTime-received,1f/CrewSession.TickRate,.15f);
@@ -63,11 +84,15 @@ namespace Titanium.Harbor
             root.transform.position=Vector3.Lerp(from,target.Position,t);
             float angle=Mathf.LerpAngle(last.Heading,target.Heading,t);
             var motion=Vector3.Lerp(last.Motion,target.Motion,t);
-            if(age>.3f) motion=Vector3.zero;
+            bool held=target.Paused || age>.35f;
+            if(held) motion=Vector3.zero;
+            float phase=Mathf.Repeat(last.Phase+Mathf.DeltaAngle(last.Phase*360,target.Phase*360)*t/360,1);
+            float vertical=Mathf.Lerp(last.Vertical,target.Vertical,t);
             bool bay=target.Bay>=0 && reserved;
             if(!bay) EndBay();
             if(delivery!=null && (target.Air<0 || target.Equipped))
             {
+                air.Stop();
                 delivery.Release();
                 delivery=null;
             }
@@ -75,34 +100,65 @@ namespace Titanium.Harbor
             var suit=rig.Outfit;
             if(suit.Equipped!=target.Equipped) suit.Toggle();
             if(suit.Shell!=target.Shell || suit.Trim!=target.Trim) suit.Paint(target.Shell,target.Trim);
-            if(suit.Equipped && rig.Visor.Open!=target.Open) rig.Visor.Toggle();
-            rig.Visor.Advance(dt);
+            if(suit.Equipped)
+            {
+                rig.Visor.Follow(target.Open,Mathf.Lerp(last.Visor,target.Visor,t)/255f);
+                if(visor!=target.Open) sound.Servo(rig.Visor);
+            }
+            else if(last.Equipped) sound.StopServo();
+            visor=target.Open;
             rig.Surge.Step(target.Boost,motion.magnitude,dt);
-            rig.Animate(motion,target.Ground,motion.y,dt,angle,Mathf.DeltaAngle(yaw,angle)/dt,
-                0,Mathf.Lerp(last.Bank,target.Bank,t),target.Flying);
+            rig.Animate(motion,target.Ground,vertical,dt,angle,Mathf.DeltaAngle(yaw,angle)/dt,
+                0,Mathf.Lerp(last.Bank,target.Bank,t),target.Flying,phase);
             yaw=angle;
             if(bay)
             {
                 onPad=true;
                 float time=last.Bay<0 || target.Equipped ? target.Bay : Mathf.Lerp(last.Bay,target.Bay,t);
+                local.Gantry.Machinery.Listen(time,held);
                 rig.Brace(Mk3Gantry.Bracing(time));
                 Mk3Gantry.Pose(rig,time,local.Gantry.Machinery,ref panels);
             }
             else if(target.Air>=0)
             {
                 if(!target.Equipped) delivery??=new BayPanels(rig,true);
-                AirFit.Pose(rig,delivery,target.Air);
+                float time=last.Air<0 || target.Equipped ? target.Air : Mathf.Lerp(last.Air,target.Air,t);
+                float clock=AirFit.Pose(rig,delivery,time);
+                air.Pause(held);
+                air.Sample(time,clock);
+            }
+            else if(target.Landing)
+            {
+                target.Fall.Apply(rig.Bones,last.Fall,t);
+                if(strike!=target.Strike)
+                {
+                    if(suit.Equipped) metal.Strike(target.Fall.Point,Mathf.InverseLerp(10,28,target.Fall.Speed));
+                    else
+                    {
+                        body.Strike(target.Fall.Point,target.Fall.Speed);
+                        voice.ReactToFall(target.Fall.Damage);
+                    }
+                }
             }
             else
             {
                 if(target.Dive>0) fall.Dive(target.Dive,Time.time);
-                if(target.Landing || target.Brace>0)
-                    fall.Brace(target.Landing?1:target.Brace,.72f,target.Landing && !target.Equipped);
-                if(rig.Contact>=0 && target.Ground)
-                    sound?.Step(rig.Heel(rig.Contact),motion.magnitude/5.65f,false,suit.Equipped);
+                if(target.Brace>0) fall.Brace(target.Brace,.22f);
+                if(foot!=target.Foot && !held && (t>=.5f || target.Foot==last.Foot))
+                {
+                    int heel=target.Foot&1;
+                    bool landed=(target.Foot&2)!=0;
+                    var at=rig.Heel(heel);
+                    if(landed) at.y=target.Position.y;
+                    sound.Step(at,Mathf.Clamp01(motion.magnitude/5.65f),landed,suit.Equipped);
+                    foot=target.Foot;
+                }
             }
+            strike=target.Strike;
+            if(held || bay || target.Landing || target.Air>=0) foot=target.Foot;
             rig.DrawThrust(local.View.transform);
-            engines.Mix(dt,target.Flying && suit.Equipped,false,motion.magnitude);
+            joints.UpdateMotors(dt,suit.Equipped && !held);
+            engines.Mix(dt,target.Flying && suit.Equipped,held,motion.magnitude);
         }
 
         internal void EndBay()
@@ -117,6 +173,8 @@ namespace Titanium.Harbor
         internal void Hide()
         {
             EndBay();
+            air.Stop();
+            if(joints) joints.UpdateMotors(0,false);
             delivery?.Release();
             delivery=null;
             if(root)

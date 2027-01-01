@@ -11,6 +11,10 @@ namespace Titanium.Harbor
         readonly MetalImpact impact;
         readonly BodyImpact body;
         float landingSpeed;
+        internal byte StrikeId { get; private set; }
+        internal Vector3 StrikePoint { get; private set; }
+        internal float StrikeSpeed { get; private set; }
+        internal int Damage { get; private set; }
         internal int BodyHits { get; private set; }
         internal readonly LandingHealth Health=new();
         internal readonly SuitHealth Suit=new();
@@ -86,12 +90,16 @@ namespace Titanium.Harbor
             {
                 Locked=true;
                 elapsed=0;
+                Damage=damage;
+                StrikeSpeed=-vertical;
                 if(armour)
                 {
                     pose.Brace(1,.48f);
                     float force=Mathf.InverseLerp(10,28,-vertical);
                     shock=Mathf.Lerp(.42f,1,force);
                     Suit.Land(-vertical);
+                    StrikePoint=pos;
+                    StrikeId++;
                     impact?.Strike(pos,force);
                 }
                 else
@@ -112,7 +120,9 @@ namespace Titanium.Harbor
         void Contact()
         {
             if(landingSpeed<=0 || !ragdoll.Touching) return;
-            body?.Strike(ragdoll.Contact,landingSpeed);
+            StrikePoint=ragdoll.Contact;
+            StrikeId++;
+            body?.Strike(StrikePoint,landingSpeed);
             landingSpeed=0;
             BodyHits++;
         }

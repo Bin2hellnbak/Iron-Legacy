@@ -19,10 +19,15 @@ namespace Titanium.Harbor
         void Start()
         {
             player=GetComponent<HarborWalk>();
+            if(player) Setup(player.Rig);
+        }
+
+        internal void Setup(WalkerRig rig)
+        {
             for(int i=0;i<loops.Length;i++) loops[i]=Rotor(i);
             for(int i=0;i<joints.Length;i++)
             {
-                var bone=player.Rig.Bones[joints[i]];
+                var bone=rig.Bones[joints[i]];
                 var source=motors[i]=new GameObject("Drive "+bone.name).AddComponent<AudioSource>();
                 source.transform.SetParent(bone,false);
                 source.playOnAwake=false;
@@ -31,6 +36,7 @@ namespace Titanium.Harbor
                 source.spatialBlend=1;
                 source.minDistance=2.65f;
                 source.maxDistance=14;
+                if(!player) source.rolloffMode=AudioRolloffMode.Linear;
                 source.volume=0;
                 source.clip=loops[i%3];
                 source.priority=168;
@@ -63,6 +69,7 @@ namespace Titanium.Harbor
 
         void LateUpdate()
         {
+            if(!player) return;
             float dt=Time.deltaTime;
             UpdateMotors(dt,player.Rig.Outfit.Equipped && !player.Title.Visible && !player.Paused && dt>0);
         }
