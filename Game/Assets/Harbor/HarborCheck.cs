@@ -9,6 +9,15 @@ namespace Titanium.Harbor
     // Runs only for the package verifier. Uses virtual devices and never touches player saves.
     public sealed class HarborCheck : MonoBehaviour
     {
+        // Mute only this test process, before either scene creates an
+        // AudioSource. Keep the DSP clock running for timing assertions.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void SilentAutomation()
+        {
+            if(Application.isBatchMode || Array.Exists(Environment.GetCommandLineArgs(),s=>s=="-tmSmoke"))
+                AudioListener.volume=0;
+        }
+
         bool failed;
         void OnEnable() => Application.logMessageReceived += Watch;
         void OnDisable() => Application.logMessageReceived -= Watch;
@@ -1034,6 +1043,8 @@ namespace Titanium.Harbor
                 Expect(!bay.Active && !skin.forceRenderingOff && suit.Equipped==(pass==1),
                     "restore pilot on cancel and wearable on skip");
             }
+            Expect(AudioListener.volume==0,"silent automated player");
+            ChatCheck.Run(p,Expect);
             VoiceCheck.Run(p,Expect);
             if(!failed) Debug.Log("TM_SMOKE_PASS "+p.BuildId);
             Application.Quit(failed ? 1 : 0);

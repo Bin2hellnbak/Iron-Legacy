@@ -158,6 +158,8 @@ namespace Titanium.Harbor
             skin.sharedMaterials=pilot.sharedMaterials;
             skin.updateWhenOffscreen=true;
             liner=Object.Instantiate(clothes);
+            // The disposable fitting rig owns its layer indices starting at zero.
+            liner.ClearBlendShapes();
             for(int j=0;!airborne && j<2;j++)
             {
                 guides[j]=new SleeveGuides(rack.transform,2*j-1,stock);

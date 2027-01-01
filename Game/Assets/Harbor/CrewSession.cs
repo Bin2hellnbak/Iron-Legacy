@@ -13,6 +13,7 @@ namespace Titanium.Harbor
     {
         internal const int TickRate=20;
         readonly HarborWalk pilot;
+        internal readonly CrewVoice Voice;
         NetworkManager manager;
         UnityTransport transport;
         CrewState crew;
@@ -40,7 +41,11 @@ namespace Titanium.Harbor
         int Rooms => finder?.Games.Count??0;
         internal int Options => Connecting?1:Rooms+3;
 
-        internal CrewSession(HarborWalk player) => pilot=player;
+        internal CrewSession(HarborWalk player)
+        {
+            pilot=player;
+            Voice=new CrewVoice(player);
+        }
 
         internal void Browse()
         {
@@ -167,6 +172,7 @@ namespace Titanium.Harbor
             if(id!=guest) return;
             if(crew && crew.IsSpawned) crew.Depart(id);
             guest=CrewState.Free;
+            Voice.Reset();
             other?.Hide();
             Tell("Your friend left. Still hosting.");
         }
@@ -181,6 +187,7 @@ namespace Titanium.Harbor
             Active=Hosting=Connecting=waiting=owns=false;
             pausedSince=0;
             guest=CrewState.Free;
+            Voice.Reset();
             other?.Dispose();
             other=null;
             finder?.Dispose();
@@ -256,6 +263,14 @@ namespace Titanium.Harbor
                 crew.Publish(new PilotFrame(pilot,++sequence));
             }
             other?.Render(Busy);
+            Voice.Tick(crew,other?.Nearby==true);
+            other?.Speak(Voice.Hear);
+        }
+
+        internal void Listen(SpeechFrame frame,ulong sender)
+        {
+            if(HasPeer && Member(sender) && Voice.Hear && other?.Nearby==true)
+                other.Listen(frame);
         }
 
         internal void Receive(PilotFrame frame,ulong sender)

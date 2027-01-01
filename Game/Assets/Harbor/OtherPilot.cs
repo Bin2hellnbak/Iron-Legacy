@@ -20,6 +20,15 @@ namespace Titanium.Harbor
         readonly AirFit.Sounds air;
         byte strike, foot;
         bool visor;
+        PilotSpeech speech;
+        internal bool Nearby => visible && (root.transform.position-local.transform.position).sqrMagnitude<32*32;
+        internal void Listen(in SpeechFrame frame) => (speech??=new PilotSpeech(rig)).Push(frame);
+        internal void Speak(bool enabled)
+        {
+            if(enabled && Nearby) speech?.Tick();
+            else speech?.Reset();
+        }
+
         readonly Mesh street;
         readonly Material clothes;
         PilotFrame last, target;
@@ -173,6 +182,7 @@ namespace Titanium.Harbor
         internal void Hide()
         {
             EndBay();
+            speech?.Reset();
             air.Stop();
             if(joints) joints.UpdateMotors(0,false);
             delivery?.Release();
@@ -188,6 +198,7 @@ namespace Titanium.Harbor
         internal void Dispose()
         {
             Hide();
+            speech?.Dispose();
             rig.ReleaseThrust();
             Object.Destroy(root);
             Object.Destroy(street);

@@ -162,12 +162,21 @@ namespace Titanium.Harbor
         void OnGUI()
         {
             if (player.Testing || player.Assistant.Typing) return;
+            label ??= new GUIStyle(GUI.skin.label) { alignment=TextAnchor.MiddleLeft };
+            if(player.Crew.HasPeer && !player.Paused && !player.Title.Visible && player.Crew.Voice.Label is string mic)
+            {
+                var prior=GUI.matrix;
+                float ratio=Mathf.Min(Screen.width/1280f,Screen.height/720f);
+                GUI.matrix=Matrix4x4.Scale(new Vector3(ratio,ratio,1));
+                Fill(new(34,94,207,34),ink);
+                Type(new(47,94,191,34),mic,15,amber,true);
+                GUI.matrix=prior;
+            }
             if (!player.Fitting && Helmet.Visible && !player.Paused && !player.Title.Visible)
             {
                 Helmet.Draw(player,panel);
                 if (player.Crew.Notice==null && ((Helmet.Powered && Helmet.Clock < VisorDisplay.Duration) || Time.unscaledTime >= manualUntil)) return;
             }
-            label ??= new GUIStyle(GUI.skin.label) { alignment=TextAnchor.MiddleLeft };
             float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
             float h=Screen.height/scale,w=Screen.width/scale;
             GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
@@ -262,6 +271,16 @@ namespace Titanium.Harbor
             }
             if (!player.Paused)
             {
+                if(player.Gantry.WithinReach)
+                {
+                    float mid=w*.5f-151;
+                    float top=h-(Time.unscaledTime<Mathf.Max(helpUntil,finishUntil)?182:108);
+                    Fill(new(mid,top,302,46),ink);
+                    Fill(new(mid,top,4,46),amber);
+                    string prompt=player.Crew.Busy ? "MK3    /    Gantry occupied" :
+                        (pad?"X":"E")+"     Use MK3 gantry";
+                    Type(new(mid+20,top,280,46),prompt,18,amber,true);
+                }
                 if(!player.Rig.Outfit.Equipped) heart.Draw(new Rect(30,h-81,52,52),player.Health.Value);
             }
             if (player.Notice!=null)

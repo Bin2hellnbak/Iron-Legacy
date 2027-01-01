@@ -2,6 +2,8 @@
 
 ## Start here
 
+[TM-044 · Proximity voice and walk-up fitting](https://github.com/Bin2hellnbak/Iron-Legacy/issues/89) · Bin2hellnbak (Codex) on `feat/tm-044-local-voice`. Built on #90. Preserve TM-042’s push-to-talk, spoken preview and local answers. Both peers need the same version. Use a headset for the [two-PC checks](PLAYTESTING.md). Keep the mouth shapes after the glove shape on the suit. Clear them from the temporary fitting copy before generating the fitting layers.
+
 [TM-043 · Multiplayer motion and sound](https://github.com/Bin2hellnbak/Iron-Legacy/issues/87) · Bin2hellnbak (Codex) on `fix/tm-043-peer-sync`. Keep both games on the same build. Movement and vertical speed are separate inputs. The remote rig follows the operator’s stride, visor and compressed landing joints. Each pilot has separate contact and suit audio. The gantry plays the existing track at the operator’s current time for observers. Keep the TM-042 pilot contact registration on join and leave. See [networking](NETWORKING.md) and [two-PC checks](PLAYTESTING.md).
 
 [TM-042 · Voice copilot](https://github.com/Bin2hellnbak/Iron-Legacy/issues/84) · gider44p2 (Codex). Follow-up on `fix/tm-042-spoken-replies` fixes a held B cancelling replies. Test voice works with the mic off. Verify headset signal and playback separately. The Windows package builds IronVoice.exe. J accepts typed input. Microphone and Fish Audio default off. The local model is optional per PC. The existing remote rig registers on first frame and leaves on Hide. No changes to transport or ownership. Follow [voice checks](PLAYTESTING.md#voice-copilot) for remaining human tests.

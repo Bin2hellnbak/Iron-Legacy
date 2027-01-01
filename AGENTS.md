@@ -26,6 +26,8 @@ The director has authorized each assistant to finish its own routine, tested cha
 
 ## Windows and Unity
 
+- Run all automated players, builds, captures and update checks hidden and silent. Use batch mode or the smoke flag before launch, and verify the game listener is muted before testing audio sources. Keep the normal player, Windows volume, input focus and user sessions untouched. Test audio through samples, source state or offline files.
+
 - Keep `Game/Assets` and its `.meta` files together. Track package and project settings. Exclude player output, editor caches, licenses and local settings. Coordinate scene edits before touching the same scene or prefab.
 - Keep the native Windows x64 player self-contained. Store user data under `Application.persistentDataPath`. Keep both Unity company and product set to `Iron Legacy`. Preserve the one-time import from the former profile and the update path for older installations. Keep historical task IDs and release assets intact.
 - Keep builds and releases separate. The director has given both assistants standing approval to publish tested game updates to this repository’s public stable channel. Publish each ready update without another prompt. Use the successful main Windows artifact, verify the full download and update path, then check the public files. Coordinate through the issue and check the latest tag before starting a release to avoid duplicate publication. Keep credentials and private or unapproved assets out of releases. Review code before letting a trusted branch use Unity credentials. Never run secret-bearing workflows on untrusted contributions.

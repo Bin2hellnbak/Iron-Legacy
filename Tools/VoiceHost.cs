@@ -7,6 +7,12 @@ using System.Text;
 static class VoiceHost
 {
     static SpeechRecognitionEngine engine;
+    static Grammar wakeOnly, commandsGrammar, dictation;
+    static void Gate(bool wake)
+    {
+        wakeOnly.Enabled = wake;
+        commandsGrammar.Enabled = dictation.Enabled = !wake;
+    }
     static volatile string capture;
     static readonly System.Threading.ManualResetEvent stopped = new System.Threading.ManualResetEvent(true);
     static readonly object gate = new object();
@@ -33,19 +39,24 @@ static class VoiceHost
         var grammar = new GrammarBuilder { Culture = installed.Culture };
         grammar.Append("Jarvis", 0, 1);
         grammar.Append(commands);
-        recognizer.LoadGrammar(new Grammar(grammar));
-        recognizer.LoadGrammar(new DictationGrammar());
+        var word = new GrammarBuilder { Culture = installed.Culture };
+        word.Append("Jarvis");
+        word.Append(commands, 0, 1);
+        recognizer.LoadGrammar(wakeOnly = new Grammar(word));
+        recognizer.LoadGrammar(commandsGrammar = new Grammar(grammar));
+        recognizer.LoadGrammar(dictation = new DictationGrammar());
+        Gate(false);
         // Send a coarse level meter only. Samples stay in Windows Speech.
         var meter = System.Diagnostics.Stopwatch.StartNew();
         recognizer.AudioLevelUpdated += (sender, e) => {
             string id = capture;
-            if (id == null || meter.ElapsedMilliseconds < 80) return;
+            if (wakeOnly.Enabled || id == null || meter.ElapsedMilliseconds < 80) return;
             meter.Restart();
             Send("level " + id + " " + e.AudioLevel);
         };
         recognizer.SpeechRecognized += (sender, e) => {
             string id = capture;
-            if (id != null && e.Result.Confidence >= .53f)
+            if (id != null && e.Result.Confidence >= (wakeOnly.Enabled ? .68f : .53f))
                 Send("heard " + id + " " + e.Result.Text);
         };
         recognizer.RecognizeCompleted += (sender, e) => {
@@ -80,6 +91,12 @@ static class VoiceHost
                 result = check.EmulateRecognize("Jarvis voice check");
                 if (result == null || !result.Text.Equals("Jarvis voice check", StringComparison.OrdinalIgnoreCase)) return 1;
                 Send(result.Text);
+                Gate(true);
+                if (check.EmulateRecognize("land") != null || check.EmulateRecognize("Jarvis") == null ||
+                    check.EmulateRecognize("Jarvis status") == null) return 2;
+                Gate(false);
+                if (check.EmulateRecognize("status") == null) return 3;
+                Send("Wake word and command gates passed");
                 return 0;
             }
         }
@@ -93,11 +110,12 @@ static class VoiceHost
             }
             try
             {
-                if (line.StartsWith("listen "))
+                if (line.StartsWith("listen ") || line.StartsWith("wake "))
                 {
                     if (engine == null) engine = Create();
+                    Gate(line.StartsWith("wake "));
                     engine.SetInputToDefaultAudioDevice();
-                    capture = line.Substring(7);
+                    capture = line.Substring(line.IndexOf(' ') + 1);
                     stopped.Reset();
                     engine.RecognizeAsync(RecognizeMode.Multiple);
                     Send("ready " + capture);

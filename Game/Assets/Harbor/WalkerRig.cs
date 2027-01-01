@@ -42,6 +42,7 @@ namespace Titanium.Harbor
                 bone[i].localRotation=Quaternion.Slerp(bone[i].localRotation,goal,amount);
             }
         }
+        internal TalkingFace Mouth { get; }
         public Faceplate Visor { get; }
         public Armour Outfit { get; }
 
@@ -80,10 +81,10 @@ namespace Titanium.Harbor
             renderer.sharedMaterial = suit;
             // Capture both bind poses before the first animation tick.
             var armour = ReadMesh("Armour");
-            FlightPose.FitGloves(armour);
             Visor = new Faceplate(bone);
             Outfit = new Armour(renderer, armour, testing, Visor);
             CharacterEyes.Attach(renderer, bone[4], suit.mainTexture);
+            Mouth=TalkingFace.Create(renderer,bone[4],Outfit,Visor);
         }
 
         void Joint(int index, int parent, string name, float x, float y, float z)
@@ -126,6 +127,8 @@ namespace Titanium.Harbor
             {
                 MachineLining.Cut(ref positions,ref normals,ref uv,ref weights,ref triangles,ref first);
             }
+            var seam=new LipSeam();
+            seam.Cut(ref positions,ref normals,ref uv,ref weights,ref triangles,first);
             n=positions.Length;
             count=triangles.Length;
             var mesh = new Mesh { name = resource, indexFormat = IndexFormat.UInt32,
@@ -150,6 +153,8 @@ namespace Titanium.Harbor
                 mesh.SetTriangles(triangles, first, count-first, 1);
             }
             mesh.RecalculateTangents();
+            if(armour) FlightPose.FitGloves(mesh);
+            seam.Shapes(mesh);
             return mesh;
         }
 
