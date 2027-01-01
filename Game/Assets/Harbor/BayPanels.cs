@@ -12,11 +12,66 @@ namespace Titanium.Harbor
         {
             public Transform pivot, shell;
             public BayCassette drive;
+            public Gauntlet hand;
             public Vector3 centre, normal, feed, clearance;
             public float start;
             public bool glove, seated;
             public int group, side;
         }
+        // The existing wrist brings six sleeve latches to the station.
+        // Feed them from two elevated guides. A direct line from the
+        // wrist to the cuff passes straight through the open fingers.
+        sealed class SleeveGuides
+        {
+            readonly Transform rack,frame,post;
+            readonly Transform[] arms=new Transform[2],rails=new Transform[2];
+            readonly int side;
+
+            public SleeveGuides(Transform rack,int side,BayCassette.Stock stock)
+            {
+                this.rack=rack;
+                this.side=side;
+                frame=new GameObject("Sleeve guides").transform;
+                frame.SetParent(rack,false);
+                post=BayTools.Piece(frame,"Upright",stock.frame,Vector3.zero,Vector3.one);
+                for(int j=0;j<2;j++)
+                {
+                    arms[j]=BayTools.Piece(frame,"Bridge",stock.frame,Vector3.zero,Vector3.one);
+                    rails[j]=BayTools.Piece(frame,"Guide",stock.steel,Vector3.zero,Vector3.one);
+                    BayTools.Piece(rails[j],"End stop",stock.brass,new(0,.48f,0),new(1.2f,.025f,1.2f));
+                }
+                frame.gameObject.SetActive(false);
+            }
+
+            public void Sample(float t,Vector3 tool)
+            {
+                bool present=t>=0 && t<1.09f;
+                if(present!=frame.gameObject.activeSelf)frame.gameObject.SetActive(present);
+                if(!present)return;
+                var root=rack.InverseTransformPoint(tool);
+                float feed=Ease(0,.041f,t)*(1-Ease(.90f,1.09f,t));
+                float slide=1-Ease(.045f,.61f,t);
+                var top=Vector3.Lerp(root,new Vector3(root.x,1.682f,root.z),feed);
+                Gauntlet.Span(post,root,top,.028f);
+                for(int j=0;j<2;j++)
+                {
+                    var elbow=Vector3.Lerp(top,new Vector3(root.x,1.682f,(2*j-1)*(.203f+.305f*slide)),feed);
+                    Gauntlet.Span(arms[j],top,elbow,.022f);
+                    var end=elbow;
+                    end.x=Mathf.Lerp(elbow.x,side*(.24f+.435f*slide),feed);
+                    Gauntlet.Span(rails[j],elbow,end,.016f);
+                }
+            }
+
+            public Vector3 Feed(Panel p)
+            {
+                var bar=rails[p.clearance.z<0?0:1];
+                float x=Mathf.Clamp(Mathf.Abs(p.pivot.localPosition.x),Mathf.Abs(bar.localPosition.x)-bar.localScale.y*.5f,
+                    Mathf.Abs(bar.localPosition.x)+bar.localScale.y*.5f);
+                return rack.TransformPoint(side*x,bar.localPosition.y,bar.localPosition.z);
+            }
+        }
+        readonly SleeveGuides[] guides=new SleeveGuides[2];
         readonly List<Panel> parts=new();
         readonly BayCassette.Stock stock=new();
         public int Latched { get; private set; }
@@ -27,6 +82,7 @@ namespace Titanium.Harbor
         readonly GameObject rack;
         int[] face;
         FitCloth tailoring;
+        HandWindow opening;
         IEnumerator assembly;
         bool covered, started;
         public int Count => started?parts.Count:0;
@@ -53,11 +109,11 @@ namespace Titanium.Harbor
                     normal=new Vector3(centre.x*4,.08f,face).normalized;
                     break;
                 case 5:
-                    feed=new(side*1.04f,.17f,face*.29f);
+                    feed=new(side*.435f,.04f,face*.22f);
                     if(detail==6)
                     {
-                        feed=new(side*.92f,-.25f,0);
-                        normal=clamp=feed.normalized;
+                        feed=new(side*.435f,0,0);
+                        clamp=Vector3.zero;
                     }
                     break;
                 case 6:
@@ -95,6 +151,7 @@ namespace Titanium.Harbor
             skin.sharedMaterials=pilot.sharedMaterials;
             skin.updateWhenOffscreen=true;
             liner=Object.Instantiate(clothes);
+            for(int j=0;j<2;j++)guides[j]=new SleeveGuides(rack.transform,2*j-1,stock);
             assembly=Prepare(rig,suit);
         }
 
@@ -116,6 +173,8 @@ namespace Titanium.Harbor
             {
                 rig.Brace(1);
                 BayPose.Arms(bones,BayPose.Ready,1);
+                skin.sharedMesh=liner;
+                opening=tailoring.PrepareHands(skin,pose);
                 skin.sharedMesh=suit;
                 skin.BakeMesh(pose);
                 return new PlateCuts(suit,pose);
@@ -154,14 +213,18 @@ namespace Titanium.Harbor
                 var renderer=obj.AddComponent<MeshRenderer>();
                 if(p.group==7) renderer.sharedMaterial=finish;
                 else renderer.sharedMaterials=surfaces;
-                var anchor=plate.Socket(id==71?new Vector3(0,-.64f,1).normalized:p.normal);
-                p.drive=new BayCassette(p.pivot,p.shell,stock,anchor,p.normal,plate.mesh.bounds.size.magnitude,id);
+                if(p.glove) p.hand=new Gauntlet(cuts,id,p.pivot,renderer,plate,stock);
+                else
+                {
+                    var anchor=plate.Socket(id==71?new Vector3(0,-.64f,1).normalized:p.normal);
+                    p.drive=new BayCassette(p.pivot,p.shell,stock,anchor,p.normal,plate.mesh.bounds.size.magnitude,id);
+                }
                 parts.Add(p);
                 yield return null;
             }
         }
 
-        public void Sample(float time,BayTools tools)
+        public void Sample(float time,BayTools tools,float lift)
         {
             if(!started)
             {
@@ -172,27 +235,40 @@ namespace Titanium.Harbor
                 outfit.Portrait(true);
                 rack.SetActive(true);
             }
+            for(int j=0;j<2;j++)guides[j].Sample(time-5*BayTools.Beat,tools.Feed(2*j-1,false));
             Seated=Latched=0;
             foreach(var p in parts)
             {
                 float t=time-p.start;
                 if(t<0) {p.pivot.gameObject.SetActive(false);continue;}
                 if(!p.pivot.gameObject.activeSelf) p.pivot.gameObject.SetActive(true);
-                if(p.seated) {Seated++; Latched++; continue;}
+                if(p.seated)
+                {
+                    if(p.glove)p.hand.Sample(t,Vector3.zero);
+                    Seated++; Latched++;
+                    continue;
+                }
                 if(t>=.92f) {p.seated=true; Seated++;}
                 float slide=1-Ease(.045f,.61f,t);
-                float gap=1-Ease(.53f,.815f,t);
-                float lockIn=Ease(.79f,.84f,t)-Ease(.84f,.92f,t);
+                float gap=1-Ease(.53f,.785f,t);
+                if(p.group==5)
+                {
+                    // The rear half locates the sleeve, then the front locks.
+                    float start=p.clearance.z<0?.510f:.555f;
+                    gap=1-Ease(start,.705f,t);
+                }
                 float sweep=Mathf.Sin(Mathf.PI*slide);
                 bool torso=p.group is 3 or 4;
                 float clearance=torso?.251f:.134f;
-                var offset=p.feed*slide+p.clearance*(clearance*gap+.004f*lockIn);
+                var offset=p.feed*slide+p.clearance*(clearance*gap);
                 if(p.glove)
                 {
-                    // Lead with the open cuff, then move along the wrist.
-                    offset.y-=.064f*sweep+.036f*gap;
+                    p.pivot.localPosition=p.centre+p.feed*(1-Ease(.045f,.405f,t));
+                    p.hand.Sample(t,tools.Feed(p.side,false));
+                    if(t>=.891f)Latched++;
+                    continue;
                 }
-                else if(p.group==7)
+                if(p.group==7)
                 {
                     offset+=Vector3.forward*.18f*sweep;
                     p.pivot.localRotation=Quaternion.AngleAxis(-40*(1-Ease(.16f,.67f,t)),Vector3.right);
@@ -206,12 +282,17 @@ namespace Titanium.Harbor
                     else offset.y+=.048f*sweep;
                 }
                 p.pivot.localPosition=p.centre+offset;
-                p.shell.localPosition=p.clearance*(.006f*(1-Ease(.59f,.82f,t)));
-                if(!p.drive.Closed) p.drive.Advance(t,tools.Feed(p.side,p.group==7));
+                p.shell.localPosition=p.clearance*(.006f*(1-Ease(.70f,.785f,t)));
+                if(!p.drive.Closed)
+                {
+                    Vector3 tool=p.group==5?guides[p.side<0?0:1].Feed(p):tools.Feed(p.side,p.group==7);
+                    p.drive.Advance(DriveClock(t),tool);
+                }
                 if(p.drive.Closed) Latched++;
             }
             if(covered) return;
-            tailoring.Tuck(skin,time);
+            tailoring.Tuck(skin,time,lift);
+            opening.Sample(time-5*BayTools.Beat);
             if(time-6*BayTools.Beat>=.92f)
             {
                 // Keep the live skin and its buffers across the helmet lock.
@@ -225,6 +306,14 @@ namespace Titanium.Harbor
                 }
             }
         }
+        // Engage the telescope before the rail moves, keep it extended
+        // through the final stroke, then withdraw before station handoff.
+        static float DriveClock(float t)
+        {
+            if(t<.045f) return .095f*Mathf.Clamp01(t/.045f);
+            if(t<.785f) return Mathf.Lerp(.095f,.60f,Mathf.InverseLerp(.045f,.785f,t));
+            return Mathf.LerpUnclamped(.60f,.82f,(t-.785f)/.105f);
+        }
         static float Ease(float a,float b,float t)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
 
         public void Release(bool seal=false)
@@ -237,7 +326,12 @@ namespace Titanium.Harbor
                 pilot.forceRenderingOff=false;
             }
             finish.SetFloat("_Portrait",0);
-            foreach(var p in parts) Object.Destroy(p.shell.GetComponent<MeshFilter>().sharedMesh);
+            foreach(var p in parts)
+            {
+                p.hand?.Release();
+                Object.Destroy(p.shell.GetComponent<MeshFilter>().sharedMesh);
+            }
+            opening?.Release();
             stock.Release();
             Object.Destroy(rack);
             Object.Destroy(liner);

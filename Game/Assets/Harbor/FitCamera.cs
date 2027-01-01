@@ -43,8 +43,10 @@ namespace Titanium.Harbor
                     else
                     {
                         float feed=SmoothStep(0,1,(t-.4f)/.6f);
-                        h=Lerp(1.445f,1.37f,feed); yaw=Lerp(25,8,feed); rise=.25f;
-                        distance=1.62f-.26f*feed; lens=23; x=.64f; z=.04f;
+                        // Keep the thumb, fingertip stops and cuff in the same close-up.
+                        h=Lerp(1.437f,1.408f,feed); yaw=Lerp(20,7,feed); rise=.148f;
+                        distance=1.72f-.22f*feed; lens=23;
+                        x=Lerp(.692f,.789f,SmoothStep(0,1,Min(1,feed*2))); z=.053f;
                     }
                     break;
                 case 7:

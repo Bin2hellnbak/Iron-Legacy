@@ -116,6 +116,35 @@ namespace Titanium.Harbor
             JoinIslands();
         }
 
+        // Split the open pose on continuous planes. The original glove
+        // stays whole for the relaxed pose and the wearable handoff.
+        public PlateCuts(PlateCuts source,int glove,Vector3[] correction)
+        {
+            var indices=source.bins[glove];
+            vertices=new(indices.Count);
+            var map=new Dictionary<int,int>();
+            int Copy(int k)
+            {
+                if(map.TryGetValue(k,out int index))return index;
+                var v=source.vertices[k];
+                v.p=FittingHands.Open(v.p,1,out var turn);
+                // PlateShell assigns original vertices in first-use order.
+                // Split also appends seam vertices, which have no corrections.
+                v.p+=correction[map.Count];
+                v.n=turn*v.n;
+                var tangent=turn*(Vector3)v.tangent;
+                v.tangent=new Vector4(tangent.x,tangent.y,tangent.z,v.tangent.w);
+                map[k]=index=vertices.Count;
+                vertices.Add(v);
+                return index;
+            }
+            float height=glove==86?1.431f:1.418f;
+            var thumb=new Cut(v=>v.p.y-height-.51f*(v.p.z-.11f)+.026f,new(2),new(0));
+            var palm=new Cut(v=>FittingHands.Seam(v.p),thumb,new(1));
+            for(int i=0;i<indices.Count;i+=3)
+                Split(palm,Copy(indices[i]),Copy(indices[i+1]),Copy(indices[i+2]));
+        }
+
         // A cutting plane can graze a raised detail twice, leaving a small
         // disconnected island on the wrong plate. Follow shared positions
         // across UV splits and transfer that island to the adjoining plate.

@@ -16,6 +16,12 @@ For [#64](https://github.com/Bin2hellnbak/Titanium-Man/issues/64), the waist now
 
 [Issue #66](https://github.com/Bin2hellnbak/Titanium-Man/issues/66) · Bin2hellnbak on `fix/tm-033-direct-windows-start`. [Build the optional starter](Tools/README.md#optional-direct-windows-start) from a verified Windows ZIP. It uses the existing selection receipt and verifier. Standard releases and patch inventories are unchanged. Retest with a future stable release and keep the player's chosen path.
 
+## Glove fitting · TM-036
+
+[Issue #70](https://github.com/Bin2hellnbak/Titanium-Man/issues/70) · Bin2hellnbak on `fix/tm-036-glove-entry`. [The review](https://github.com/Bin2hellnbak/Titanium-Man/pull/71) describes the earlier baseline. During the lift, `FittingHands` uses the raised pilot pose to prepare the bare hands. `HandSurface` reconciles the rotated edges on a welded copy. `Gauntlet` moves three lined sections per glove and withdraws the fixture before relaxation. `HandWindow` draws the last exposed strip using the same moving limits as the contact surfaces. The hand pivots, sleeve boundary and glove cut are specific to the supplied models. Keep them separate from the permanent wearable and the flight pose.
+
+For a new rig or timing change, retest both sides from 24–28 seconds after alignment starts. The package checks measure reach, the opening, the split-to-whole join and the final exterior area. The sampled transition depends on the 60 Hz test clock and the current score. Compare frames 1620–1645 visually before changing any threshold. Continue checking the upper arms, shirt collar, crown, clamps and receiver clearances. Hidden intersections and physical loads need independent inspection. Keep #70 open for those checks.
+
 ## Solid gantry plates · TM-032
 
 [Issue #64](https://github.com/Bin2hellnbak/Titanium-Man/issues/64) · Bin2hellnbak on `fix/tm-032-solid-gantry-plates`. `PlateCuts` clips the posed skin at joint planes and reunites detached details. `PlateShell` builds the temporary returns and backing. The visor keeps its original lining. `BayPanels` drives matching parts on common paths. Keep the 72 catches, held arm lift and 40-second score in sync. The permanent wearable mesh stays separate. If the source model or brace pose changes, recheck the cuts and [step 7](PLAYTESTING.md#extract-and-play) in motion. The Windows smoke check covers scale, closure and total exterior surface area. Human review of the fit is pending.

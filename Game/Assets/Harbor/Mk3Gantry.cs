@@ -123,7 +123,7 @@ namespace Titanium.Harbor
                 else
                 {
                     tools.Sample(Clock);
-                    panels.Sample(Clock,tools);
+                    panels.Sample(Clock,tools,S(BayPose.Raise+.48f,BayPose.Ready,Fitting));
                 }
             }
             BayPose.Arms(pilot.Rig.Bones,Fitting,brace);

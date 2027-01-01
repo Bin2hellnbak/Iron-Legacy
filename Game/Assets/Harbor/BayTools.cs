@@ -189,6 +189,9 @@ namespace Titanium.Harbor
                 // crossing the pilot, then withdraw along the same arc.
                 float depth=cycle==5?.056f:-.02f;
                 if(cycle is 3 or 4) depth=side*(.38f+.23f*(1-S(.54f,.78f,t)));
+                // Allow the open fingertips and three-jaw fixture to pass
+                // the inside edges of the existing two clamps.
+                if(cycle==5)reach+=Gauntlet.Standoff;
                 Vector3 shoulder=new(side*1.78f,h+.5f,-.59f);
                 Vector3 grip=new(side*Lerp(1.66f,reach,travel),h+.12f*(1-travel),
                     Lerp(-.28f,depth,travel));

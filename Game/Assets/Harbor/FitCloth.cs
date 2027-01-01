@@ -4,14 +4,15 @@ using static UnityEngine.Mathf;
 
 namespace Titanium.Harbor
 {
+    // Preserve the street rig and hide cloth only as its plate closes.
+    // Work on the disposable fitting mesh. Each cut keeps a narrow collar
+    // under the rim so a view along the seam cannot see through the pilot.
     sealed class FitCloth
     {
-        const int Layers=7;
-        const int Underarm=Layers;
-        static float Blend(float a,float b,float y)=>SmoothStep(0,1,InverseLerp(a,b,y));
-
+        const int Layers=5;
         readonly Vector3[] vertices;
         readonly int[] triangles;
+        readonly int[] section;
         int count, trimmed;
 
         public FitCloth(Mesh mesh)
@@ -19,50 +20,62 @@ namespace Titanium.Harbor
             vertices=mesh.vertices;
             triangles=mesh.triangles;
             count=triangles.Length;
+            section=new int[vertices.Length];
             var weights=mesh.boneWeights;
-            var deltas=new Vector3[Layers+1][];
-            for(int i=0;i<deltas.Length;i++) deltas[i]=new Vector3[vertices.Length];
+            var crown=new Vector3[vertices.Length];
+            var pit=new Vector3[vertices.Length];
+            var deltas=new Vector3[Layers][];
+            for(int i=0;i<Layers;i++) deltas[i]=new Vector3[vertices.Length];
             for(int i=0;i<vertices.Length;i++)
             {
                 var v=vertices[i];
-                float y=v.y, s=Sign(v.x);
+                float y=v.y, x=Abs(v.x), s=Sign(v.x);
                 var w=weights[i];
                 float sleeve=Arm(w.boneIndex0)*w.weight0+Arm(w.boneIndex1)*w.weight1
                     +Arm(w.boneIndex2)*w.weight2+Arm(w.boneIndex3)*w.weight3;
-                // Blend smoothly across the shoulder and hem. Keep the original
-                // collar and the head above it independent of the chest piece.
-                float leg=1-Blend(.718f,.875f,y);
-                float shin=Blend(.106f,.191f,y), thigh=Blend(.44f,.54f,y);
-                float belt=Blend(.862f,.962f,y), chest=Blend(1.207f,1.30f,y);
-                var line=new Vector3(s*leg*Lerp(.173f,.099f,y),y,-.014f);
-                var tuck=(line-v)*Lerp(.46f,.33f,leg)*(1-sleeve)*(1-Blend(1.536f,1.605f,y));
-                // Draw the hem clear of the gap between the thigh plates.
-                float hem=Blend(.6f,.746f,y)*(1-Blend(.77f,.955f,y))*(1-sleeve);
-                tuck.y+=hem*.116f;
-                deltas[0][i]=tuck*(1-shin)+Vector3.up*(.065f-y)*.28f*(1-shin);
-                deltas[1][i]=tuck*(shin-thigh);
-                deltas[2][i]=tuck*(thigh-belt);
-                deltas[3][i]=tuck*(belt-chest);
-                deltas[4][i]=tuck*chest;
-                float wrist=1-Blend(.92f,1.22f,y);
-                var arm=new Vector3(s*Lerp(.297f,.254f,Blend(1.22f,1.5f,y)),y,Lerp(-.036f,.061f,wrist));
-                // Compress only the hair behind the moving rim. Leave the
-                // brow, eyes, nose and jaw still while the crown settles.
-                float hair=Blend(1.68f,1.758f,y)*(1-Blend(.012f,.065f,v.z));
-                float cap=Blend(1.78f,1.85f,y);
-                deltas[6][i]=new Vector3(-v.x*.22f*hair,-.031f*cap,-v.z*.17f*hair);
-                // In the supplied coat some of the inner sleeve shares the
-                // chest weights. Gather that fabric high into the armhole
-                // before lifting, instead of pulling out a triangular web.
-                float seam=Blend(.015f,.2f,sleeve)*(1-Blend(.6f,.97f,sleeve));
-                float gather=Blend(1.193f,1.243f,y)*(1-Blend(1.394f,1.46f,y))*seam;
-                deltas[Underarm][i]=new Vector3(.014f*s,1.436f-y,0)*gather;
-                // Lifting turns the sleeve's lateral axis upwards. Centre
-                // the cloth on the raised gauntlet before the jaws close.
-                deltas[5][i]=sleeve*((arm-v)*.58f+new Vector3(.046f*s,.024f,0)*wrist);
+                section[i]=6;
+                if(y>1.54f && x<.12f)
+                {
+                    float hair=Blend(1.68f,1.758f,y)*(1-Blend(.012f,.065f,v.z));
+                    float cap=Blend(1.78f,1.85f,y);
+                    crown[i]=new Vector3(-v.x*.22f*hair,-.031f*cap,-v.z*.17f*hair);
+                    continue;
+                }
+                if(sleeve>.09f || y>.755f && x>.213f)
+                {
+                    section[i]=5;
+                    float seam=Blend(.015f,.2f,sleeve)*(1-Blend(.6f,.97f,sleeve));
+                    float gather=Blend(1.193f,1.243f,y)*(1-Blend(1.394f,1.46f,y))*seam;
+                    pit[i]=new Vector3(.014f*s,1.436f-y,0)*gather;
+                    continue;
+                }
+
+                // Use the same sloped knees, hip and waist as PlateCuts.
+                // Only the edge of the cloth rolls inside the adjoining rim.
+                float legX=s*Lerp(.187f,.095f,y);
+                float shinZ=Lerp(-.063f,-.033f,InverseLerp(.14f,.52f,y));
+                var leg=new Vector3(legX,y,shinZ);
+                var trunk=new Vector3(0,y,-.03f);
+                void Band(int layer,float d,Vector3 axis)
+                {
+                    if(d<-.014f) section[i]=Min(section[i],layer);
+                    if(d<-.06f || d>.018f)return;
+                    float fold=SmoothStep(0,1,InverseLerp(.018f,-.014f,d));
+                    deltas[layer][i]=(axis-v)*(.32f*fold);
+                }
+                Band(0,y-.132f+.10f*v.z,leg);
+                Band(1,y-.523f+.12f*v.z,leg);
+                Band(2,y-.816f-.21f*x,leg);
+                Band(3,y-1.184f-.19f*x,trunk);
+                Band(4,y-1.535f,trunk);
+                if(y>1.48f && x>.09f)section[i]=Min(section[i],5);
             }
-            for(int i=0;i<deltas.Length;i++) mesh.AddBlendShapeFrame("Fit "+i,100,deltas[i],null,null);
+            for(int i=0;i<Layers;i++)mesh.AddBlendShapeFrame("Rim "+i,100,deltas[i],null,null);
+            mesh.AddBlendShapeFrame("Hair under helmet",100,crown,null,null);
+            mesh.AddBlendShapeFrame("Sleeve seam",100,pit,null,null);
         }
+
+        static float Blend(float a,float b,float y)=>SmoothStep(0,1,InverseLerp(a,b,y));
 
         // The suit's face uses the original street vertices in a different
         // order. Remap just the indices, keeping UV seams distinct. Replacing
@@ -86,33 +99,45 @@ namespace Titanium.Harbor
 
         static float Arm(int k) => k is >=6 and <=8 or >=14 and <=16 ? 1 : 0;
 
-        public void Tuck(SkinnedMeshRenderer skin,float time)
+        public HandWindow PrepareHands(SkinnedMeshRenderer skin,Mesh pose)
         {
-            for(int i=0;i<Layers;i++)
-                skin.SetBlendShapeWeight(i,100*Blend(i==5?.48f:.64f,.825f,time-i*BayTools.Beat));
-
-            skin.SetBlendShapeWeight(Underarm,100*Blend(.76f,1.08f,time-4*BayTools.Beat));
-
-            // Trim deep inside fully seated plates only. One continuous layer
-            // stays visible above the overlap, even during a dropped frame.
-            if(trimmed<1 && time>=2*BayTools.Beat+.97f) Trim(skin,.68f);
-            if(trimmed<2 && time>=5*BayTools.Beat+.854f) Trim(skin,1.496f);
+            FittingHands.Prepare(skin);
+            skin.SetBlendShapeWeight(Layers+2,100);
+            skin.BakeMesh(pose);
+            skin.SetBlendShapeWeight(Layers+2,0);
+            return new HandWindow(skin,pose);
         }
 
-        void Trim(SkinnedMeshRenderer skin,float height)
+        public void Tuck(SkinnedMeshRenderer skin,float time,float lift)
+        {
+            for(int i=0;i<Layers;i++)
+            {
+                float t=time-i*BayTools.Beat;
+                float fold=SmoothStep(0,1,InverseLerp(.645f,.735f,t));
+                skin.SetBlendShapeWeight(i,100*fold);
+            }
+            skin.SetBlendShapeWeight(Layers,100*Blend(.64f,.825f,time-6*BayTools.Beat));
+            skin.SetBlendShapeWeight(Layers+1,100*lift);
+            skin.SetBlendShapeWeight(Layers+2,100*lift);
+            while(trimmed<5 && time>=trimmed*BayTools.Beat+.704f)
+                RemoveCovered(skin,trimmed++);
+            float arm=time-5*BayTools.Beat;
+            if(trimmed==5 && arm>=.657f)RemoveCovered(skin,trimmed++);
+        }
+
+        void RemoveCovered(SkinnedMeshRenderer skin,int closed)
         {
             int write=0;
             for(int i=0;i<count;i+=3)
             {
-                int a=triangles[i], b=triangles[i+1], c=triangles[i+2];
-                if(vertices[a].y<height && vertices[b].y<height && vertices[c].y<height) continue;
+                int a=triangles[i],b=triangles[i+1],c=triangles[i+2];
+                if(section[a]<=closed && section[b]<=closed && section[c]<=closed)continue;
                 triangles[write++]=a;
                 triangles[write++]=b;
                 triangles[write++]=c;
             }
             count=write;
             skin.sharedMesh.SetTriangles(triangles,0,count,0,false);
-            trimmed++;
         }
     }
 }
