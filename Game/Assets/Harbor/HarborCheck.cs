@@ -94,6 +94,60 @@ namespace Titanium.Harbor
             return area;
         }
 
+        // Test the actual skinned sleeve while the breastplate closes and
+        // the elbows rise. Metal contact alone cannot detect a crushed arm.
+        void CheckSleeves(SkinnedMeshRenderer lining,int frame)
+        {
+            var pose=new Mesh();
+            int rim=lining.sharedMesh.GetBlendShapeIndex("Rim 4");
+            float weight=lining.GetBlendShapeWeight(rim);
+            try
+            {
+                lining.BakeMesh(pose);
+                var fitted=pose.vertices;
+                var triangles=pose.triangles;
+                lining.SetBlendShapeWeight(rim,0);
+                lining.BakeMesh(pose);
+                var original=pose.vertices;
+                var bones=lining.bones;
+                for(int bone=6;bone<=14;bone+=8)
+                {
+                    var shoulder=lining.transform.InverseTransformPoint(bones[bone].position);
+                    var elbow=lining.transform.InverseTransformPoint(bones[bone+1].position);
+                    var axis=(elbow-shoulder).normalized;
+                    var up=Vector3.Cross(Vector3.forward,axis).normalized;
+                    var depth=Vector3.Cross(axis,up);
+                    var spans=new Bounds[4];
+                    var found=new bool[4];
+                    float worst=0;
+                    foreach(int i in triangles)
+                    {
+                        Vector3 rest=original[i]-shoulder;
+                        float distance=Vector3.Dot(rest,axis);
+                        if(distance<.108f || distance>=.228f ||
+                            (rest-axis*distance).sqrMagnitude>.125f*.125f)continue;
+                        int band=Mathf.Clamp((int)((distance-.108f)/.03f),0,3);
+                        var current=fitted[i]-shoulder;
+                        var cross=new Vector3(Vector3.Dot(current,up),Vector3.Dot(current,depth),0);
+                        if(!found[band])spans[band].center=cross;
+                        else spans[band].Encapsulate(cross);
+                        found[band]=true;
+                        worst=Mathf.Max(worst,Vector3.Distance(original[i],fitted[i]));
+                    }
+                    bool full=true;
+                    for(int j=0;j<spans.Length;j++)
+                        full&=found[j] && spans[j].size.x>.090f && spans[j].size.y>.10f;
+                    Expect(full && worst<.002f,
+                        $"upper sleeve volume, bone {bone}, pad frame {frame}, movement {worst*1000:F2} mm");
+                }
+            }
+            finally
+            {
+                lining.SetBlendShapeWeight(rim,weight);
+                Destroy(pose);
+            }
+        }
+
         Vector2 CheckHands(Transform rack,SkinnedMeshRenderer lining)
         {
             var pose=new Mesh();
@@ -308,7 +362,7 @@ namespace Titanium.Harbor
             SkinnedMeshRenderer lining=null;
             Mesh fittingSkin=null;
             Vector2 reach=Vector2.zero;
-            int armFrames=0, lowerMask=0;
+            int armFrames=0, lowerMask=0, sleeveChecks=0;
             MeshRenderer exposed=null;
             var travel=new System.Collections.Generic.Dictionary<Transform,Vector3>();
             var racks=new System.Collections.Generic.List<Transform>();
@@ -349,6 +403,11 @@ namespace Titanium.Harbor
                         }
                         foreach(Transform part in rack)
                             if(part.name.StartsWith("Magazine ") && part.Find("Shuttle"))racks.Add(part);
+                    }
+                    if(padFrames is 1368 or 1439 or 1470 or 1500 or 1540 or 1580)
+                    {
+                        CheckSleeves(lining,padFrames);
+                        sleeveChecks++;
                     }
                     // At contact the plates are still separated. Require
                     // actual fabric in each gap, not just a nonempty head.
@@ -464,6 +523,7 @@ namespace Titanium.Harbor
                     Expect(bay.Indices==(int)suit.Plates.GetIndexCount(0),"complete MK3 shell");
                 }
             }
+            Expect(sleeveChecks==6,"sample both sleeves through chest lock and arm lift");
             Expect(lowerMask==15,"all four lower stations sampled");
             Expect(travel.Count==72 && racks.Count==25 && returned.Count==racks.Count,
                 "all magazine slides deliver and retract");

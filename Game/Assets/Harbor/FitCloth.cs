@@ -31,7 +31,7 @@ namespace Titanium.Harbor
             for(int i=0;i<vertices.Length;i++)
             {
                 var v=vertices[i];
-                float y=v.y, x=Abs(v.x), s=Sign(v.x);
+                float y=v.y, x=Abs(v.x);
                 var w=weights[i];
                 float sleeve=Arm(w.boneIndex0)*w.weight0+Arm(w.boneIndex1)*w.weight1
                     +Arm(w.boneIndex2)*w.weight2+Arm(w.boneIndex3)*w.weight3;
@@ -67,17 +67,15 @@ namespace Titanium.Harbor
                     crown[i]+=new Vector3(-.16f*v.x,0,.012f)*nape;
                     continue;
                 }
+                // Lift just the inner jacket seam into the socket. Pulling
+                // all nearby vertices sideways also catches the free sleeve,
+                // pinching the biceps as the elbow rotates past the chest.
+                float seamLift=Blend(.112f,.153f,x)*Blend(1.295f,1.34f,y)
+                    *(1-Blend(1.40f,1.455f,y))*(1-Blend(.28f,.59f,sleeve));
+                deltas[4][i]=Vector3.up*(.016f*seamLift);
                 if(sleeve>.09f || y>1.125f && x>.235f)
                 {
                     section[i]=5;
-                    // Keep the free surface of the upper arm. Just the
-                    // stitched inner gusset folds into the shoulder opening.
-                    float inner=Blend(1.2f,1.3f,y)*(1-Blend(1.39f,1.46f,y))
-                        *(1-Blend(.18f,.64f,sleeve));
-                    deltas[4][i]=new Vector3(.023f*s,0,-.43f*(v.z+.03f))*inner;
-                    float socket=Blend(.138f,.169f,x)*(1-Blend(.226f,.27f,x))
-                        *Blend(1.215f,1.29f,y)*(1-Blend(1.39f,1.45f,y));
-                    deltas[4][i]+=new Vector3(.051f*s,s<0 ? .054f : .041f,-.62f*(v.z+.025f))*socket;
                     continue;
                 }
 
