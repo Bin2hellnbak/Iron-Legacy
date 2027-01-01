@@ -20,11 +20,12 @@ namespace Titanium.Harbor
         readonly List<Panel> parts=new();
         readonly BayCassette.Stock stock=new();
         public int Latched { get; private set; }
-        readonly SkinnedMeshRenderer skin;
+        readonly SkinnedMeshRenderer skin, pilot;
+        readonly Armour outfit;
         readonly Material finish;
         readonly Mesh clothes, liner;
         readonly GameObject rack;
-        readonly Mesh face;
+        int[] face;
         FitCloth tailoring;
         IEnumerator assembly;
         bool covered, started;
@@ -75,19 +76,24 @@ namespace Titanium.Harbor
 
         public BayPanels(WalkerRig rig)
         {
-            skin=rig.Skin;
-            clothes=skin.sharedMesh;
+            pilot=rig.Skin;
+            outfit=rig.Outfit;
+            clothes=pilot.sharedMesh;
             var suit=rig.Outfit.Plates;
             finish=rig.Outfit.Finish;
             finish.SetFloat("_Portrait",1);
             rack=new GameObject("MK3 plates");
-            rack.transform.SetParent(skin.transform,false);
+            rack.transform.SetParent(pilot.transform,false);
             rack.SetActive(false);
-            // Keep the renderer skinned across the final handoff. Rendering an
-            // empty submesh can leave the whole player culled for one frame.
-            face=Object.Instantiate(suit);
-            face.subMeshCount=1;
-            face.SetTriangles(suit.GetTriangles(1),0,false);
+            // Isolate the morphing clothing from the permanent renderer.
+            // Both use the same skeleton, so no transform has to be copied
+            // on the frame where the player takes control.
+            rack.layer=pilot.gameObject.layer;
+            skin=rack.AddComponent<SkinnedMeshRenderer>();
+            skin.bones=pilot.bones;
+            skin.rootBone=pilot.rootBone;
+            skin.sharedMaterials=pilot.sharedMaterials;
+            skin.updateWhenOffscreen=true;
             liner=Object.Instantiate(clothes);
             assembly=Prepare(rig,suit);
         }
@@ -116,7 +122,8 @@ namespace Titanium.Harbor
             }
             finally
             {
-                skin.sharedMesh=clothes;
+                skin.sharedMesh=liner;
+                skin.localBounds=pilot.localBounds;
                 bones[0].localPosition=pelvis;
                 for(int i=0;i<bones.Length;i++) bones[i].localRotation=rotations[i];
                 Object.Destroy(pose);
@@ -126,6 +133,8 @@ namespace Titanium.Harbor
         IEnumerator Prepare(WalkerRig rig,Mesh suit)
         {
             tailoring=new FitCloth(liner);
+            yield return null;
+            face=tailoring.FaceIndices(suit,clothes.uv);
             yield return null;
             var cuts=Bake(rig,suit);
             yield return null;
@@ -159,7 +168,8 @@ namespace Titanium.Harbor
                 // Also handle large time steps and very low frame rates.
                 while(assembly!=null) Warm();
                 started=true;
-                skin.sharedMesh=liner;
+                pilot.forceRenderingOff=true;
+                outfit.Portrait(true);
                 rack.SetActive(true);
             }
             Seated=Latched=0;
@@ -202,27 +212,35 @@ namespace Titanium.Harbor
             }
             if(covered) return;
             tailoring.Tuck(skin,time);
-            if(time>=6*BayTools.Beat+.925f)
+            if(time-6*BayTools.Beat>=.92f)
             {
-                // Only swap to the cropped face when the helmet hides its edges.
+                // Keep the live skin and its buffers across the helmet lock.
                 covered=true;
-                skin.sharedMesh=face;
-                skin.SetBlendShapeWeight(0,0);
+                if(face!=null)
+                {
+                    liner.SetTriangles(face,0,false);
+                    // Only the original head is left. Retire all cloth morphs
+                    // before control returns to the unmorphed wearable mesh.
+                    for(int i=0;i<liner.blendShapeCount;i++) skin.SetBlendShapeWeight(i,0);
+                }
             }
         }
         static float Ease(float a,float b,float t)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
 
-        public void Release()
+        public void Release(bool seal=false)
         {
             assembly=null;
             rack.SetActive(false);
-            skin.sharedMesh=clothes;
+            if(started)
+            {
+                if(!seal) outfit.Portrait(false);
+                pilot.forceRenderingOff=false;
+            }
             finish.SetFloat("_Portrait",0);
             foreach(var p in parts) Object.Destroy(p.shell.GetComponent<MeshFilter>().sharedMesh);
             stock.Release();
             Object.Destroy(rack);
             Object.Destroy(liner);
-            Object.Destroy(face);
         }
     }
 }

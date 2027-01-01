@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 using static UnityEngine.Mathf;
 
 namespace Titanium.Harbor
@@ -61,6 +62,26 @@ namespace Titanium.Harbor
                 deltas[5][i]=sleeve*((arm-v)*.58f+new Vector3(.046f*s,.024f,0)*wrist);
             }
             for(int i=0;i<deltas.Length;i++) mesh.AddBlendShapeFrame("Fit "+i,100,deltas[i],null,null);
+        }
+
+        // The suit's face uses the original street vertices in a different
+        // order. Remap just the indices, keeping UV seams distinct. Replacing
+        // the skinned mesh at lock can leave one frame with only the eyes.
+        public int[] FaceIndices(Mesh suit,Vector2[] uv)
+        {
+            var face=suit.GetTriangles(1);
+            var posed=suit.vertices;
+            var tex=suit.uv;
+            var lookup=new Dictionary<(Vector3,Vector2),int>();
+            for(int i=0;i<vertices.Length;i++)
+                if(vertices[i].y>1.45f) lookup[(vertices[i],uv[i])]=i;
+            for(int i=0;i<face.Length;i++)
+            {
+                int index=face[i];
+                // Keep the visible head if a replacement asset no longer matches.
+                if(!lookup.TryGetValue((posed[index],tex[index]),out face[i])) return null;
+            }
+            return face;
         }
 
         static float Arm(int k) => k is >=6 and <=8 or >=14 and <=16 ? 1 : 0;

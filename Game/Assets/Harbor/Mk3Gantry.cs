@@ -107,7 +107,7 @@ namespace Titanium.Harbor
             {
                 if(!pilot.Rig.Outfit.Equipped)
                 {
-                    panels?.Release();
+                    panels?.Release(true);
                     panels=null;
                     pilot.Rig.Outfit.Toggle();
                     pilot.Rig.Outfit.Finish.SetFloat("_Portrait",1);
