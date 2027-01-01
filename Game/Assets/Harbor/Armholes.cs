@@ -26,7 +26,7 @@ namespace Titanium.Harbor
             start = metal ? 1.275f : 1.236f;
             end = metal ? 1.465f : 1.438f;
             join = metal ? 1.448f : 1.427f;
-            fold = metal ? 1.335f : 1.315f;
+            fold = metal ? 1.318f : 1.315f;
             points = new(p);
             normals = new(n);
             texture = new(uv);
@@ -69,18 +69,14 @@ namespace Titanium.Harbor
         {
             int collar = p.x<0 ? 5 : 13;
             float y=p.y, roll=Fade(1.415f,1.535f,y);
-            // Keep the breastplate seated when reaching forward. The raised
-            // outer pauldron follows more of the arm than the inward lip.
-            float bias=-.004f;
-            if(metal)
-            {
-                float plate=Fade(.015f,.08f,p.z)*(1-Fade(.14f,.203f,Abs(p.x)));
-                bias=.012f*Fade(1.392f,1.447f,y)-.016f*plate;
-            }
-            float lateral=Fade(-.078f-.015f*roll,.070f+.008f*roll,Distance(p)+bias-.015f*roll);
+            // A wider, lower transition on the rigid shell keeps the long
+            // breastplate edges from being dragged into a forward reach.
+            float width=metal ? .084f : .074f;
+            float bias=metal ? .010f : -.004f;
+            float lateral=Fade(-width-.004f-.015f*roll,width-.004f+.008f*roll,Distance(p)+bias-.015f*roll);
             float reach=Lerp(arm?1:0,lateral,Fade(fold,join,y));
             float crown=Fade(1.49f,1.617f,y);
-            float lift=4*lateral*(1-lateral)*.27f*Fade(1.355f,1.478f,y)+.5f*reach*crown;
+            float lift=4*lateral*(1-lateral)*(metal?.15f:.27f)*Fade(1.355f,1.478f,y)+.5f*reach*crown;
             float sleeve=reach*(1-.78f*crown)*(1-lift);
             float trunk=1-lift-sleeve;
             float elbow=1-Fade(metal?1.17f:1.184f,metal?1.293f:1.303f,y);
