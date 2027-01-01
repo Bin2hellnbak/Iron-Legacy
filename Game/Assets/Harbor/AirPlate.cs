@@ -41,11 +41,13 @@ namespace Titanium.Harbor
             pulse=BayTools.Piece(pivot,"Guidance light",glow,anchor,Vector3.one*.018f);
         }
 
+        public float Press(float age)=>InverseLerp(.19f,.43f,age-delay);
+
         public float Travel(float age,Transform pivot,Vector3 target)
         {
             float t=age-delay;
             float cruise=InverseLerp(-.91f,.19f,t);
-            float dock=SmoothStep(0,1,InverseLerp(.19f,.43f,t));
+            float dock=SmoothStep(0,1,Press(age));
             float k=1-cruise;
             Vector3 offset=k*k*k*origin+3*k*k*cruise*bend+cruise*cruise*(3-2*cruise)*approach;
             float spring=Sin(PI*InverseLerp(.43f,.49f,t));

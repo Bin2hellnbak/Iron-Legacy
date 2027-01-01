@@ -93,7 +93,7 @@ namespace Titanium.Harbor
                 }
                 else
                 {
-                    rack.Sample(clock,null,elapsed);
+                    rack.Sample(clock,null,Ease(.48f,Raise,elapsed-Lift),elapsed);
                     int beat=FloorToInt(clock/BayTools.Beat);
                     int next=beat*2+(clock-beat*BayTools.Beat>.42f?1:0);
                     if(motor && next>=0 && next!=cue)

@@ -4,6 +4,8 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- [TM-036 · Gantry fitting](https://github.com/Bin2hellnbak/Iron-Legacy/issues/70) keeps the trousers full width while the armour closes. Storage slides feed the tools, the boot stops rise after the shoes seat and each open hand receives separate palm, knuckle and thumb pieces. The flying plates still arrive individually through the Q menu.
+
 - [TM-039 · MK3 call](https://github.com/Bin2hellnbak/Iron-Legacy/issues/78) adds the Q fitting menu and a flying plate sequence, steers fire trails with the four outlets, eases out of freefall and keeps mouse look inside the active game window.
 
 - [TM-030 · Coastal city](https://github.com/Bin2hellnbak/Iron-Legacy/issues/60) adds Meridian and Tideway, three bridges and four rooftop landing pads. The pilot and MK3 now walk with different strides and arm swings.

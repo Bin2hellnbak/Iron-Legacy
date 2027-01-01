@@ -75,6 +75,7 @@ namespace Titanium.Harbor
                 latch=Voice();
                 seal=Resources.Load<AudioClip>("Harbor/VisorClose");
             }
+            BayFeed.Racks(mount,black,steel);
             Park();
 
             AudioSource Voice()
@@ -189,9 +190,20 @@ namespace Titanium.Harbor
                 // crossing the pilot, then withdraw along the same arc.
                 float depth=cycle==5?.056f:-.02f;
                 if(cycle is 3 or 4) depth=side*(.38f+.23f*(1-S(.54f,.78f,t)));
+                // Allow the open fingertips and three-jaw fixture to pass
+                // the inside edges of the existing two clamps.
+                if(cycle==5)reach+=Gauntlet.Standoff;
                 Vector3 shoulder=new(side*1.78f,h+.5f,-.59f);
                 Vector3 grip=new(side*Lerp(1.66f,reach,travel),h+.12f*(1-travel),
                     Lerp(-.28f,depth,travel));
+                // Clear the greave and thigh crossheads on the way out of
+                // the rack, then settle back on the original working path.
+                if(cycle is 0 or 1)grip.y+=.20f*S(.945f,Beat,age);
+                if(cycle is 1 or 2)grip.y+=.20f*(1-S(.15f,.39f,age));
+                // The belt holder passes in front of the waiting hand.
+                // Keep it there until the wrist has cleared the fingers.
+                if(cycle==3 && side>0)
+                    grip.z=Lerp(-.28f,depth+.145f,S(.01f,.36f,t)*(1-S(.97f,1.12f,t)));
                 var elbow=(shoulder+grip)*.5f+new Vector3(side*(.48f-.31f*travel),.57f,-.22f);
                 bases[i].localPosition=shoulder;
                 joints[i].localPosition=elbow;
@@ -200,10 +212,10 @@ namespace Titanium.Harbor
                 for(int j=0;j<2;j++)
                 {
                     int k=i*2+j;
-                    float lockFoot=S(.54f,.96f,time)-S(7*Beat+.76f,8*Beat,time);
+                    float lockFoot=S(.79f,1.12f,time)-S(7*Beat+.76f,8*Beat,time);
                     int end=j*2-1;
                     anchors[k].localPosition=new(.185f*side,-.063f+.109f*lockFoot,
-                        .024f+end*Lerp(.34f,.208f,S(.25f,1,lockFoot)));
+                        end*Lerp(.34f,end<0?.25f:.227f,S(.25f,1,lockFoot)));
                     claws[k].localPosition=new(-side*.082f,(j*2-1)*aperture,0);
                     Vector3 a=j==0?shoulder:elbow, b=j==0?elbow:grip;
                     float length=(b-a).magnitude;

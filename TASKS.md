@@ -16,6 +16,7 @@ No unassigned milestones. Search Issues for available bugs.
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-036 · Gantry fitting](https://github.com/Bin2hellnbak/Iron-Legacy/issues/70) | Bin2hellnbak (Codex) | [Integrated fitting](https://github.com/Bin2hellnbak/Iron-Legacy/pull/72) on `fix/tm-036-glove-entry`. Check trouser coverage through the last few centimetres, the glove handoff and both Q choices at your normal resolution. |
 | [TM-039 · MK3 call](https://github.com/Bin2hellnbak/Iron-Legacy/issues/78) | gider44p2 | Test both Q choices, rooftop fitting and braking a fall. Check mouse look on a two-monitor Windows setup. |
 | [TM-030 · Coastal city](https://github.com/Bin2hellnbak/Iron-Legacy/issues/60) | gider44p2 | Cross the three bridges, compare both walks and land on each of the four H pads. Check the skyline at night. |
 | [TM-038 · Armholes](https://github.com/Bin2hellnbak/Iron-Legacy/issues/75) | Bin2hellnbak (Codex) | Check both shoulders at full extension, in free fall and at the gantry. Retest when the separate glove work lands. |

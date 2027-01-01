@@ -94,6 +94,77 @@ namespace Titanium.Harbor
             return area;
         }
 
+        Vector2 CheckHands(Transform rack,SkinnedMeshRenderer lining)
+        {
+            var pose=new Mesh();
+            lining.BakeMesh(pose);
+            var opening=rack.Find("Receiver opening");
+            var surface=opening.GetComponent<MeshRenderer>().enabled?
+                opening.GetComponent<MeshFilter>().sharedMesh:pose;
+            var points=surface.vertices;
+            var reach=Vector2.zero;
+            foreach(int index in surface.GetTriangles(0))
+            {
+                var v=points[index];
+                if(v.x<0)reach.x=Mathf.Max(reach.x,-v.x);
+                else reach.y=Mathf.Max(reach.y,v.x);
+                if(Mathf.Abs(v.x)>.9f)Expect(v.y>1.34f && v.y<1.51f,"fingers at glove height");
+            }
+            Destroy(pose);
+            Expect(reach.x>.91f && reach.y>.91f && reach.x<1 && reach.y<1,"both hands extended");
+            foreach(int id in new[]{86,94})
+            {
+                var hand=rack.Find("Carrier "+id);
+                Expect(hand.gameObject.activeSelf && !hand.GetChild(0).GetComponent<MeshRenderer>().enabled,
+                    "no closed glove across the open fixture");
+                foreach(string part in new[]{"Palm bed","Thumb gate","Knuckle cover"})
+                {
+                    var leaf=hand.Find(part);
+                    var mesh=leaf.GetComponent<MeshFilter>().sharedMesh;
+                    Expect(leaf.gameObject.activeSelf && mesh.GetIndexCount(0)>0 &&
+                        mesh.GetIndexCount(1)>0 && mesh.GetIndexCount(2)>0,"lined receiver "+part);
+                }
+            }
+            return reach;
+        }
+
+        // The last separated pose and the first sealed pose must agree
+        // at every original surface vertex, including split UV boundaries.
+        void CheckGloveJoin(Transform rack,bool capture,System.Collections.Generic.List<Vector3> points)
+        {
+            foreach(int id in new[]{86,94})
+            {
+                var hand=rack.Find("Carrier "+id);
+                if(capture)
+                {
+                    foreach(string name in new[]{"Palm bed","Knuckle cover","Thumb gate"})
+                    {
+                        var leaf=hand.Find(name);
+                        Expect(leaf.gameObject.activeInHierarchy,"glove pieces before lock");
+                        var mesh=leaf.GetComponent<MeshFilter>().sharedMesh;
+                        var vertices=mesh.vertices;
+                        foreach(int i in mesh.GetTriangles(0))points.Add(hand.localPosition+leaf.localPosition+vertices[i]);
+                    }
+                }
+                else
+                {
+                    var whole=hand.GetChild(0);
+                    Expect(whole.GetComponent<MeshRenderer>().enabled,"glove after lock");
+                    var mesh=whole.GetComponent<MeshFilter>().sharedMesh;
+                    var vertices=mesh.vertices;
+                    float worst=0;
+                    foreach(int i in new System.Collections.Generic.HashSet<int>(mesh.GetTriangles(0)))
+                    {
+                        var v=hand.localPosition+vertices[i];
+                        float gap=float.MaxValue;
+                        foreach(var p in points)gap=Mathf.Min(gap,(p-v).sqrMagnitude);
+                        worst=Mathf.Max(worst,gap);
+                    }
+                    Expect(worst<.001f*.001f,"continuous glove exterior "+id);
+                }
+            }
+        }
+
         void CheckFitting(SkinnedMeshRenderer skin,Mesh suit,Transform rack)
         {
             double area=0;
@@ -105,6 +176,12 @@ namespace Titanium.Harbor
                 var plate=shell.GetComponent<MeshFilter>().sharedMesh;
                 Expect(shell.gameObject.activeInHierarchy && shell.localPosition.sqrMagnitude<1e-9f &&
                     carrier.localRotation==Quaternion.identity,"plate fully seated");
+                if(plate.name=="MK3 86" || plate.name=="MK3 94")
+                    Expect(shell.GetComponent<MeshRenderer>().enabled &&
+                        !carrier.Find("Wrist fixture").gameObject.activeSelf &&
+                        !carrier.Find("Palm bed").gameObject.activeSelf &&
+                        !carrier.Find("Thumb gate").gameObject.activeSelf &&
+                        !carrier.Find("Knuckle cover").gameObject.activeSelf,"glove sealed and unloaded");
                 area+=Area(plate);
                 if(plate.name=="MK3 112") continue;
                 Expect(plate.subMeshCount==3 && plate.GetIndexCount(1)>0 &&
@@ -230,7 +307,16 @@ namespace Titanium.Harbor
             Transform rack=null;
             SkinnedMeshRenderer lining=null;
             Mesh fittingSkin=null;
+            Vector2 reach=Vector2.zero;
+            int armFrames=0, lowerMask=0;
+            MeshRenderer exposed=null;
+            var travel=new System.Collections.Generic.Dictionary<Transform,Vector3>();
+            var racks=new System.Collections.Generic.List<Transform>();
+            var extended=new System.Collections.Generic.HashSet<Transform>();
+            var returned=new System.Collections.Generic.HashSet<Transform>();
+            var joining=new System.Collections.Generic.List<Vector3>();
             bool locked=false, chest=false, lifted=false, catches=false;
+            bool chestGuide=false, visorPins=false, faceChecked=false, fringeChecked=false;
             var mark=TitleArt.Wordmark();
             Expect(mark.width==1494 && mark.height==426,"Iron Legacy title");
             Destroy(mark);
@@ -250,22 +336,125 @@ namespace Titanium.Harbor
                         rack=p.Rig.Skin.transform.Find("MK3 plates");
                         lining=rack.GetComponent<SkinnedMeshRenderer>();
                         fittingSkin=lining.sharedMesh;
+                        exposed=rack.Find("Lower opening").GetComponent<MeshRenderer>();
+                        var delta=new Vector3[fittingSkin.vertexCount];
+                        for(int leg=0;leg<3;leg++)
+                        {
+                            int rim=fittingSkin.GetBlendShapeIndex("Rim "+leg);
+                            fittingSkin.GetBlendShapeFrameVertices(rim,0,delta,null,null);
+                            bool intact=true;
+                            foreach(var d in delta)
+                                if(d.x!=0 || d.z!=0 || Mathf.Abs(d.y)>.042f) intact=false;
+                            Expect(intact,"no radial leg scaling during fitting");
+                        }
+                        foreach(Transform part in rack)
+                            if(part.name.StartsWith("Magazine ") && part.Find("Shuttle"))racks.Add(part);
+                    }
+                    // At contact the plates are still separated. Require
+                    // actual fabric in each gap, not just a nonempty head.
+                    int station=padFrames/240-1;
+                    if(station>=0 && station<4 && padFrames%240==165)
+                    {
+                        var strip=exposed.GetComponent<MeshFilter>().sharedMesh;
+                        Expect(exposed.enabled && strip.GetIndexCount(0)>0 && strip.bounds.size.x>.15f,
+                            "fabric between closing carriers "+station);
+                        lowerMask|=1<<station;
                     }
                     Expect(skin.forceRenderingOff && skin.sharedMesh==suit.Plates,
                         "preloaded wearable renderer");
                     Expect(lining.sharedMesh==fittingSkin && fittingSkin.GetIndexCount(0)>0,
                         "continuous pilot renderer through helmet lock");
-                    if(bay.Seated>=71)
+                    if(bay.Seated==bay.Count-1)
+                    {
+                        Expect(fittingSkin.GetIndexCount(0)>suit.Plates.GetIndexCount(1),
+                            "retain hair and ears while the visor is open");
+                        fringeChecked=true;
+                    }
+                    if(bay.Seated==bay.Count)
+                    {
                         Expect(fittingSkin.GetIndexCount(0)==suit.Plates.GetIndexCount(1),"original face behind visor");
+                        if(!faceChecked)
+                        {
+                            int fold=fittingSkin.GetBlendShapeIndex("Rim 4");
+                            var delta=new Vector3[fittingSkin.vertexCount];
+                            fittingSkin.GetBlendShapeFrameVertices(fold,0,delta,null,null);
+                            foreach(int vertex in fittingSkin.GetTriangles(0))
+                                Expect(delta[vertex].sqrMagnitude<1e-12f,"collar fold leaves face fixed");
+                            faceChecked=true;
+                        }
+                    }
                     foreach(Transform carrier in rack)
-                        if(carrier.name.StartsWith("Carrier ") && carrier.gameObject.activeSelf)
-                            Expect(carrier.localScale==Vector3.one,"full-size carrier throughout travel");
+                        if(carrier.name.StartsWith("Carrier "))
+                        {
+                            Expect(carrier.gameObject.activeSelf && carrier.localScale==Vector3.one,
+                                "full-size carrier from magazine to final catch");
+                            if(travel.TryGetValue(carrier,out var lastPosition))
+                                Expect(Vector3.Distance(lastPosition,carrier.localPosition)<.09f,
+                                    "continuous delivery "+carrier.name);
+                            travel[carrier]=carrier.localPosition;
+                        }
+                    foreach(var holder in racks)
+                    {
+                        float stroke=Vector3.Distance(holder.Find("Socket").localPosition,
+                            holder.Find("Shuttle").localPosition);
+                        if(stroke>.32f)extended.Add(holder);
+                        if(stroke<.10f && extended.Contains(holder))returned.Add(holder);
+                    }
                     pieces=bay.Count;
                     float height=p.Rig.Bones[8].position.y-p.transform.position.y;
                     float other=p.Rig.Bones[16].position.y-p.transform.position.y;
                     if(bay.Label=="CHEST" && bay.Seated>=40) chest |= Mathf.Max(height,other)<1.19f;
                     if(bay.Label=="ARM LIFT" && chest && Mathf.Min(height,other)>1.32f) lifted=true;
-                    if(bay.Label=="ARMS") Expect(lifted,"lift both arms after the chest");
+                    if(bay.Label=="ARMS")
+                    {
+                        Expect(lifted,"lift both arms after the chest");
+                        armFrames++;
+                        if(armFrames==108 || armFrames==109)CheckGloveJoin(rack,armFrames==108,joining);
+                        if(armFrames==88)
+                        {
+                            foreach(int id in new[]{86,94})
+                            {
+                                var carrier=rack.Find("Carrier "+id);
+                                var gate=carrier.Find("Thumb gate");
+                                var gateMesh=gate.GetComponent<MeshFilter>().sharedMesh;
+                                var pts=gateMesh.vertices;
+                                foreach(int i in gateMesh.GetTriangles(0))
+                                    Expect(Mathf.Abs(carrier.localPosition.x+gate.localPosition.x+pts[i].x)<.90f,
+                                        "thumb cradle excludes distal finger armour");
+                            }
+                        }
+                        if(armFrames==101 || armFrames==110)
+                        {
+                            var gap=rack.Find("Receiver opening");
+                            Expect(gap.GetComponent<MeshRenderer>().enabled==(armFrames==101),
+                                "expose the clipped hand only during closure");
+                            if(armFrames==101)Expect(gap.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0)>0,
+                                "visible palm inside the gap");
+                        }
+                        if(armFrames==8)reach=CheckHands(rack,lining);
+                        if(armFrames==88)
+                            Expect(Vector2.Distance(reach,CheckHands(rack,lining))<.002f,
+                                "hands hold their length during insertion");
+                    }
+                    foreach(Transform support in rack)
+                    {
+                        if(support.name!="Travelling saddle" || !support.gameObject.activeSelf)continue;
+                        if(bay.Seated==bay.Count)
+                            foreach(Transform part in support)
+                                if(part.name=="Temple pin")
+                                    Expect(!part.gameObject.activeSelf,"park visor pins before withdrawal");
+                        var crosshead=support.Find("Crosshead");
+                        if(crosshead.localScale.y<.15f)continue;
+                        if(bay.Seated==36 && crosshead.localPosition.y<1.27f)chestGuide=true;
+                        if(bay.Seated==71)
+                        {
+                            int engaged=0;
+                            foreach(Transform part in support)
+                                if(part.name=="Temple pin" && part.gameObject.activeSelf && part.localScale.y>.04f)
+                                    engaged++;
+                            visorPins|=engaged==2;
+                        }
+                    }
                     catches |= bay.Latched>bay.Seated;
                     if(!locked && bay.Seated==pieces && bay.Latched==pieces)
                     {
@@ -275,10 +464,15 @@ namespace Titanium.Harbor
                     Expect(bay.Indices==(int)suit.Plates.GetIndexCount(0),"complete MK3 shell");
                 }
             }
+            Expect(lowerMask==15,"all four lower stations sampled");
+            Expect(travel.Count==72 && racks.Count==25 && returned.Count==racks.Count,
+                "all magazine slides deliver and retract");
+            Expect(fringeChecked && faceChecked,"full head to retained face behind the seated visor");
+            Expect(chestGuide && visorPins,"chest crosshead and paired visor guides");
             Expect(!skin.forceRenderingOff && skin.sharedMesh==suit.Plates,"wearable visible after fitting");
             Expect(Mathf.Abs(padFrames-60*Mk3Gantry.Duration)<=2,"full length fitting on pad");
             Debug.Log("MK3 panels "+pieces+" at "+p.transform.position+" equipped "+suit.Equipped);
-            Expect(!bay.Active && locked && lifted && catches && pieces==72 && bay.Remaining<.1f,"walk inside and lock each plate");
+            Expect(!bay.Active && locked && lifted && armFrames>88 && catches && pieces==72 && bay.Remaining<.1f,"walk inside and lock each plate");
             float padY=p.transform.position.y, padHeading=p.Heading;
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.F));
             yield return null;
@@ -760,6 +954,26 @@ namespace Titanium.Harbor
             suit.Toggle();
             p.ToggleFlight();
             Expect(!p.Flying, "flight blocked without suit");
+            // Cancel with the temporary trouser mesh active. Restart and
+            // skip from the same station without leaving a hidden pilot.
+            for(int pass=0;pass<2;pass++)
+            {
+                p.Respawn();
+                if(suit.Equipped)p.ChangeOutfit();
+                p.ChangeOutfit();
+                for(int i=0;i<1050 && bay.Active && !bay.OnPad;i++)bay.Step(1/60f);
+                Expect(bay.OnPad,"repeat gantry walk");
+                for(int i=0;i<640;i++)bay.Step(1/60f);
+                float progress=bay.Progress;
+                p.Pause(true);
+                bay.Step(.5f);
+                Expect(bay.Active && bay.Progress==progress,"hold gantry during leg contact");
+                p.Pause(false);
+                if(pass==0)bay.Cancel();
+                else bay.Step(1/60f,true);
+                Expect(!bay.Active && !skin.forceRenderingOff && suit.Equipped==(pass==1),
+                    "restore pilot on cancel and wearable on skip");
+            }
             if(!failed) Debug.Log("TM_SMOKE_PASS "+p.BuildId);
             Application.Quit(failed ? 1 : 0);
         }

@@ -32,14 +32,16 @@ namespace Titanium.Harbor
 
         // Each leaf is one latch. Paired leaves share a carrier path, so
         // the toe box, greave, cuisse, belt and breastplate stay recognisable.
+        public static float Bank(int group,Vector3 p)=>group==0?p.z+.043f-.37f*p.y:p.z+.023f;
+
         static Cut Pattern()
         {
             static Cut LeftRight(Func<int,Cut> pair) => new(v=>v.p.x,pair(0),pair(8));
-            static Cut FrontBack(int i) => new(v=>v.p.z+.023f,new(i),new(i+1));
+            static Cut FrontBack(int i) => new(v=>Bank(i/16,v.p),new(i),new(i+1));
             static Cut Legs(int side)
             {
                 Cut Boot(int i) => new(v=>Abs(v.p.x)-.18f-.19f*v.p.z,new(i),new(i+1));
-                Cut boots=new(v=>v.p.z+.043f-.37f*v.p.y,Boot(side),Boot(side+2));
+                Cut boots=new(v=>Bank(0,v.p),Boot(side),Boot(side+2));
                 Cut shins=new(v=>v.p.y-.346f-.22f*v.p.z,FrontBack(16+side),FrontBack(18+side));
                 Cut thighs=new(v=>v.p.y-.683f+.24f*v.p.z,FrontBack(32+side),FrontBack(34+side));
                 return new(v=>v.p.y-.132f+.10f*v.p.z,boots,
@@ -66,8 +68,8 @@ namespace Titanium.Harbor
             {
                 int i=80+side;
                 static float Length(Vertex v) => Abs(v.p.x)-.17f*(v.p.y-1.45f);
-                Cut Sleeve(int j) => new(v=>v.p.z+.035f-.25f*Max(0,Length(v)-.53f),new(j),new(j+1));
-                return new(v=>Length(v)-.742f,
+                Cut Sleeve(int j) => new(v=>FittingHands.Sleeve(v.p),new(j),new(j+1));
+                return new(v=>FittingHands.Wrist(v.p),
                     new(v=>Length(v)-.442f,Sleeve(i),
                         new(v=>Length(v)-.613f,Sleeve(i+2),Sleeve(i+4))),new(i+6));
             }
@@ -114,6 +116,34 @@ namespace Titanium.Harbor
                 Split(mask>=2?visor:pattern,a,b,c);
             }
             JoinIslands();
+        }
+
+        // Split the open pose on continuous planes. The original glove
+        // stays whole for the relaxed pose and the wearable handoff.
+        public PlateCuts(PlateCuts source,int glove,Vector3[] correction)
+        {
+            var indices=source.bins[glove];
+            vertices=new(indices.Count);
+            var map=new Dictionary<int,int>();
+            int Copy(int k)
+            {
+                if(map.TryGetValue(k,out int index))return index;
+                var v=source.vertices[k];
+                v.p=FittingHands.Open(v.p,1,out var turn);
+                // PlateShell assigns original vertices in first-use order.
+                // Split also appends seam vertices, which have no corrections.
+                v.p+=correction[map.Count];
+                v.n=turn*v.n;
+                var tangent=turn*(Vector3)v.tangent;
+                v.tangent=new Vector4(tangent.x,tangent.y,tangent.z,v.tangent.w);
+                map[k]=index=vertices.Count;
+                vertices.Add(v);
+                return index;
+            }
+            var thumb=new Cut(v=>FittingHands.Thumb(v.p),new(2),new(0));
+            var palm=new Cut(v=>FittingHands.Seam(v.p),thumb,new(1));
+            for(int i=0;i<indices.Count;i+=3)
+                Split(palm,Copy(indices[i]),Copy(indices[i+1]),Copy(indices[i+2]));
         }
 
         // A cutting plane can graze a raised detail twice, leaving a small

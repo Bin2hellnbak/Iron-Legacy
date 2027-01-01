@@ -132,7 +132,34 @@ namespace Titanium.Harbor
                 Rim(p,q,u,v,alloy);
                 Rim(u,v,x,y,graphite);
                 Rim(x,y,r,s,alloy);
+                // Recess a ribbed graphite seal behind the armhole. Follow
+                // the actual socket perimeter, including the sloped armpit.
+                if(id/16==4 && SocketEdge(p+centre) && SocketEdge(q+centre))
+                {
+                    Vector3 pa=r,pb=s;
+                    for(int j=1;j<=9;j++)
+                    {
+                        var ra=Seal(p+centre,j)-centre;
+                        var rb=Seal(q+centre,j)-centre;
+                        Rim(pa,pb,ra,rb,graphite);
+                        Rim(pb,pa,rb,ra,graphite);
+                        pa=ra; pb=rb;
+                    }
+                }
             }
+        }
+
+        static bool SocketEdge(Vector3 p) =>
+            Mathf.Abs(Mathf.Abs(p.x)-.144f-1.1f*Mathf.Max(0,1.454f-p.y))<.00015f;
+
+        static Vector3 Seal(Vector3 p,int j)
+        {
+            // Finish behind the sleeve, even on the high rear sightline
+            // through the socket as the arm rotates to horizontal.
+            float radial=.1f+.075f*j;
+            float inset=(j%2==1?.025f:.019f)+.003f*j;
+            return new Vector3(p.x-Mathf.Sign(p.x)*inset,
+                Mathf.Lerp(p.y,1.48f,radial),Mathf.Lerp(p.z,-.024f,radial));
         }
 
         void Rim(Vector3 a,Vector3 b,Vector3 c,Vector3 d,List<int> indices)

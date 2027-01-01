@@ -119,11 +119,11 @@ namespace Titanium.Harbor
             if(time>=.85f && time<Seal)
             {
                 panels??=new BayPanels(pilot.Rig);
-                if(time<Brace) panels.Warm();
+                if(time<Brace) panels.Prime(Fitting);
                 else
                 {
                     tools.Sample(Clock);
-                    panels.Sample(Clock,tools);
+                    panels.Sample(Clock,tools,S(BayPose.Raise+.48f,BayPose.Ready,Fitting),Fitting);
                 }
             }
             BayPose.Arms(pilot.Rig.Bones,Fitting,brace);
