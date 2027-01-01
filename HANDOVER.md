@@ -6,6 +6,10 @@
 
 Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) and open pull requests with [TASKS.md](TASKS.md). Both developers can play without Unity. Only the machine exporting the game needs the editor.
 
+## Direct Windows start · TM-033
+
+[Issue #66](https://github.com/Bin2hellnbak/Titanium-Man/issues/66) · Bin2hellnbak on `fix/tm-033-direct-windows-start`. [Build the optional starter](Tools/README.md#optional-direct-windows-start) from a verified Windows ZIP. It uses the existing selection receipt and verifier. Standard releases and patch inventories are unchanged. Retest with a future stable release and keep the player's chosen path.
+
 ## Solid gantry plates · TM-032
 
 [Issue #64](https://github.com/Bin2hellnbak/Titanium-Man/issues/64) · Bin2hellnbak on `fix/tm-032-solid-gantry-plates`. `PlateCuts` clips the posed skin at joint planes and reunites detached details. `PlateShell` builds the temporary returns and backing. The visor keeps its original lining. `BayPanels` drives matching parts on common paths. Keep the 72 catches, held arm lift and 40-second score in sync. The permanent wearable mesh stays separate. If the source model or brace pose changes, recheck the cuts and [step 7](PLAYTESTING.md#extract-and-play) in motion. The Windows smoke check covers scale, closure and total exterior surface area. Human review of the fit is pending.

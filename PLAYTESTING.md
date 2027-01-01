@@ -98,6 +98,8 @@ In the original ZIP, use WASD, arrows or mouse clicks to reach gates **01 → 02
 
 **v0.1.2 and later** check the latest stable GitHub release when you start the game. On v0.1.5 and later choose **Update & restart** from the main menu when offered. On older 3D versions pause and click **Update & restart** or select it with the D-pad and press A. In the original trial, click the notice. Keep the game open while it downloads and checks the files. It tries the small patch if your version matches, then the full game if needed. It starts the verified version in a new window. Check the version in the pause menu. There is no need to sign in or install Unity.
 
+If your game folder includes a **Player** folder, always open the outer **TitaniumMan.exe**. It checks your local update selection first. A missing or damaged update falls back to the included game. Opening the outer executable with `-tmStay` selects the included copy. An older plain ZIP may briefly show its own menu before opening the selected game. Your assistant can [set up direct start](Tools/README.md#optional-direct-windows-start) for that install.
+
 Keep using your original shortcut. A local record under `%LOCALAPPDATA%\Titanium Man\Updates` remembers your choice. To run your previous copy directly, launch its executable with `-tmStay`. If an update fails, continue playing and try again later. Check free space, internet access and the build ID when reporting problems. Ordinary commits and prereleases do not trigger an install.
 
 **v0.1.1 and earlier** open GitHub when you click the notice. Install the current ZIP once to get the new button, or ask your assistant to update your shortcut. For a manual install, use the full game ZIP above or the smaller patch as follows.

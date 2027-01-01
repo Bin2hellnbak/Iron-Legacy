@@ -32,6 +32,17 @@ Only people trusted with build credentials should have write access. Review all 
 - Verify the downloadable ZIP and record the run URL, ID and actual playtest results. Keep failed or missing downloads open in Issue #5.
 - Only after explicit release approval, use **Actions → Publish verified Windows release → Run workflow** on `main`. Enter the numeric run ID from the tested main run URL and a new tag such as `v0.1.0`. The job checks origin, workflow, success, version and SHA256 before attaching the same ZIP to a GitHub Release. No rebuild occurs. Use the release link for players outside the team.
 
+## Optional direct Windows start
+
+Use this for a fixed path where opening a previous copy flashes its old menu before launching the selected update. This developer tool stages a fresh folder and leaves existing installs intact. Use PowerShell 7 on Windows and the .NET SDK root from the Unity editor's `Editor/Data/DotNetSdk` directory or another installed SDK with Roslyn. Supply a trusted build ZIP and its expected SHA-256 from the artifact or release.
+
+```powershell
+./Tools/New-WindowsStarter.ps1 -Zip $zip -Sha256 $digest -Destination $newFolder -SdkRoot $sdk
+./Tools/Test-WindowsStarter.ps1 -Starter (Join-Path $newFolder 'TitaniumMan.exe')
+```
+
+The outer executable runs on the Windows .NET Framework. It starts either the original ZIP contents in `Player` or a newer locally selected game after checking the inventory and all files with the game's verifier. It passes `-tmStay` to the child to prevent a second redirect. The game still checks for optional stable updates. Test two launches from the outer executable, including one offline. Leave the previous installation available for recovery. Package and patch the original standalone player as usual. Keep the starter out of update inventories.
+
 ## Small updates
 
 The release job reads the previous release's file hashes from `inventory.json`. For the first release it uses [the local test build inventory](initial-inventory.json). This avoids downloading the previous game to compute changes. The full ZIP remains available for clean installs. `Tools/New-Update.ps1` stages changed files only, checks their combined hashes against the new inventory and omits the patch if files disappeared or it saves less than 20 percent.
