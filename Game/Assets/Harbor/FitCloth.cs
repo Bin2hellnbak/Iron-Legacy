@@ -37,11 +37,11 @@ namespace Titanium.Harbor
                 section[i]=6;
                 // Let the shirt roll under the neck ring as the front bank
                 // arrives. Keep the beard, ears and chin clear of the fold.
-                if(y>1.558f && y<1.642f && x<.165f)
+                if(y>1.558f && y<1.642f && x<.192f)
                 {
                     float collar=Blend(1.558f,1.571f,y)*(1-Blend(1.599f,1.642f,y))
                         *(1-Blend(.049f,.077f,v.z));
-                    float seam=1-Blend(.137f,.165f,x);
+                    float seam=1-Blend(.151f,.192f,x);
                     var folded=new Vector3(Clamp(.65f*v.x,-.052f,.052f),y,-.046f+.465f*(v.z+.046f));
                     deltas[4][i]=(folded-v)*(collar*seam);
                     if(y<1.583f)section[i]=4;
