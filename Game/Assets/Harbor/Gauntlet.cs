@@ -22,7 +22,7 @@ namespace Titanium.Harbor
         sealed class Leaf
         {
             public Mesh mesh;
-            public Transform plate, clevis, stem, ram;
+            public Transform plate, clevis, stem, ram, plunger;
             public Vector3 home, contact;
         }
 
@@ -74,8 +74,25 @@ namespace Titanium.Harbor
                 var stem=Piece(hub,"Guide",stock.frame,Vector3.zero,Vector3.one);
                 var ram=Piece(hub,"Piston",stock.steel,Vector3.zero,Vector3.one);
                 Piece(ram,"Seal",stock.brass,new(0,.32f,0),new(1.25f,.075f,1.25f));
+                var plunger=Piece(hub,"Return",stock.steel,Vector3.zero,Vector3.one);
+                Piece(plunger,"Bush",stock.frame,new(0,-.3f,0),new(1.45f,.34f,1.45f));
+                // Load the wrist end of the casting. The distal fingers
+                // are thinner and leave no room for the returning slides.
+                var load=dir*part.mesh.bounds.extents.magnitude;
+                load.x=Sign(centre.x)*(i==2?.837f:.797f)-part.centre.x;
+                var contact=Vector3.zero;
+                float best=float.PositiveInfinity;
+                var points=part.mesh.vertices;
+                foreach(int k in part.mesh.GetTriangles(0))
+                {
+                    var diff=points[k]-load;
+                    float cost=diff.sqrMagnitude+diff.x*diff.x*5;
+                    if(cost>=best)continue;
+                    best=cost;
+                    contact=load+diff;
+                }
                 leaves[i]=new Leaf {plate=obj.transform,mesh=part.mesh,home=part.centre-centre,
-                    contact=part.Socket(dir),clevis=jaw,stem=stem,ram=ram};
+                    contact=contact,clevis=jaw,stem=stem,ram=ram,plunger=plunger};
             }
             whole.enabled=false;
         }
@@ -116,15 +133,19 @@ namespace Titanium.Harbor
                     var travel=i==0?Vector3.down*.124f:i==1?Vector3.up*.132f:new Vector3(0,-.095f,.116f);
                     leaf.plate.localPosition=leaf.home+travel*Opening(i,t);
                     var tip=leaf.plate.localPosition+leaf.contact+dir*(.005f+S(0,.35f,release)*.047f);
-                    var knee=new Vector3(root.x,tip.y,tip.z);
-                    tip=Vector3.Lerp(tip,knee,S(.3f,.85f,release));
+                    var shoe=tip+dir*.054f;
+                    var knee=new Vector3(root.x,shoe.y,shoe.z);
+                    shoe=Vector3.Lerp(shoe,knee,S(.3f,.85f,release));
+                    tip=Vector3.Lerp(tip,shoe,S(0,.3f,release));
                     float park=S(.85f,1,release);
                     tip=Vector3.Lerp(tip,root,park);
+                    shoe=Vector3.Lerp(shoe,root,park);
                     knee=Vector3.Lerp(knee,root,park);
                     leaf.clevis.localPosition=tip;
                     leaf.clevis.localRotation=Quaternion.FromToRotation(Vector3.up,dir);
                     Span(leaf.stem,root,knee,.021f);
-                    Span(leaf.ram,knee,tip,.012f);
+                    Span(leaf.ram,knee,shoe,.012f);
+                    Span(leaf.plunger,shoe,tip,.011f);
                 }
             }
             else if(hub.gameObject.activeSelf)hub.gameObject.SetActive(false);

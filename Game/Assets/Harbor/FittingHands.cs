@@ -84,6 +84,12 @@ namespace Titanium.Harbor
 
         public static float Seam(Vector3 p)=>p.y-(p.x<0?1.431f:1.418f)+.17f*(p.z-.07f);
 
+        // Signed distances for both the armour cuts and the visible pilot.
+        public static float Wrist(Vector3 p)=>Abs(p.x)-.17f*(p.y-1.45f)-.742f;
+        public static float Sleeve(Vector3 p)=>p.z+.035f-.25f*Max(0,Wrist(p)+.212f);
+        public static float Thumb(Vector3 p)=>p.y-(p.x<0?1.431f:1.418f)-.51f*(p.z-.11f)+.014f
+            +1.25f*Max(0,Abs(p.x)-.855f);
+
         public static Vector3 Open(Vector3 v,float amount,out Quaternion basis)
         {
             basis=Quaternion.identity;

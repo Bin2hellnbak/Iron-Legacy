@@ -15,7 +15,7 @@ namespace Titanium.Harbor
             public Gauntlet hand;
             public Vector3 centre, normal, feed, clearance;
             public float start;
-            public bool glove, seated;
+            public bool glove, seated, central;
             public int group, side;
         }
         // The existing wrist brings six sleeve latches to the station.
@@ -71,6 +71,7 @@ namespace Titanium.Harbor
                 return rack.TransformPoint(side*x,bar.localPosition.y,bar.localPosition.z);
             }
         }
+        readonly BayFixture[] fixtures=new BayFixture[2];
         readonly SleeveGuides[] guides=new SleeveGuides[2];
         readonly List<Panel> parts=new();
         readonly BayCassette.Stock stock=new();
@@ -127,7 +128,7 @@ namespace Titanium.Harbor
                     break;
             }
             return new Panel {group=group,side=side,centre=centre,start=start,normal=normal,
-                glove=group==5 && detail==6,feed=feed,clearance=clamp};
+                central=id==71,glove=group==5 && detail==6,feed=feed,clearance=clamp};
         }
 
         public BayPanels(WalkerRig rig)
@@ -151,7 +152,11 @@ namespace Titanium.Harbor
             skin.sharedMaterials=pilot.sharedMaterials;
             skin.updateWhenOffscreen=true;
             liner=Object.Instantiate(clothes);
-            for(int j=0;j<2;j++)guides[j]=new SleeveGuides(rack.transform,2*j-1,stock);
+            for(int j=0;j<2;j++)
+            {
+                guides[j]=new SleeveGuides(rack.transform,2*j-1,stock);
+                fixtures[j]=new BayFixture(rack.transform,2*j-1,stock);
+            }
             assembly=Prepare(rig,suit);
         }
 
@@ -235,7 +240,11 @@ namespace Titanium.Harbor
                 outfit.Portrait(true);
                 rack.SetActive(true);
             }
-            for(int j=0;j<2;j++)guides[j].Sample(time-5*BayTools.Beat,tools.Feed(2*j-1,false));
+            for(int j=0;j<2;j++)
+            {
+                guides[j].Sample(time-5*BayTools.Beat,tools.Feed(2*j-1,false));
+                fixtures[j].Sample(time,tools.Feed(2*j-1,time>=7*BayTools.Beat));
+            }
             Seated=Latched=0;
             foreach(var p in parts)
             {
@@ -251,14 +260,10 @@ namespace Titanium.Harbor
                 if(t>=.92f) {p.seated=true; Seated++;}
                 float slide=1-Ease(.045f,.61f,t);
                 float gap=1-Ease(.53f,.785f,t);
-                if(p.group==5)
-                {
-                    // The rear half locates the sleeve, then the front locks.
-                    float start=p.clearance.z<0?.510f:.555f;
-                    gap=1-Ease(start,.705f,t);
-                }
+                if(p.group==5)gap=SleeveGap(p.clearance.z,t);
                 float sweep=Mathf.Sin(Mathf.PI*slide);
                 bool torso=p.group is 3 or 4;
+                if(torso)gap=BayFixture.TorsoGap(p.side,t);
                 float clearance=torso?.251f:.134f;
                 var offset=p.feed*slide+p.clearance*(clearance*gap);
                 if(p.glove)
@@ -278,14 +283,22 @@ namespace Titanium.Harbor
                     // Keep the breastplate and belt outside the hanging arms.
                     offset+=p.clearance*(torso?.28f:.043f)*sweep;
                     // Bring thigh shells under the fingertips before they rise.
-                    if(p.group==2) offset.y-=.123f*slide+.052f*sweep;
+                    if(p.group==2) offset.y-=.123f*slide+.078f*sweep;
                     else offset.y+=.048f*sweep;
                 }
                 p.pivot.localPosition=p.centre+offset;
                 p.shell.localPosition=p.clearance*(.006f*(1-Ease(.70f,.785f,t)));
                 if(!p.drive.Closed)
                 {
-                    Vector3 tool=p.group==5?guides[p.side<0?0:1].Feed(p):tools.Feed(p.side,p.group==7);
+                    int k=p.side<0?0:1;
+                    if(p.group==7)fixtures[0].GuideVisor(p.shell,t);
+                    Vector3 tool=p.group switch
+                    {
+                        1 or 3 or 4 => fixtures[k].Socket(p.pivot.localPosition,p.clearance.z<0?-1:1,p.central),
+                        5 => guides[k].Feed(p),
+                        7 => fixtures[0].Socket(p.pivot.localPosition,0,true),
+                        _ => tools.Feed(p.side,false)
+                    };
                     p.drive.Advance(DriveClock(t),tool);
                 }
                 if(p.drive.Closed) Latched++;
@@ -300,12 +313,23 @@ namespace Titanium.Harbor
                 if(face!=null)
                 {
                     liner.SetTriangles(face,0,false);
-                    // Only the original head is left. Retire all cloth morphs
-                    // before control returns to the unmorphed wearable mesh.
-                    for(int i=0;i<liner.blendShapeCount;i++) skin.SetBlendShapeWeight(i,0);
+                    // Keep the hair tucked until the helmet leaves this rig.
+                    // Reset every clothing weight on the original face.
+                    for(int i=0;i<liner.blendShapeCount;i++)
+                        skin.SetBlendShapeWeight(i,i==FitCloth.CrownLayer?100:0);
                 }
             }
         }
+        static float SleeveGap(float side,float t)=>1-Ease(side<0?.510f:.555f,.705f,t);
+
+        // Use the carrier stroke and latch take-up for both cloth boundaries.
+        public static float SleeveLimit(float side,float t)
+        {
+            float slide=1-Ease(.045f,.61f,t);
+            return .22f*slide+.134f*SleeveGap(side,t)+.043f*Mathf.Sin(Mathf.PI*slide)
+                +.006f*(1-Ease(.70f,.785f,t));
+        }
+
         // Engage the telescope before the rail moves, keep it extended
         // through the final stroke, then withdraw before station handoff.
         static float DriveClock(float t)

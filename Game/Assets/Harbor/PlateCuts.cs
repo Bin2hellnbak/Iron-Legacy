@@ -66,8 +66,8 @@ namespace Titanium.Harbor
             {
                 int i=80+side;
                 static float Length(Vertex v) => Abs(v.p.x)-.17f*(v.p.y-1.45f);
-                Cut Sleeve(int j) => new(v=>v.p.z+.035f-.25f*Max(0,Length(v)-.53f),new(j),new(j+1));
-                return new(v=>Length(v)-.742f,
+                Cut Sleeve(int j) => new(v=>FittingHands.Sleeve(v.p),new(j),new(j+1));
+                return new(v=>FittingHands.Wrist(v.p),
                     new(v=>Length(v)-.442f,Sleeve(i),
                         new(v=>Length(v)-.613f,Sleeve(i+2),Sleeve(i+4))),new(i+6));
             }
@@ -138,8 +138,7 @@ namespace Titanium.Harbor
                 vertices.Add(v);
                 return index;
             }
-            float height=glove==86?1.431f:1.418f;
-            var thumb=new Cut(v=>v.p.y-height-.51f*(v.p.z-.11f)+.026f,new(2),new(0));
+            var thumb=new Cut(v=>FittingHands.Thumb(v.p),new(2),new(0));
             var palm=new Cut(v=>FittingHands.Seam(v.p),thumb,new(1));
             for(int i=0;i<indices.Count;i+=3)
                 Split(palm,Copy(indices[i]),Copy(indices[i+1]),Copy(indices[i+2]));

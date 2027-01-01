@@ -41,9 +41,12 @@ namespace Titanium.Harbor
         {
             var pose=new Mesh();
             lining.BakeMesh(pose);
-            var points=pose.vertices;
+            var opening=rack.Find("Receiver opening");
+            var surface=opening.GetComponent<MeshRenderer>().enabled?
+                opening.GetComponent<MeshFilter>().sharedMesh:pose;
+            var points=surface.vertices;
             var reach=Vector2.zero;
-            foreach(int index in pose.GetTriangles(0))
+            foreach(int index in surface.GetTriangles(0))
             {
                 var v=points[index];
                 if(v.x<0)reach.x=Mathf.Max(reach.x,-v.x);
@@ -249,6 +252,7 @@ namespace Titanium.Harbor
             int armFrames=0;
             var joining=new System.Collections.Generic.List<Vector3>();
             bool locked=false, chest=false, lifted=false, catches=false;
+            bool chestGuide=false, visorPins=false;
             var mark=TitleArt.Wordmark();
             Expect(mark.width==1494 && mark.height==426,"Iron Legacy title");
             Destroy(mark);
@@ -288,6 +292,19 @@ namespace Titanium.Harbor
                         Expect(lifted,"lift both arms after the chest");
                         armFrames++;
                         if(armFrames==108 || armFrames==109)CheckGloveJoin(rack,armFrames==108,joining);
+                        if(armFrames==88)
+                        {
+                            foreach(int id in new[]{86,94})
+                            {
+                                var carrier=rack.Find("Carrier "+id);
+                                var gate=carrier.Find("Thumb gate");
+                                var gateMesh=gate.GetComponent<MeshFilter>().sharedMesh;
+                                var pts=gateMesh.vertices;
+                                foreach(int i in gateMesh.GetTriangles(0))
+                                    Expect(Mathf.Abs(carrier.localPosition.x+gate.localPosition.x+pts[i].x)<.90f,
+                                        "thumb cradle excludes distal finger armour");
+                            }
+                        }
                         if(armFrames==101 || armFrames==110)
                         {
                             var gap=rack.Find("Receiver opening");
@@ -301,6 +318,21 @@ namespace Titanium.Harbor
                             Expect(Vector2.Distance(reach,CheckHands(rack,lining))<.002f,
                                 "hands hold their length during insertion");
                     }
+                    foreach(Transform support in rack)
+                    {
+                        if(support.name!="Travelling saddle" || !support.gameObject.activeSelf)continue;
+                        var crosshead=support.Find("Crosshead");
+                        if(crosshead.localScale.y<.15f)continue;
+                        if(bay.Seated==36 && crosshead.localPosition.y<1.27f)chestGuide=true;
+                        if(bay.Seated==71)
+                        {
+                            int engaged=0;
+                            foreach(Transform part in support)
+                                if(part.name=="Temple pin" && part.gameObject.activeSelf && part.localScale.y>.04f)
+                                    engaged++;
+                            visorPins|=engaged==2;
+                        }
+                    }
                     catches |= bay.Latched>bay.Seated;
                     if(!locked && bay.Seated==pieces && bay.Latched==pieces)
                     {
@@ -310,6 +342,7 @@ namespace Titanium.Harbor
                     Expect(bay.Indices==(int)suit.Plates.GetIndexCount(0),"complete MK3 shell");
                 }
             }
+            Expect(chestGuide && visorPins,"chest crosshead and paired visor guides");
             Expect(!skin.forceRenderingOff && skin.sharedMesh==suit.Plates,"wearable visible after fitting");
             Expect(Mathf.Abs(padFrames-60*Mk3Gantry.Duration)<=2,"full length fitting on pad");
             Debug.Log("MK3 panels "+pieces+" at "+p.transform.position+" equipped "+suit.Equipped);

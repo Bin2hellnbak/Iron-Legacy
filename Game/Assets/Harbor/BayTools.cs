@@ -203,10 +203,10 @@ namespace Titanium.Harbor
                 for(int j=0;j<2;j++)
                 {
                     int k=i*2+j;
-                    float lockFoot=S(.54f,.96f,time)-S(7*Beat+.76f,8*Beat,time);
+                    float lockFoot=S(.79f,1.12f,time)-S(7*Beat+.76f,8*Beat,time);
                     int end=j*2-1;
                     anchors[k].localPosition=new(.185f*side,-.063f+.109f*lockFoot,
-                        .024f+end*Lerp(.34f,.208f,S(.25f,1,lockFoot)));
+                        end*Lerp(.34f,end<0?.25f:.227f,S(.25f,1,lockFoot)));
                     claws[k].localPosition=new(-side*.082f,(j*2-1)*aperture,0);
                     Vector3 a=j==0?shoulder:elbow, b=j==0?elbow:grip;
                     float length=(b-a).magnitude;
