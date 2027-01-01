@@ -6,6 +6,10 @@ using System.Text;
 using System.Windows.Forms;
 using Titanium.Trial;
 
+[assembly: System.Reflection.AssemblyTitle("Iron Legacy")]
+[assembly: System.Reflection.AssemblyProduct("Iron Legacy")]
+[assembly: System.Reflection.AssemblyCompany("Iron Legacy")]
+
 // Standalone Windows entry point. Use the game's own inventory and verifier.
 // The starter never downloads, replaces or deletes a player.
 internal static class WindowsStarter
@@ -72,7 +76,7 @@ internal static class WindowsStarter
     {
         string install = AppDomain.CurrentDomain.BaseDirectory;
         string updates = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Titanium Man", "Updates");
+            "Iron Legacy", "Updates");
         string player = ResolvePlayer(install, updates, args);
         try
         {
@@ -89,8 +93,8 @@ internal static class WindowsStarter
         }
         catch (Exception)
         {
-            MessageBox.Show("Could not start Titanium Man. Check that the Player folder is next to this launcher.",
-                "Titanium Man", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show("Could not start Iron Legacy. Check that the Player folder is next to this launcher.",
+                "Iron Legacy", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
     }

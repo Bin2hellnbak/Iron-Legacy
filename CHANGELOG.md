@@ -4,33 +4,35 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
-- [Fast forward flight](https://github.com/Bin2hellnbak/Titanium-Man/issues/67) follows the direction you look up or down. Hover and cruise still allow free look.
-- Refined the [MK3 fitting](https://github.com/Bin2hellnbak/Titanium-Man/issues/64) at the thighs and shoulders and smoothed the metal edges behind the paint.
-- [Direct Windows start](https://github.com/Bin2hellnbak/Titanium-Man/issues/66) gives fixed-path installations an optional launcher that checks the selected update before opening a game window.
-- [MK3 fitting](https://github.com/Bin2hellnbak/Titanium-Man/issues/64) now brings in full-size boot cups, leg shells, torso panels, gauntlets and helmet halves with solid edges and lined backs. The clamps close on matched sections.
+- [Iron Legacy on Windows](https://github.com/Bin2hellnbak/Iron-Legacy/issues/73) changes the app, launcher, ZIPs and update channel to match the project name. The game imports existing records, colours, voice files and display preferences on first launch.
 
-- [Ground launch](https://github.com/Bin2hellnbak/Titanium-Man/issues/62) lifts the suit about a metre into a steady hover with one tap of F or B / Circle. Hold climb to keep rising or descend to land.
+- [Fast forward flight](https://github.com/Bin2hellnbak/Iron-Legacy/issues/67) follows the direction you look up or down. Hover and cruise still allow free look.
+- Refined the [MK3 fitting](https://github.com/Bin2hellnbak/Iron-Legacy/issues/64) at the thighs and shoulders and smoothed the metal edges behind the paint.
+- [Direct Windows start](https://github.com/Bin2hellnbak/Iron-Legacy/issues/66) gives fixed-path installations an optional launcher that checks the selected update before opening a game window.
+- [MK3 fitting](https://github.com/Bin2hellnbak/Iron-Legacy/issues/64) now brings in full-size boot cups, leg shells, torso panels, gauntlets and helmet halves with solid edges and lined backs. The clamps close on matched sections.
 
-- [MK3 fitting](https://github.com/Bin2hellnbak/Titanium-Man/issues/57) now takes 40 seconds on the pad. Eleven shots follow the armour to an original guitar and drum score. The pilot relaxes his shoulders, the jacket tucks into the plates and the full head stays visible until the helmet closes. Skip with Space or A / Cross.
+- [Ground launch](https://github.com/Bin2hellnbak/Iron-Legacy/issues/62) lifts the suit about a metre into a steady hover with one tap of F or B / Circle. Hold climb to keep rising or descend to land.
+
+- [MK3 fitting](https://github.com/Bin2hellnbak/Iron-Legacy/issues/57) now takes 40 seconds on the pad. Eleven shots follow the armour to an original guitar and drum score. The pilot relaxes his shoulders, the jacket tucks into the plates and the full head stays visible until the helmet closes. Skip with Space or A / Cross.
 - Windows starts without the Unity splash screen.
 
-- [Iron Legacy](https://github.com/Bin2hellnbak/Titanium-Man/issues/58) is the new title in the menus and bay. The MK3 fitting adds boot clamps, sliding catches, rotary locks and a separate arm lift after the torso closes. Existing saves and shortcuts still use Titanium Man.
+- [Iron Legacy](https://github.com/Bin2hellnbak/Iron-Legacy/issues/58) is the new title in the menus and bay. The MK3 fitting adds boot clamps, sliding catches, rotary locks and a separate arm lift after the torso closes.
 
-- [MK3 gantry](https://github.com/Bin2hellnbak/Titanium-Man/issues/55) opens the warehouse and adds a guided walk to a service platform. Two arms and a crown press fit 72 moving sections in eight stages.
+- [MK3 gantry](https://github.com/Bin2hellnbak/Iron-Legacy/issues/55) opens the warehouse and adds a guided walk to a service platform. Two arms and a crown press fit 72 moving sections in eight stages.
 
 ### Changed
 
-- [Display and flight](https://github.com/Bin2hellnbak/Titanium-Man/issues/53) adds Settings to the title and pause menus. Fullscreen, resolution and VSync are saved on this PC. VSync starts on and Auto uses the monitor resolution in fullscreen.
+- [Display and flight](https://github.com/Bin2hellnbak/Iron-Legacy/issues/53) adds Settings to the title and pause menus. Fullscreen, resolution and VSync are saved on this PC. VSync starts on and Auto uses the monitor resolution in fullscreen.
 - Both hand and boot jets now have white cores, orange glow and warm reflected light. The update check retries slow connections and can be run from Settings.
-- [Flight boost](https://github.com/Bin2hellnbak/Titanium-Man/issues/50) adds a tuck and thrust stroke, stronger turns, a brief camera kick and a wake at speed. Hold forward and sprint in the air to accelerate to 26 m/s.
-- [Flight balance](https://github.com/Bin2hellnbak/Titanium-Man/issues/47) adds small corrections at the shoulders, elbows, wrists and knees in hover. The suit rolls into curved flight and braces as it slows. The jets follow the flat outlets on the open palms and soles.
-- [Ember jet audio](https://github.com/Bin2hellnbak/Titanium-Man/issues/49) follows both palms and boots. A short ignition leads into a quiet hover, builds in volume with flight speed and ends with a pressure release on shutdown or touchdown.
+- [Flight boost](https://github.com/Bin2hellnbak/Iron-Legacy/issues/50) adds a tuck and thrust stroke, stronger turns, a brief camera kick and a wake at speed. Hold forward and sprint in the air to accelerate to 26 m/s.
+- [Flight balance](https://github.com/Bin2hellnbak/Iron-Legacy/issues/47) adds small corrections at the shoulders, elbows, wrists and knees in hover. The suit rolls into curved flight and braces as it slows. The jets follow the flat outlets on the open palms and soles.
+- [Ember jet audio](https://github.com/Bin2hellnbak/Iron-Legacy/issues/49) follows both palms and boots. A short ignition leads into a quiet hover, builds in volume with flight speed and ends with a pressure release on shutdown or touchdown.
 
 ### Added
 
 - Windows packaging checks and a [playtest guide](PLAYTESTING.md) for downloading, reporting bugs and retesting fixes.
 - GitHub task and bug forms plus a pull request checklist.
-- Windows build and release workflows with file patches for compatible stable releases. Hosted Windows export and verification passed on [run 52882745174](https://github.com/Bin2hellnbak/Titanium-Man/actions/runs/52882745174).
+- Windows build and release workflows with file patches for compatible stable releases. Hosted Windows export and verification passed on [run 52882745174](https://github.com/Bin2hellnbak/Iron-Legacy/actions/runs/52882745174).
 - Shared development rules for Codex and Claude, with a task board and handover to coordinate ownership across branches (TM-001).
 - A project setup guide, game design questions and a roadmap for the first decisions (TM-001).
 - Git exclusions for common local environment files and private keys.
@@ -39,18 +41,18 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 - Each day lasts eight minutes of active play. Sunset brings out the stars, moonlight and quay lamps. The eye lenses, chest ring, palm lights and boot ports brighten at night with soft blue bloom.
 
-- [Powered flight](https://github.com/Bin2hellnbak/Titanium-Man/issues/45) opens the hands and aligns the palms with the boot soles. Four blue exhaust plumes brighten under thrust and light the nearby armour. The suit keeps its existing controls and momentum.
+- [Powered flight](https://github.com/Bin2hellnbak/Iron-Legacy/issues/45) opens the hands and aligns the palms with the boot soles. Four blue exhaust plumes brighten under thrust and light the nearby armour. The suit keeps its existing controls and momentum.
 
 ## v0.1.8 · 31 December 2026
 
 - Powered flight transitions from upright lift to forward cruise. The suit banks through turns, the view widens with speed, and jets follow the palms and boots (TM-015).
 
-- [Helmet exterior](https://github.com/Bin2hellnbak/Titanium-Man/issues/43) restores the earlier eye light, gold reflections, temple and chin finish. The raised liner and projection remain inside the plate.
+- [Helmet exterior](https://github.com/Bin2hellnbak/Iron-Legacy/issues/43) restores the earlier eye light, gold reflections, temple and chin finish. The raised liner and projection remain inside the plate.
 
-- [Quieter joint drives and visor scan](https://github.com/Bin2hellnbak/Titanium-Man/issues/41) replace the noisy servo layer with deeper motors. A body thump accompanies a hard unprotected fall. The refined faceplate and visor include periodic terrain sweeps. The left silhouette shows the weakest area inside the powered mask. Both views use the same physically detailed plate lining. The on-foot health gauge follows the supplied HUD icon and fills from its flat tip to its upper edges.
-- [Movement and damage](https://github.com/Bin2hellnbak/Titanium-Man/issues/39) widen the stride, add spatial motors to moving joints and carry speed into the ragdoll. The heart fills vertically. Every damaging fall plays a reaction. Hard suit landings rumble the camera, sound heavier and damage specific parts on the integrity display.
-- [High falls](https://github.com/Bin2hellnbak/Titanium-Man/issues/37) blend into freefall. Armour braces for impact with a low metallic strike and dust. Without armour, hard landings cost health and trigger a physical collapse. The player can supply local voice reactions.
-- First-person suit preview ([TM-017](https://github.com/Bin2hellnbak/Titanium-Man/issues/35)). The faceplate drops over the view, light spreads from the eye slots and the display moves into place. A power gauge joins heading, speed, height above the quay and movement mode. Opening the mask or switching the HUD off with F2 or D-pad down breaks the image into static and reveals the rigged lining.
+- [Quieter joint drives and visor scan](https://github.com/Bin2hellnbak/Iron-Legacy/issues/41) replace the noisy servo layer with deeper motors. A body thump accompanies a hard unprotected fall. The refined faceplate and visor include periodic terrain sweeps. The left silhouette shows the weakest area inside the powered mask. Both views use the same physically detailed plate lining. The on-foot health gauge follows the supplied HUD icon and fills from its flat tip to its upper edges.
+- [Movement and damage](https://github.com/Bin2hellnbak/Iron-Legacy/issues/39) widen the stride, add spatial motors to moving joints and carry speed into the ragdoll. The heart fills vertically. Every damaging fall plays a reaction. Hard suit landings rumble the camera, sound heavier and damage specific parts on the integrity display.
+- [High falls](https://github.com/Bin2hellnbak/Iron-Legacy/issues/37) blend into freefall. Armour braces for impact with a low metallic strike and dust. Without armour, hard landings cost health and trigger a physical collapse. The player can supply local voice reactions.
+- First-person suit preview ([TM-017](https://github.com/Bin2hellnbak/Iron-Legacy/issues/35)). The faceplate drops over the view, light spreads from the eye slots and the display moves into place. A power gauge joins heading, speed, height above the quay and movement mode. Opening the mask or switching the HUD off with F2 or D-pad down breaks the image into static and reveals the rigged lining.
 
 ## v0.1.7 · 31 December 2026
 
@@ -64,13 +66,13 @@ The eyes now glance around, settle on a direction and look into turns. The irise
 
 *Windows preview from the harbour. Each row shows three poses from the new eye animation.*
 
-Try it in street clothes or equip the suit with **T** or **X / Square**, raise the faceplate with **H** or **RB / R1** and pause in third person. The eyes keep moving in the portrait. [Windows download](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.7) · [Feedback](https://github.com/Bin2hellnbak/Titanium-Man/issues/32)
+Try it in street clothes or equip the suit with **T** or **X / Square**, raise the faceplate with **H** or **RB / R1** and pause in third person. The eyes keep moving in the portrait. [Windows download](https://github.com/Bin2hellnbak/Iron-Legacy/releases/tag/v0.1.7) · [Feedback](https://github.com/Bin2hellnbak/Iron-Legacy/issues/32)
 
 ## v0.1.6 · 30 December 2026
 
 - Centred the chin, shortened faceplate travel and detailed the lining, eye surrounds, side discs and chest light. Refined the mesh at bending joints.
 - Reduced sliding during stops, sharp turns and reversals in both outfits.
-- Included [suit flight](https://github.com/Bin2hellnbak/Titanium-Man/pull/27) and the [clickable title update banner](https://github.com/Bin2hellnbak/Titanium-Man/pull/28). Hold climb as you engage flight.
+- Included [suit flight](https://github.com/Bin2hellnbak/Iron-Legacy/pull/27) and the [clickable title update banner](https://github.com/Bin2hellnbak/Iron-Legacy/pull/28). Hold climb as you engage flight.
 
 ## v0.1.5 · 30 December 2026
 
@@ -106,7 +108,7 @@ Try it in street clothes or equip the suit with **T** or **X / Square**, raise t
 - North Quay is the default 3D movement prototype. Walk, run and jump in first or third person with keyboard and mouse or gamepad. The original trial remains available with `-tmTrial`.
 - Added a skinned character, procedural movement and a pause menu. Separated the sleeves from the jacket after a playtester spotted stretching.
 
-## [Windows Playtest 1](https://github.com/Bin2hellnbak/Titanium-Man/releases/tag/v0.1.0-playtest.1) · 30 December 2026
+## [Windows Playtest 1](https://github.com/Bin2hellnbak/Iron-Legacy/releases/tag/v0.1.0-playtest.1) · 30 December 2026
 
 - Published the standalone Windows x64 checkpoint trial as a prerelease. Build `local-2e8c2c4f4934` includes keyboard and mouse controls, a timer, restart and a persistent local best time.
 - The game checks for newer stable releases at launch. Offline play remains available.

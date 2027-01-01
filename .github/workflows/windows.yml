@@ -44,11 +44,11 @@ jobs:
           projectPath: Game
           targetPlatform: StandaloneWindows64
           customImage: unityci/editor:ubuntu-6000.7.1f1-windows-mono-4.0.0
-          buildMethod: Titanium.WindowsBuild.Build
+          buildMethod: IronLegacy.WindowsBuild.Build
           versioning: None
       - name: Transfer unverified files to the Windows test job
         run: |
-          test -s Game/Builds/Windows/TitaniumMan.exe
+          test -s Game/Builds/Windows/IronLegacy.exe
           tar -cf "$RUNNER_TEMP/internal.tar" -C Game/Builds/Windows .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -82,7 +82,7 @@ jobs:
       - name: Publish only the tested ZIP
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: artifacts/TitaniumMan-Win64-*.zip
+          path: artifacts/IronLegacy-Win64-*.zip
           archive: false
           if-no-files-found: error
           retention-days: 14

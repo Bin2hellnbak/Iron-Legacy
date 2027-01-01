@@ -6,12 +6,12 @@ param(
     [string]$PreviousZip
 )
 $ErrorActionPreference='Stop'
-$work=Join-Path ([IO.Path]::GetTempPath()) ('TitaniumUpdateCheck-' + [guid]::NewGuid().ToString('N'))
+$work=Join-Path ([IO.Path]::GetTempPath()) ('IronLegacyUpdateCheck-' + [guid]::NewGuid().ToString('N'))
 $old=Join-Path $work 'old'
 $full=Join-Path $work 'full'
 $patched=Join-Path $work 'patched'
-$info=Get-Content -Raw -LiteralPath (Join-Path $ReleaseDir 'update.json') | ConvertFrom-Json
-$inventory=Join-Path $ReleaseDir 'inventory.json'
+$info=Get-Content -Raw -LiteralPath (Join-Path $ReleaseDir 'iron-legacy.json') | ConvertFrom-Json
+$inventory=Join-Path $ReleaseDir 'iron-legacy-inventory.json'
 if ((Get-FileHash -LiteralPath $inventory).Hash -ne $info.inventoryHash) {throw 'Invalid inventory digest'}
 Add-Type -Path (Join-Path $PSScriptRoot '../Game/Assets/Trial/WindowsUpdate.cs')
 $data=Get-Content -LiteralPath $inventory -Raw | ConvertFrom-Json -AsHashtable
@@ -58,6 +58,6 @@ if ($info.patchFrom -and $PreviousZip) {
 }
 $resolved=(Resolve-Path -LiteralPath $work).Path
 if ([IO.Path]::GetDirectoryName($resolved) -eq [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath()) -and
-    [IO.Path]::GetFileName($resolved) -match '^TitaniumUpdateCheck-[a-f0-9]{32}$' -and $resolved -eq $work) {
+    [IO.Path]::GetFileName($resolved) -match '^IronLegacyUpdateCheck-[a-f0-9]{32}$' -and $resolved -eq $work) {
     Remove-Item -LiteralPath $resolved -Recurse -Force
 }

@@ -1,4 +1,4 @@
-Shader "Titanium/VisorGlass"
+Shader "Iron Legacy/VisorGlass"
 {
     Properties
     {

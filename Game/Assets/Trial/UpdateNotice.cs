@@ -11,9 +11,9 @@ namespace Titanium.Trial
     // Startup fetches only a small manifest. Installation always requires player input.
     public sealed class UpdateNotice
     {
-        const string Releases = "https://github.com/Bin2hellnbak/Titanium-Man/releases";
+        const string Releases = "https://github.com/Bin2hellnbak/Iron-Legacy/releases";
         static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Titanium Man", "Updates");
+            "Iron Legacy", "Updates");
         static string Receipt => Path.Combine(Root,"selected.txt");
         const string Catalog = "inventory.json";
         const string Game = "Game";
@@ -45,7 +45,7 @@ namespace Titanium.Trial
             if (latest == null || latest.sourceTime <= 0 ||
                 !Regex.IsMatch(latest.commit ?? "", @"\A[0-9a-f]{40}\z") ||
                 !Regex.IsMatch(latest.version ?? "", @"\Av[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\z") ||
-                !Regex.IsMatch(latest.fullName ?? "", @"\ATitaniumMan-Win64-[a-zA-Z0-9._-]{1,64}\.zip\z") ||
+                !Regex.IsMatch(latest.fullName ?? "", @"\AIronLegacy-Win64-[a-zA-Z0-9._-]{1,64}\.zip\z") ||
                 !ValidHash(latest.inventoryHash) || !ValidHash(latest.fullHash)) return null;
             return latest;
         }
@@ -65,7 +65,17 @@ namespace Titanium.Trial
         }
 
         // Opening an old shortcut should return to the version the player selected.
-        // An explicit -tmStay or -tmTrial bypasses forwarding for rollback and testing.
+        // The old launcher adds -tmStay after resolving its own cache. The migration
+        // build still has to check the new cache on subsequent launches.
+        static bool LegacyInstall()
+        {
+            string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Titanium Man", "Updates") + Path.DirectorySeparatorChar;
+            string data = Path.GetFullPath(Application.dataPath);
+            return Path.GetFileName(data).Equals("TitaniumMan_Data", StringComparison.OrdinalIgnoreCase) &&
+                data.StartsWith(root, StringComparison.OrdinalIgnoreCase);
+        }
+
         public async void Check(string[] lines)
         {
             if (lines.Length < 3 || !lines[1].StartsWith("Commit ") ||
@@ -74,7 +84,7 @@ namespace Titanium.Trial
             localId = lines[0];
             localCommit = lines[1].Substring(7);
             localTime = time;
-            if (!Array.Exists(Environment.GetCommandLineArgs(), a => a == "-tmStay" || a == "-tmTrial") &&
+            if (!Array.Exists(Environment.GetCommandLineArgs(), a => (a == "-tmStay" && !LegacyInstall()) || a == "-tmTrial") &&
                 File.Exists(Receipt))
             {
                 try
@@ -107,7 +117,7 @@ namespace Titanium.Trial
                 for (int attempt=0;attempt<2;attempt++)
                 {
                     Status=attempt==0 ? "Contacting GitHub…" : "Connection interrupted. Retrying…";
-                    using var request = UnityWebRequest.Get(Releases + "/latest/download/update.json");
+                    using var request = UnityWebRequest.Get(Releases + "/latest/download/iron-legacy.json");
                     request.timeout = 30;
                     request.SetRequestHeader("Cache-Control","no-cache");
                     var op = request.SendWebRequest();
@@ -115,6 +125,12 @@ namespace Titanium.Trial
                     {
                         if (request.downloadedBytes > 1024) { request.Abort(); break; }
                         await Task.Yield();
+                    }
+                    // A main-branch build can precede the first renamed release.
+                    if (request.responseCode == 404)
+                    {
+                        Status="No Iron Legacy update published yet.";
+                        return;
                     }
                     if (request.result!=UnityWebRequest.Result.Success || request.downloadedBytes>1024) continue;
                     string json = request.downloadHandler.text;
@@ -195,7 +211,7 @@ namespace Titanium.Trial
                 else
                 {
                     Directory.CreateDirectory(work);
-                    await Download(Catalog,Path.Combine(work,Catalog),4*1024*1024,"Checking update");
+                    await Download("iron-legacy-inventory.json",Path.Combine(work,Catalog),4*1024*1024,"Checking update");
                     var files = Load(work,offer.inventoryHash);
                     if (files.sourceTime != offer.sourceTime) throw new InvalidDataException();
                     bool patch = HasPatch(offer,localId);

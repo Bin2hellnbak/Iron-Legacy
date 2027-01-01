@@ -1,4 +1,4 @@
-Shader "Titanium/Ridge" {
+Shader "Iron Legacy/Ridge" {
 Properties { _MainTex ("Rock",2D) = "white" {} }
 SubShader {
  Tags { "Queue"="Geometry" "RenderPipeline"="UniversalPipeline" }

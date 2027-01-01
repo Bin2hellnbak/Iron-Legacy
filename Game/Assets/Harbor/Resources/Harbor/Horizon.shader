@@ -1,4 +1,4 @@
-Shader "Titanium/Horizon" {
+Shader "Iron Legacy/Horizon" {
 Properties { _MainTex ("Panorama",2D) = "white" {} }
 SubShader {
 Tags { "Queue"="Background" "RenderType"="Background" "PreviewType"="Skybox" }

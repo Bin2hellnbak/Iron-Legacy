@@ -1,4 +1,4 @@
-Shader "Titanium/Armour" {
+Shader "Iron Legacy/Armour" {
 Properties {
     _Plate ("Panel mask", 2D) = "white" {}
     _Relief ("Tangent normal", 2D) = "bump" {}

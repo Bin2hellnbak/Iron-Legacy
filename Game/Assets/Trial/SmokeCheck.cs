@@ -19,6 +19,30 @@ namespace Titanium.Trial
             if (type is LogType.Error or LogType.Exception or LogType.Assert) failed = true;
         }
 
+        static void CheckMigration()
+        {
+            string root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))).FullName;
+            try
+            {
+                string source = Directory.CreateDirectory(Path.Combine(root, "old")).FullName;
+                string target = Directory.CreateDirectory(Path.Combine(root, "new")).FullName;
+                Directory.CreateDirectory(Path.Combine(source, "Voice"));
+                File.WriteAllText(Path.Combine(source, "Voice", "pain1.wav"), "voice");
+                File.WriteAllText(Path.Combine(source, "trial-v1.txt"), "12");
+                File.WriteAllText(Path.Combine(source, "armour.txt"), "blue");
+                File.WriteAllText(Path.Combine(target, "armour.txt"), "red");
+                File.WriteAllText(Path.Combine(source, "unrelated"), "skip");
+                LegacyProfile.CopyMissing(source, target);
+                LegacyProfile.CopyMissing(source, target);
+                Require(File.ReadAllText(Path.Combine(target, "Voice", "pain1.wav")) == "voice" &&
+                    File.ReadAllText(Path.Combine(target, "trial-v1.txt")) == "12" &&
+                    File.ReadAllText(Path.Combine(target, "armour.txt")) == "red" &&
+                    File.ReadAllText(Path.Combine(source, "armour.txt")) == "blue" &&
+                    !File.Exists(Path.Combine(target, "unrelated")), "profile migration");
+            }
+            finally { Directory.Delete(root, true); }
+        }
+
         IEnumerator Start()
         {
             yield return null;
@@ -41,6 +65,8 @@ namespace Titanium.Trial
             InputSystem.RemoveDevice(keyboard);
             try
             {
+                Require(Application.productName == "Iron Legacy" && Application.companyName == "Iron Legacy", "player identity");
+                CheckMigration();
                 Require(moved && paused && run.State == Phase.Ready, $"keyboard input (move {moved}, pause {paused}, reset {run.State})");
                 Require(run.State == Phase.Ready && player.BuildId != "development", "build and startup");
                 CheckUpdates();
@@ -79,10 +105,10 @@ namespace Titanium.Trial
             const string sha = "0123456789abcdef0123456789abcdef01234567";
             string hash = new string('A',64);
             string json = "{\"version\":\"v1.2.3\",\"commit\":\"" + sha + "\",\"sourceTime\":12,\"patchFrom\":\"old\"," +
-                "\"fullName\":\"TitaniumMan-Win64-v1.2.3.zip\",\"fullHash\":\"" + hash +
+                "\"fullName\":\"IronLegacy-Win64-v1.2.3.zip\",\"fullHash\":\"" + hash +
                 "\",\"patchHash\":\"" + hash + "\",\"inventoryHash\":\"" + hash + "\"}";
             Require(UpdateNotice.Message(json.Replace(hash,""), "old","other", 11) == null, "missing hashes");
-            Require(UpdateNotice.Message(json.Replace("TitaniumMan-Win64-","../"), "old","other", 11) == null, "bad asset path");
+            Require(UpdateNotice.Message(json.Replace("IronLegacy-Win64-","../"), "old","other", 11) == null, "bad asset path");
             Require(UpdateNotice.Message(json, "old", "other", 11)?.Contains("small patch") == true, "patch notice");
             Require(UpdateNotice.Message(json, "older", "other", 11)?.Contains("full game") == true, "full update");
             Require(UpdateNotice.Message(json, "old", sha, 10) == null, "identical commit");
