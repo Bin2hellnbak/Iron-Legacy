@@ -356,7 +356,9 @@ namespace Titanium.Harbor
             if(covered) return;
             tailoring.Tuck(skin,time,lift);
             opening.Sample(time-5*BayTools.Beat);
-            if(time-6*BayTools.Beat>=.92f)
+            // The fringe is still visible after the side plates latch.
+            // Retire it only when the visor hides the entire opening.
+            if(Seated==parts.Count)
             {
                 // Keep the live skin and its buffers across the helmet lock.
                 covered=true;

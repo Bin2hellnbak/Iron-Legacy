@@ -256,7 +256,7 @@ namespace Titanium.Harbor
             var returned=new System.Collections.Generic.HashSet<Transform>();
             var joining=new System.Collections.Generic.List<Vector3>();
             bool locked=false, chest=false, lifted=false, catches=false;
-            bool chestGuide=false, visorPins=false, faceChecked=false;
+            bool chestGuide=false, visorPins=false, faceChecked=false, fringeChecked=false;
             var mark=TitleArt.Wordmark();
             Expect(mark.width==1494 && mark.height==426,"Iron Legacy title");
             Destroy(mark);
@@ -283,7 +283,13 @@ namespace Titanium.Harbor
                         "preloaded wearable renderer");
                     Expect(lining.sharedMesh==fittingSkin && fittingSkin.GetIndexCount(0)>0,
                         "continuous pilot renderer through helmet lock");
-                    if(bay.Seated>=71)
+                    if(bay.Seated==bay.Count-1)
+                    {
+                        Expect(fittingSkin.GetIndexCount(0)>suit.Plates.GetIndexCount(1),
+                            "retain hair and ears while the visor is open");
+                        fringeChecked=true;
+                    }
+                    if(bay.Seated==bay.Count)
                     {
                         Expect(fittingSkin.GetIndexCount(0)==suit.Plates.GetIndexCount(1),"original face behind visor");
                         if(!faceChecked)
@@ -375,6 +381,7 @@ namespace Titanium.Harbor
             }
             Expect(travel.Count==72 && racks.Count==25 && returned.Count==racks.Count,
                 "all magazine slides deliver and retract");
+            Expect(fringeChecked && faceChecked,"full head to retained face behind the seated visor");
             Expect(chestGuide && visorPins,"chest crosshead and paired visor guides");
             Expect(!skin.forceRenderingOff && skin.sharedMesh==suit.Plates,"wearable visible after fitting");
             Expect(Mathf.Abs(padFrames-60*Mk3Gantry.Duration)<=2,"full length fitting on pad");
