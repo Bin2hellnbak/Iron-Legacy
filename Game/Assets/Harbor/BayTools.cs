@@ -195,6 +195,10 @@ namespace Titanium.Harbor
                 Vector3 shoulder=new(side*1.78f,h+.5f,-.59f);
                 Vector3 grip=new(side*Lerp(1.66f,reach,travel),h+.12f*(1-travel),
                     Lerp(-.28f,depth,travel));
+                // The belt holder passes in front of the waiting hand.
+                // Keep it there until the wrist has cleared the fingers.
+                if(cycle==3 && side>0)
+                    grip.z=Lerp(-.28f,depth+.145f,S(.01f,.36f,t)*(1-S(.97f,1.12f,t)));
                 var elbow=(shoulder+grip)*.5f+new Vector3(side*(.48f-.31f*travel),.57f,-.22f);
                 bases[i].localPosition=shoulder;
                 joints[i].localPosition=elbow;

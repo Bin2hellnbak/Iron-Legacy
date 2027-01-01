@@ -68,7 +68,8 @@ namespace Titanium.Harbor
                 if(group==1)
                 {
                     float gap=1-Ease(.53f,.785f,t);
-                    foot=new(side*(.168f+1.38f*slide),.204f+.13f*slide+.048f*wave,
+                    // Carry both greaves from the outside of the calf.
+                    foot=new(side*(.323f+1.38f*slide),.204f+.13f*slide+.048f*wave,
                         -.036f+sign*(.173f+.29f*slide+.134f*gap+.043f*wave));
                 }
                 else if(group==7)
@@ -78,7 +79,7 @@ namespace Titanium.Harbor
                 else
                 {
                     float span=group==4?.169f:.118f;
-                    float stand=group==4?.252f:.215f;
+                    float stand=group==4?.252f:side>0?.382f:.215f;
                     foot=new(sign*span+side*1.43f*slide,(group==4?1.236f:.916f)+.12f*slide+.048f*wave,
                         side*(stand+.52f*slide+.251f*TorsoGap(side,t)+.28f*wave));
                 }
