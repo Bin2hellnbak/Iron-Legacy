@@ -16,7 +16,7 @@ namespace Titanium.Harbor
 
         public Yard()
         {
-            root = new GameObject("North quay").transform;
+            root = new GameObject("The City").transform;
             box = Source(PrimitiveType.Cube);
             post = Source(PrimitiveType.Cylinder);
             Section("Foundation");
@@ -46,11 +46,44 @@ namespace Titanium.Harbor
             return mat;
         }
 
+        // Project construction materials in metres after batching. In particular,
+        // one road or island must not stretch a single concrete tile end to end.
+        readonly Dictionary<Material,float> repeats=new();
+
+        public Material Tiled(string hex,float metres,string texture="Slab",float sheen=.28f,float metal=0)
+        {
+            var m=new Material(Finish(hex,texture,sheen,metal));
+            repeats.Add(m,1/metres);
+            return m;
+        }
+
+        static void Project(Mesh mesh,float scale)
+        {
+            var p=mesh.vertices;
+            var n=mesh.normals;
+            var t=mesh.tangents;
+            var uv=new Vector2[p.Length];
+            for(int i=0;i<p.Length;i++)
+            {
+                Vector3 u=((Vector3)t[i]).normalized;
+                Vector3 v=Vector3.Cross(n[i],u)*t[i].w;
+                uv[i]=new Vector2(Vector3.Dot(p[i],u),Vector3.Dot(p[i],v))*scale;
+            }
+            mesh.uv=uv;
+        }
+
         public void Section(string title)
         {
             Flush();
             section = new GameObject(title).transform;
             section.SetParent(root,false);
+        }
+
+        readonly List<Mesh> temporary=new();
+        public void Batch(Mesh mesh,Material material)
+        {
+            Piece(mesh,material,Vector3.zero,Quaternion.identity,Vector3.one);
+            temporary.Add(mesh);
         }
 
         public void Flush()
@@ -59,9 +92,12 @@ namespace Titanium.Harbor
             {
                 var mesh=new Mesh {indexFormat=IndexFormat.UInt32, name=material.name};
                 mesh.CombineMeshes(items.ToArray(),true,true);
+                if(repeats.TryGetValue(material,out float scale)) Project(mesh,scale);
                 Draw(mesh,material);
             }
             groups.Clear();
+            foreach(var source in temporary)Object.Destroy(source);
+            temporary.Clear();
         }
 
         public MeshRenderer Draw(Mesh mesh, Material material)

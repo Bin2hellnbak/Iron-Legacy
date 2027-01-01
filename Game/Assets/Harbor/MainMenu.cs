@@ -196,7 +196,7 @@ namespace Titanium.Harbor
             GUI.DrawTexture(new Rect(0,0,w,h),fade);
             float x=w*.073f, y=(h-720)*.5f;
             bool pad=player.UsingPad;
-            Text(x,43,"N O R T H    Q U A Y      /      0 7",14,gold,true);
+            Text(x,43,"T H E    C I T Y      /      0 7",14,gold,true);
             if (Controls) Guide(x,y+106);
             else
             {

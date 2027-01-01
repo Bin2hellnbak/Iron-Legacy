@@ -32,7 +32,7 @@ namespace Titanium.Harbor
             map.Deck();
             map.Freight();
             map.Crane();
-            var city=new CoastalCity(map.y,map.glass);
+            var city=new CoastalCity(map.y);
             city.Build();
             map.y.Flush();
             Physics.SyncTransforms();
