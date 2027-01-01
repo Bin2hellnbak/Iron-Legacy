@@ -2,6 +2,8 @@
 
 ## Start here
 
+[TM-036 · Sleeve repair](https://github.com/Bin2hellnbak/Iron-Legacy/issues/70) · Bin2hellnbak, `fix/tm-036-arm-continuity`. The v0.1.17 shoulder adjustment caught the free sleeve and squeezed it as the chest closed. Keep the 16 mm lift confined to the inner jacket seam. Check sleeve volume separately from metal contact. `HarborCheck` compares four sections of each posed upper arm with and without Rim 4 at six points in the lift. Retest both Q options after editing the fitting mesh.
+
 [TM-036 · Gantry contact](https://github.com/Bin2hellnbak/Iron-Legacy/issues/70) · Bin2hellnbak, `fix/tm-036-glove-entry` · [PR #72](https://github.com/Bin2hellnbak/Iron-Legacy/pull/72). Keep the fitted pilot on the same skeleton as the live skin. The temporary openings require the stationary brace. `LowerWindow` and `HandWindow` interpolate visible material at the moving rims. The boot plane is sloped, so both Y and Z travel affect clearance. Retest the front knee and rear heel when changing the cuts. Keep TM-038's separate armholes. The soft seam correction only applies on the disposable fitting mesh.
 
 The warehouse uses 25 slides and 72 carriers. Its gauntlets present three moving pieces, then switch to each whole glove at matching exterior positions. Keep the chest beam below the light and both visor pins outside the face. The airborne route uses independent carriers without warehouse fixtures. Its final docking stroke controls clothing coverage. Keep the Q choice, rooftop delivery, jet direction and fall braking when editing either path.
