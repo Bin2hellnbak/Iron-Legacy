@@ -141,6 +141,7 @@ namespace Titanium.Harbor
             Text(new(x,y+653,width,32),player.UsingPad ?
                 "D-pad   Select / change       A   Confirm       B   Back" :
                 "↑ ↓   Select      ← →   Change      Enter   Confirm      Esc   Back",15,Soft);
+            player.Assistant.Settings(w,h);
             if (clicked>=0) Change(clicked,direction);
         }
     }

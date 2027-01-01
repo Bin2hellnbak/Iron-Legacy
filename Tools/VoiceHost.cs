@@ -1,0 +1,107 @@
+using System;
+using System.Linq;
+using System.Speech.Recognition;
+using System.Text;
+
+// The game owns stdin. No open port, saved recordings or transcript files.
+static class VoiceHost
+{
+    static SpeechRecognitionEngine engine;
+    static volatile string capture;
+    static readonly System.Threading.ManualResetEvent stopped = new System.Threading.ManualResetEvent(true);
+    static readonly object gate = new object();
+
+    internal static void Send(string line)
+    {
+        lock (gate) Console.WriteLine(line.Replace('\n',' ').Replace('\r',' '));
+    }
+
+    static SpeechRecognitionEngine Create()
+    {
+        var installed = SpeechRecognitionEngine.InstalledRecognizers()
+            .First(r => r.Culture.TwoLetterISOLanguageName == "en");
+        var recognizer = new SpeechRecognitionEngine(installed);
+        var commands = new Choices("stop", "cancel", "land", "take off", "hover", "suit up",
+            "open visor", "close visor", "mark here", "set waypoint", "clear waypoint",
+            "status", "help", "where am I", "how high am I", "how fast am I");
+        var route = new GrammarBuilder { Culture = installed.Culture };
+        route.Append(new Choices("fly me to", "fly to", "take me to", "mark", "set a waypoint to"));
+        route.Append(new Choices("the nearest player", "the nearest pad", "the waypoint", "my waypoint",
+            "home", "spawn", "the gantry", "the marina", "meridian", "tideway", "pad one",
+            "pad two", "pad three", "pad four"));
+        commands.Add(route);
+        var grammar = new GrammarBuilder { Culture = installed.Culture };
+        grammar.Append("Jarvis", 0, 1);
+        grammar.Append(commands);
+        recognizer.LoadGrammar(new Grammar(grammar));
+        recognizer.LoadGrammar(new DictationGrammar());
+        recognizer.SpeechRecognized += (sender, e) => {
+            string id = capture;
+            if (id != null && e.Result.Confidence >= .53f)
+                Send("heard " + id + " " + e.Result.Text);
+        };
+        recognizer.RecognizeCompleted += (sender, e) => {
+            stopped.Set();
+            if (e.Error != null && capture != null) Send("error Check your microphone and Windows speech settings.");
+        };
+        return recognizer;
+    }
+
+    static void Stop(bool finish)
+    {
+        if (!finish) capture = null;
+        if (engine == null) return;
+        if (finish) engine.RecognizeAsyncStop();
+        else engine.RecognizeAsyncCancel();
+        if (!stopped.WaitOne(1800)) throw new TimeoutException();
+        engine.SetInputToNull();
+        capture = null;
+    }
+
+    static int Main(string[] args)
+    {
+        Console.InputEncoding = Console.OutputEncoding = new UTF8Encoding(false);
+        if (args.Length == 1 && args[0] == "--test")
+        {
+            using (var check = Create())
+            {
+                var result = check.EmulateRecognize("Jarvis fly me to the nearest player");
+                if (result == null) return 1;
+                Send(result.Text);
+                return 0;
+            }
+        }
+        string line;
+        while ((line = Console.ReadLine()) != null)
+        {
+            if (line == "install" || line.StartsWith("ask "))
+            {
+                LocalAnswers.Start(line);
+                continue;
+            }
+            try
+            {
+                if (line.StartsWith("listen "))
+                {
+                    if (engine == null) engine = Create();
+                    engine.SetInputToDefaultAudioDevice();
+                    capture = line.Substring(7);
+                    stopped.Reset();
+                    engine.RecognizeAsync(RecognizeMode.Multiple);
+                    Send("ready " + capture);
+                }
+                else if (line == "finish" || line == "mute") Stop(line == "finish");
+            }
+            catch
+            {
+                capture = null;
+                if (engine != null) engine.Dispose();
+                engine = null;
+                Send("error Check Windows microphone access and install English speech.");
+            }
+        }
+        LocalAnswers.Close();
+        if (engine != null) engine.Dispose();
+        return 0;
+    }
+}

@@ -20,6 +20,7 @@ namespace Titanium.Harbor
         internal CrewSession Crew { get; private set; }
         internal float Bank => flightBank;
         internal Mk3Gantry Gantry { get; private set; }
+        internal Copilot Assistant { get; private set; }
         internal AirFit Delivery { get; private set; }
         internal bool Choosing { get; private set; }
         internal bool CanWalk { get; private set; }
@@ -94,6 +95,8 @@ namespace Titanium.Harbor
             Title=new MainMenu(this,menu);
             Gantry=new Mk3Gantry(this);
             Delivery=new AirFit(this);
+            Assistant=gameObject.AddComponent<Copilot>();
+            Assistant.Init(this);
             Respawn();
             Title.Show();
             thrusters = gameObject.AddComponent<ThrusterAudio>();
@@ -109,6 +112,7 @@ namespace Titanium.Harbor
 
         public void Respawn()
         {
+            Assistant.Guide.Clear();
             Choosing=false;
             Delivery?.Cancel();
             Gantry?.Cancel();
@@ -154,11 +158,13 @@ namespace Titanium.Harbor
         void OnDisable()
         {
             if (Testing) return;
+            Assistant?.Suspend();
             cursor.Sync(false);
         }
 
         public void Pause(bool value)
         {
+            if (value) Assistant?.Suspend();
             Paused = value;
             Gantry?.Pause(value);
             Delivery?.Pause(value);
@@ -184,6 +190,7 @@ namespace Titanium.Harbor
         public void ChangeOutfit()
         {
             if (Falls.Locked) return;
+            Assistant.Guide.Cancel();
             sound?.StopServo();
             if (Delivery.Active) { Delivery.Cancel(); return; }
             if (Gantry.Active) { Gantry.Cancel(); return; }
@@ -328,6 +335,7 @@ namespace Titanium.Harbor
             if (pad == null) { sprinting = false; UsingPad = false; }
             if (Settings.Visible) { Settings.Navigate(kb,pad); return; }
             if (Title.Visible) { Title.Navigate(kb,pad); return; }
+            if (Assistant.InputBox(kb)) return;
             if (FittingMenu(kb,pad)) return;
             if (kb?.escapeKey.wasPressedThisFrame == true || pad?.startButton.wasPressedThisFrame == true)
             {
@@ -365,7 +373,7 @@ namespace Titanium.Harbor
                 (kb?.f2Key.wasPressedThisFrame == true || pad?.dpad.down.wasPressedThisFrame == true))
                 menu.Helmet.Toggle();
             if (kb?.vKey.wasPressedThisFrame == true || pad?.buttonNorth.wasPressedThisFrame == true) ToggleView();
-            if (kb?.fKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true) ToggleFlight();
+            if (kb?.fKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true) { Assistant.Guide.Cancel(); ToggleFlight(); }
             if (kb?.rKey.wasPressedThisFrame == true || pad?.selectButton.wasPressedThisFrame == true)
             { Respawn(); return; }
             if (kb?.f1Key.wasPressedThisFrame == true || pad?.dpad.up.wasPressedThisFrame == true) menu.Hints(true);
@@ -386,6 +394,14 @@ namespace Titanium.Harbor
             bool jump = kb?.spaceKey.wasPressedThisFrame == true || pad?.buttonSouth.wasPressedThisFrame == true;
             bool thrust = kb?.spaceKey.isPressed == true || pad?.buttonSouth.isPressed == true;
             bool descend = kb?.leftCtrlKey.isPressed == true || pad?.leftTrigger.isPressed == true;
+            if(keys!=Vector2.zero || left!=Vector2.zero || thrust || descend || fast) Assistant.Guide.Cancel();
+            Assistant.Guide.Plan(dt);
+            if(Assistant.Guide.Active && Assistant.Guide.Desired.sqrMagnitude>4 && look.sqrMagnitude<.01f)
+            {
+                var course=Assistant.Guide.Desired;
+                if(course.x*course.x+course.z*course.z>1)
+                    Yaw=Mathf.MoveTowardsAngle(Yaw,Mathf.Atan2(course.x,course.z)*Mathf.Rad2Deg,100*dt);
+            }
             Simulate(Vector2.ClampMagnitude(keys + left, 1), fast, jump, dt, thrust, descend);
         }
 
@@ -515,6 +531,7 @@ namespace Titanium.Harbor
             bool driving = fast && input.y > .42f && !descend && !arresting;
             surge.Step(driving, Vector3.Dot(velocity,wish.normalized),dt);
             // Keep freefall momentum out of the horizontal cruise limiter.
+            Vector3 previous=flightVelocity;
             float incoming=flightVelocity.y;
             bool brakingFall=arresting;
             if(arresting) flightVelocity.y=0;
@@ -561,6 +578,8 @@ namespace Titanium.Harbor
                 arrestTime+=dt;
                 if(flightVelocity.y>=0) arresting=false;
             }
+            if(Assistant.Guide.Active && !brakingFall)
+                flightVelocity=Vector3.MoveTowards(previous,Assistant.Guide.Desired,dt*30);
             float targetBank = Mathf.Clamp(-input.x * (8f + flightVelocity.magnitude * 1.05f), -30f, 30f);
             flightBank = Mathf.Lerp(flightBank, targetBank, 1 - Mathf.Exp(-3.8f * dt));
             Vector3 before = transform.position;

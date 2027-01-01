@@ -161,7 +161,7 @@ namespace Titanium.Harbor
 
         void OnGUI()
         {
-            if (player.Testing) return;
+            if (player.Testing || player.Assistant.Typing) return;
             if (!player.Fitting && Helmet.Visible && !player.Paused && !player.Title.Visible)
             {
                 Helmet.Draw(player,panel);

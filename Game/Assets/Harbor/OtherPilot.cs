@@ -44,6 +44,7 @@ namespace Titanium.Harbor
                 rig.Reset();
                 yaw=value.Heading;
                 visible=true;
+                PilotContacts.Join(root.transform);
             }
             last=snap?value:target;
             target=value;
@@ -118,7 +119,11 @@ namespace Titanium.Harbor
             EndBay();
             delivery?.Release();
             delivery=null;
-            if(root) root.SetActive(false);
+            if(root)
+            {
+                PilotContacts.Leave(root.transform);
+                root.SetActive(false);
+            }
             visible=false;
         }
 
