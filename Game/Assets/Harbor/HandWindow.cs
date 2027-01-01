@@ -37,7 +37,7 @@ namespace Titanium.Harbor
         readonly List<Vector4> tangent=new();
         readonly List<int> indices=new();
 
-        public HandWindow(SkinnedMeshRenderer pilot,Mesh pose,int[] section)
+        public HandWindow(SkinnedMeshRenderer pilot,Mesh pose,int[] section,System.Func<int,int,int,bool> gusset)
         {
             var obj=new GameObject("Receiver opening");
             obj.transform.SetParent(pilot.transform,false);
@@ -55,7 +55,7 @@ namespace Titanium.Harbor
             for(int i=0;i<tris.Length;i+=3)
             {
                 int layer=Max(section[tris[i]],Max(section[tris[i+1]],section[tris[i+2]]));
-                if(layer!=5)continue;
+                if(layer!=5 || gusset(tris[i],tris[i+1],tris[i+2]))continue;
                 for(int j=i;j<i+3;j++)
                 {
                     int k=tris[j];

@@ -92,7 +92,7 @@ namespace Titanium.Harbor
                 }
                 else if(group==7)
                 {
-                    foot=new(sign*.118f,1.877f+.76f*slide,.221f-.085f*slide+.28f*slide+.18f*wave+.134f*(1-Ease(.53f,.785f,t)));
+                    foot=new(sign*.118f,1.877f+.76f*slide,.221f+.07f*slide+.18f*wave+.134f*(1-Ease(.53f,.785f,t)));
                 }
                 else
                 {
@@ -115,9 +115,9 @@ namespace Titanium.Harbor
                 if(side<0)start-=extension;
                 else end+=extension;
             }
-            if(group==1)start-=Vector3.forward*(.082f*extend);
             Gauntlet.Span(beam,start,end,.026f);
-            var joint=group==7?(start+end)*.5f:side<0 || group==1 ? start : end;
+            // Between the paired slides the feed misses both pushrods.
+            var joint=group is 1 or 7?(start+end)*.5f:side<0?start:end;
             Gauntlet.Span(stem,root,joint,.03f);
         }
 

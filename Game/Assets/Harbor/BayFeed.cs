@@ -31,7 +31,7 @@ namespace Titanium.Harbor
             if(glove)
             {
                 axis=Vector3.right*side;
-                target=new Vector3(side*1.458f,1.412f,.054f);
+                target=new Vector3(side*1.58f,1.412f,.054f);
                 dock=new Vector3(side*2.36f,1.412f,.054f);
             }
             if(group==7)

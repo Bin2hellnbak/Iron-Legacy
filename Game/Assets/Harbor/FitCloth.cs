@@ -49,7 +49,7 @@ namespace Titanium.Harbor
                     float throat=Blend(1.597f,1.611f,y)*(1-Blend(1.618f,1.64f,y))
                         *Blend(.002f,.026f,v.z)*(1-Blend(.03f,.06f,x));
                     crown[i]=new Vector3(0,.009f,-.004f)*throat;
-                    if(y<1.583f)section[i]=4;
+                    if(y<1.583f || (x>.132f && y<1.595f))section[i]=4;
                     continue;
                 }
                 if(y>1.593f && x<.12f)
@@ -153,7 +153,7 @@ namespace Titanium.Harbor
             for(int i=0;i<=Layers+2;i++)skin.SetBlendShapeWeight(i,i==Layers?0:100);
             skin.BakeMesh(pose);
             for(int i=0;i<=Layers+2;i++)skin.SetBlendShapeWeight(i,0);
-            return new HandWindow(skin,pose,section);
+            return new HandWindow(skin,pose,section,Gusset);
         }
 
         public void Tuck(SkinnedMeshRenderer skin,float time,float lift)
@@ -175,18 +175,20 @@ namespace Titanium.Harbor
             if(trimmed==5 && arm>=HandWindow.Start)RemoveCovered(skin,trimmed++);
         }
 
+        // Both the jacket and the temporary sleeve mesh must retire the
+        // same mixed triangles once the shoulder rim covers the gusset.
+        bool Gusset(int a,int b,int c) =>
+            Max(section[a],Max(section[b],section[c]))==5
+            && Min(section[a],Min(section[b],section[c]))<=4
+            && Min(vertices[a].y,Min(vertices[b].y,vertices[c].y))<1.37f;
+
         void RemoveCovered(SkinnedMeshRenderer skin,int closed)
         {
             int write=0;
             for(int i=0;i<count;i+=3)
             {
                 int a=triangles[i],b=triangles[i+1],c=triangles[i+2];
-                // An edge shared between the jacket and a raised sleeve
-                // spans the opening. Retire only the mixed gusset triangles
-                // under the rim. The free surface keeps its original pose.
-                if(closed==4 && Max(section[a],Max(section[b],section[c]))==5
-                    && Min(section[a],Min(section[b],section[c]))<=4
-                    && Min(vertices[a].y,Min(vertices[b].y,vertices[c].y))<1.37f)continue;
+                if(closed==4 && Gusset(a,b,c))continue;
                 if(section[a]<=closed && section[b]<=closed && section[c]<=closed)continue;
                 triangles[write++]=a;
                 triangles[write++]=b;

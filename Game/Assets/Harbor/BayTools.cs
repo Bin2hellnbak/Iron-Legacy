@@ -198,8 +198,8 @@ namespace Titanium.Harbor
                     Lerp(-.28f,depth,travel));
                 // Clear the greave and thigh crossheads on the way out of
                 // the rack, then settle back on the original working path.
-                if(cycle is 1 or 2)
-                    grip.y+=.19f*S(0,.065f,age)*(1-S(.15f,.39f,age));
+                if(cycle is 0 or 1)grip.y+=.20f*S(.945f,Beat,age);
+                if(cycle is 1 or 2)grip.y+=.20f*(1-S(.15f,.39f,age));
                 // The belt holder passes in front of the waiting hand.
                 // Keep it there until the wrist has cleared the fingers.
                 if(cycle==3 && side>0)
