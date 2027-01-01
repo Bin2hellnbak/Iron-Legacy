@@ -4,6 +4,8 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- [TM-040 · The City](https://github.com/Bin2hellnbak/Iron-Legacy/issues/81) adds reflective windows and individually lit rooms, shopfronts, planted streets, bridge fittings, detailed roofs, rigged sailboats and a reworked ferry landing. The City is the map name. Local signs still point to each neighbourhood.
+
 - [TM-036 · Arm repair](https://github.com/Bin2hellnbak/Iron-Legacy/issues/70) keeps both upper arms full width as the MK3 chest closes and the pilot raises his hands in both suit-up sequences.
 
 - [TM-036 · Gantry fitting](https://github.com/Bin2hellnbak/Iron-Legacy/issues/70) keeps the trousers full width while the armour closes. Storage slides feed the tools, the boot stops rise after the shoes seat and each open hand receives separate palm, knuckle and thumb pieces. The flying plates still arrive individually through the Q menu.

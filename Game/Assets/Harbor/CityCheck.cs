@@ -29,9 +29,20 @@ namespace Titanium.Harbor
                 float progress=Vector3.Dot(player.transform.position-start,direction);
                 expect(level && progress>length,"continuous bridge from "+start+" reached "+player.transform.position);
             }
+            expect(player.Quay.name=="The City","city map title");
+            int hulls=0;
+            foreach(var part in player.Quay.GetComponentsInChildren<MeshFilter>())
+                if(part.sharedMesh && part.sharedMesh.name=="Sailing hull")hulls++;
+            expect(hulls==12,"three marina piers with four formed hulls each");
             Cross(new(0,.06f,33),Vector2.up,59);
             Cross(new(27,.06f,-20),Vector2.right,121);
             Cross(new(92,.06f,112),Vector2.right,56);
+            // Recheck the whole street loop with kerbs, signs and planting in place.
+            Cross(new(0,.06f,92),Vector2.up,20);
+            Cross(new(0,.06f,112),Vector2.right,168);
+            Cross(new(168,.06f,112),Vector2.down,132);
+            Cross(new(168,.06f,-20),Vector2.left,134);
+            for(int j=0;j<3;j++)Cross(new(147,.06f,14+j*29),Vector2.left,32);
             var route=new System.Collections.Generic.List<Vector3>();
             expect(!BayRoute.Find(player.transform.position,route),"no fitting route over water");
             foreach(var pad in CoastalCity.Pads)
@@ -62,7 +73,7 @@ namespace Titanium.Harbor
             }
             int street=Cadence(false), suit=Cadence(true);
             expect(street>suit,"heavier MK3 cadence");
-            Debug.Log($"CITY 3 crossings, 4 roofs. Steps in ten seconds {street} / {suit}");
+            Debug.Log($"CITY 3 crossings, street loop, 3 piers, 12 boats, 4 roofs. Steps in ten seconds {street} / {suit}");
             player.Respawn();
         }
     }

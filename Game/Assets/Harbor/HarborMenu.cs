@@ -194,8 +194,8 @@ namespace Titanium.Harbor
             {
                 Fill(new(0,0,w,h),new Color(.02f,.04f,.06f,.25f));
                 Fill(new(0,0,483,h),ink);
-                Type(new(50,78,370,30),"T I T A N I U M    M A N      /      0 7",15,amber,true);
-                Type(new(49,115,390,66),"North Quay",50,Color.white,true);
+                Type(new(50,78,370,30),"I R O N    L E G A C Y      /      0 7",15,amber,true);
+                Type(new(49,115,390,66),"The City",50,Color.white,true);
                 Type(new(51,181,395,32),"PAUSED     /     "+player.BuildId,15,Color.white);
                 for(int i=0;i<Count;i++)
                 {
@@ -232,7 +232,7 @@ namespace Titanium.Harbor
             {
                 Fill(new(34,34,235,48),ink);
                 Fill(new(34,34,5,48),amber);
-                Type(new(52,34,220,48),"07    /    NORTH QUAY",18,Color.white,true);
+                Type(new(52,34,220,48),"07    /    THE CITY",18,Color.white,true);
             }
             if (player.Paused || Time.unscaledTime<helpUntil)
             {

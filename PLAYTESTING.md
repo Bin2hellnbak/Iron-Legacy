@@ -1,6 +1,8 @@
 # Windows playtesting
 
-## North Quay · 3D prototype
+## The City · 3D prototype
+
+Start at North Quay. Compare the two sides of the red bridge at walking height. Look at the upper windows while moving sideways and check the kerbs, trees and entrances up close. Visit the lighthouse, ferry and three marina piers. Fly over the office roofs, check each H pad, then repeat after dark. Watch for missing surfaces, floating details, shimmering, overly bright lights or blocked paths. Include the area, direction and time of day in visual bug reports.
 
 **MK3 call and flight checks.** Press **Q**, then **1** at North Quay. Cancel with **T**, then try **Q** and **2**. Watch the plates arrive from boots to visor. Try pausing, skipping with Space, and calling the armour on a roof in first person. After each fitting, check that you can fly. Bank and look at the four trails. Cut flight high above a clear landing area and press **F** while falling. Leave room to slow down. At 18 m/s the suit needs roughly eight metres. Repeat in windowed and fullscreen modes with another monitor beside the game. Mouse look should stay captured, release for menus and Alt+Tab, then return on resume.
 

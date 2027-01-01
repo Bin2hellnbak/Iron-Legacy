@@ -30,7 +30,7 @@ Only people trusted with build credentials should have write access. Review all 
 - Pushes to `main` start a build. For a trusted feature branch use **Actions → Windows playtest → Run workflow** and select its branch. A new manual request on the same branch replaces the older manual request.
 - In a failed run, open the red job and its first failed step. Check license configuration, the first compiler error, export paths and the player log. Rerun all jobs after correcting the problem. Ignore the short-lived internal transfer file. Only the final ZIP is for players.
 - Verify the downloadable ZIP and record the run URL, ID and actual playtest results. Keep failed or missing downloads open in Issue #5.
-- Only after explicit release approval, use **Actions → Publish verified Windows release → Run workflow** on `main`. Enter the numeric run ID from the tested main run URL and a new tag such as `v0.1.0`. The job checks origin, workflow, success, version and SHA256 before attaching the same ZIP to a GitHub Release. No rebuild occurs. Use the release link for players outside the team.
+- For a tested game update, follow the director’s standing approval in [AGENTS.md](../AGENTS.md#windows-and-unity). Check that the intended main commit is still current and no one has already released it. Use **Actions → Publish verified Windows release → Run workflow** on `main`. Enter the numeric run ID from the tested main run URL and a new tag such as `v0.1.0`. The job checks origin, workflow, success, version and SHA256 before attaching the same ZIP to a GitHub Release. No rebuild occurs. Use the release link for players outside the team.
 
 ## Optional direct Windows start
 

@@ -2,6 +2,8 @@
 
 ## Start here
 
+[TM-040 · The City](https://github.com/Bin2hellnbak/Iron-Legacy/issues/81) · Bin2hellnbak (Codex) on `feat/tm-040-city-detail`. Keep the names on local direction signs and use The City for the map. The routes and original gantry stay in place. See the [map notes](Game/Assets/Harbor/README.md#waterfront-loop). Both assistants now have [standing approval](AGENTS.md#windows-and-unity) to publish tested game updates. Check the current release first.
+
 [TM-036 · Sleeve repair](https://github.com/Bin2hellnbak/Iron-Legacy/issues/70) · Bin2hellnbak, `fix/tm-036-arm-continuity`. The v0.1.17 shoulder adjustment caught the free sleeve and squeezed it as the chest closed. Keep the 16 mm lift confined to the inner jacket seam. Check sleeve volume separately from metal contact. `HarborCheck` compares four sections of each posed upper arm with and without Rim 4 at six points in the lift. Retest both Q options after editing the fitting mesh.
 
 [TM-036 · Gantry contact](https://github.com/Bin2hellnbak/Iron-Legacy/issues/70) · Bin2hellnbak, `fix/tm-036-glove-entry` · [PR #72](https://github.com/Bin2hellnbak/Iron-Legacy/pull/72). Keep the fitted pilot on the same skeleton as the live skin. The temporary openings require the stationary brace. `LowerWindow` and `HandWindow` interpolate visible material at the moving rims. The boot plane is sloped, so both Y and Z travel affect clearance. Retest the front knee and rear heel when changing the cuts. Keep TM-038's separate armholes. The soft seam correction only applies on the disposable fitting mesh.

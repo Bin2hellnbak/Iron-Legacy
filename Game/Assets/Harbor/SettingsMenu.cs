@@ -100,7 +100,7 @@ namespace Titanium.Harbor
             pointer=mouse;
             Fill(new(0,0,w,h),new Color(.012f,.027f,.045f,.39f));
             Fill(new(0,0,x+width+48,h),new Color(.026f,.061f,.086f,.956f));
-            Text(new(x,y+48,width,28),"T I T A N I U M    M A N      /      S E T T I N G S",14,Gold,true);
+            Text(new(x,y+48,width,28),"I R O N    L E G A C Y      /      S E T T I N G S",14,Gold,true);
             Text(new(x-2,y+83,width,64),"Display",48,Color.white,true);
             Text(new(x,y+148,width,28),"Changes are saved automatically on this PC.",16,Soft);
 
