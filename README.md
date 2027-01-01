@@ -4,7 +4,7 @@ Iron Legacy is a standalone Windows x64 game in development. Two developers and 
 
 ## Current state
 
-We are using **Unity 6 and C#** to build a standalone game for **Windows 10 and 11 x64**. The current prototype is a 3D movement test at North Quay. Switch between first and third person while exploring on foot or in flight. The setting is temporary and the final genre and gameplay are open.
+We are using **Unity 6 and C#** to build a standalone game for **Windows 10 and 11 x64**. Start at North Quay and explore Meridian and Tideway. Three bridges connect the waterfront, and four rooftops have marked landing pads. Switch between first and third person while exploring on foot or in flight. The setting is temporary and the final genre and gameplay are open.
 
 ## Play on Windows
 

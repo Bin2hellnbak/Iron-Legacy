@@ -6,6 +6,8 @@ A short answer in everyday language is enough to begin. The assistant will turn 
 
 ## Current decisions
 
+The director chose a coastal city for the movement prototype so the pilot can cross the same bay on foot and in flight. Keep the gantry at North Quay. The pilot rolls through each step with a relaxed arm swing. In the MK3, longer steps, steadier wrists and a stronger shift of weight convey the mass of the suit at the same walking speed.
+
 | Topic | Status | Question for discussion |
 | --- | --- | --- |
 | Vision and audience | Open | Who is the game for and what should they remember? |

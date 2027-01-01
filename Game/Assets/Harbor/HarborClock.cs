@@ -11,6 +11,7 @@ namespace Titanium.Harbor
         public float Seconds { get; private set; }
         public float Night { get; private set; }
         readonly Light key;
+        readonly CoastalCity city;
         readonly Light[] lamps = new Light[7];
         readonly Light[] spill = new Light[3];
         readonly Material bulbs, glass;
@@ -19,8 +20,9 @@ namespace Titanium.Harbor
         readonly float dayBloom, dayScatter;
         float last = -1;
 
-        internal HarborClock(Transform quay, Material lamp, Material window)
+        internal HarborClock(Transform quay, Material lamp, Material window, CoastalCity city)
         {
+            this.city=city;
             key = RenderSettings.sun;
             bulbs = lamp;
             glass = window;
@@ -95,6 +97,7 @@ namespace Titanium.Harbor
             // Keep the map's shared Lit variant in the standalone player.
             bulbs.color = Color.Lerp(bulbPaint,new Color(10,7.2f,3.6f),Night);
             glass.color = Color.Lerp(windowPaint,new Color(2.7f,1.65f,.66f),Night);
+            city.LightCity(Night);
             if (bloom)
             {
                 bloom.intensity.value = Mathf.Lerp(dayBloom,.98f,Night);

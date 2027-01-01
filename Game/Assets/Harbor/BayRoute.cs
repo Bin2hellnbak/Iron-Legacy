@@ -21,6 +21,9 @@ namespace Titanium.Harbor
         public static bool Find(Vector3 position,List<Vector3> stops)
         {
             stops.Clear();
+            // Sweeps alone cannot tell open water from a clear path.
+            // Keep the fitting walk inside the original quay footprint.
+            if(Mathf.Abs(position.x)>30 || Mathf.Abs(position.z)>36) return false;
             var start=Ground(position);
             var end=Ground(ServiceBay.Pad);
             if(position.y>.28f)

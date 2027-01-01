@@ -2,6 +2,8 @@
 
 ## North Quay · 3D prototype
 
+From spawn, follow the road past the orange crane and over the red bridge to Meridian. Turn right at the first intersection and cross the truss bridge to Tideway. Follow the road south and return over the white arches. Watch the pilot's heels, shoulders and hands in third person, then press **T** back at North Quay and repeat in the MK3. Look for longer, heavier steps without sliding boots. Fly to the two **H** pads in each district, land, walk on the roof and take off again. After dark, check the windows, streetlights and pad lights.
+
 [Download the full Windows ZIP](https://github.com/Bin2hellnbak/Iron-Legacy/releases/latest) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Iron-Legacy/releases/latest) for the checksum and any smaller patch. Choose the ZIP starting with `IronLegacy-Win64-`. If the tagged release predates the rename, download the full ZIP named in its notes and open the matching EXE. Both players should see the same build ID in the pause menu and `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
 
 | Action | Keyboard and mouse | Controller |

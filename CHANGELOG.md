@@ -4,6 +4,8 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- [TM-030 · Coastal city](https://github.com/Bin2hellnbak/Iron-Legacy/issues/60) adds Meridian and Tideway, three bridges and four rooftop landing pads. The pilot and MK3 now walk with different strides and arm swings.
+
 - [TM-038 · Armholes](https://github.com/Bin2hellnbak/Iron-Legacy/issues/75) lets the jacket sleeves and armour move independently of the ribs when the arms lift. The underarms have matching cloth or dark flexible seals.
 
 - [Iron Legacy on Windows](https://github.com/Bin2hellnbak/Iron-Legacy/issues/73) changes the app, launcher, ZIPs and update channel to match the project name. The game imports existing records, colours, voice files and display preferences on first launch.

@@ -106,6 +106,17 @@ namespace Titanium.Harbor
                 new Vector3(width,dir.magnitude*(round?.5f:1),width));
         }
 
+        public void Column(Material material,Vector3 centre,float radius,float height)
+        {
+            var scale=new Vector3(2*radius,height*.5f,2*radius);
+            Piece(post,material,centre,Quaternion.identity,scale);
+            var wall=new GameObject("Round wall").AddComponent<MeshCollider>();
+            wall.transform.SetParent(section,false);
+            wall.transform.position=centre;
+            wall.transform.localScale=scale;
+            wall.sharedMesh=post;
+        }
+
         public void Sign(string label,Vector3 position,float height,Color color,float yaw=0)
         {
             var text=new GameObject(label).AddComponent<TextMesh>();
