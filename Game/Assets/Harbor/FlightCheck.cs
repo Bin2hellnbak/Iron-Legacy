@@ -21,6 +21,7 @@ namespace Titanium.Harbor
                 player.Respawn();
                 if (player.FirstPerson) player.ToggleView();
                 CheckTakeoff(player,hz,expect);
+                CheckPitch(player,hz,expect);
                 player.Respawn();
                 player.ToggleFlight();
                 for (int i=0;i<hz;i++) player.Simulate(Vector2.zero,false,false,dt,true);
@@ -134,6 +135,50 @@ namespace Titanium.Harbor
                     expect(count>=3 && error<.001f,"jet perpendicular to baked pad "+port+" error "+error);
                 }
             }
+        }
+
+        static void CheckPitch(HarborWalk p,int hz,Action<bool,string> expect)
+        {
+            float dt=1f/hz;
+            float Fly(Vector2 input,bool fast,float seconds,bool climb=false,bool descend=false)
+            {
+                float y=p.transform.position.y;
+                for(int i=0;i<Mathf.RoundToInt(hz*seconds);i++)
+                    p.Simulate(input,fast,false,dt,climb,descend);
+                return p.transform.position.y-y;
+            }
+            p.Respawn();
+            p.Body.enabled=false;
+            p.transform.position=new Vector3(0,90,-70);
+            p.Body.enabled=true;
+            p.ToggleFlight();
+            p.Look(new Vector2(0,49)); // Spawn pitch is 9 degrees down.
+            float hover=Fly(Vector2.zero,true,.5f);
+            float slow=Fly(Vector2.up,false,1);
+            float strafe=Fly(Vector2.right,true,.5f);
+            expect(Mathf.Abs(hover)+Mathf.Abs(slow)+Mathf.Abs(strafe)<.03f,"free look at hover and cruise "+hz);
+            float rise=Fly(Vector2.up,true,1.5f);
+            float uphill=p.Rig.Bones[0].up.y;
+            p.Look(new Vector2(0,-40));
+            Fly(Vector2.up,true,1.5f);
+            float level=Fly(Vector2.up,true,.4f);
+            p.ToggleView();
+            p.Look(new Vector2(0,-45));
+            float dive=Fly(Vector2.up,true,1.5f);
+            expect(rise>12 && Mathf.Abs(level)<.25f && dive < -15 && p.Flying &&
+                p.MeasuredSpeed<26.1f,"look up, level and dive during boost "+hz);
+            Debug.Log($"Pitch flight {hz} Hz rise {rise:F2} level {level:F2} dive {dive:F2} torso Y {uphill:F2}/{p.Rig.Bones[0].up.y:F2}");
+            expect(p.Falls.Dive==0 && uphill>.6f && p.Rig.Bones[0].up.y<-.2f,"pose follows fast climb and dive "+hz);
+            float coast=Fly(Vector2.zero,false,.6f);
+            expect(coast<0 && coast>-4 && Mathf.Abs(Fly(Vector2.zero,false,.5f))<.01f,
+                "brake out of a dive and hold a hover "+hz);
+            Fly(Vector2.up,true,1.5f);
+            Fly(Vector2.up,true,1.5f,true);
+            expect(Fly(Vector2.up,true,.5f,true)>1,"manual climb overrides aimed dive "+hz);
+            p.Look(new Vector2(0,80));
+            Fly(Vector2.up,true,1,false,true);
+            expect(Fly(Vector2.up,true,.5f,false,true)<-1,"manual descent overrides aimed climb "+hz);
+            p.ToggleView();
         }
 
         static void CheckTakeoff(HarborWalk p,int hz,Action<bool,string> expect)

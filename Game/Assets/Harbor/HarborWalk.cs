@@ -33,6 +33,7 @@ namespace Titanium.Harbor
         internal SettingsMenu Settings { get; private set; }
         float portrait;
         float pitch, vertical, grace, buffered, distance, bob;
+        bool aimedPitch, guidedVertical;
         float heading, turnRate;
         bool pivoting;
         bool flying;
@@ -112,6 +113,7 @@ namespace Titanium.Harbor
             sprinting = false;
             Yaw = 0;
             pitch = 9;
+            aimedPitch = false;
             distance = 3.65f;
             Rig.Reset();
             Pause(false);
@@ -209,6 +211,7 @@ namespace Titanium.Harbor
             BeginApproach();
             Rig.Reset();
             Yaw=heading;
+            aimedPitch=false;
             Rig.Animate(Vector3.zero,Body.isGrounded,0,0,heading,0,0);
             Rig.Show(!FirstPerson);
             RestoreView();
@@ -218,6 +221,7 @@ namespace Titanium.Harbor
         {
             if (Gantry.Active || !Rig.Outfit.Equipped || Falls.Locked) return;
             flying = !flying;
+            guidedVertical = false;
             Rig.Surge.Reset();
             if (flying)
             {
@@ -312,8 +316,7 @@ namespace Titanium.Harbor
             if (left.magnitude < .08f) { left = Vector2.zero; sprinting = false; }
             if (pad?.leftStickButton.wasPressedThisFrame == true && left != Vector2.zero) sprinting = !sprinting;
             Vector2 look = delta * .096f + right * right.magnitude * (165 * dt);
-            Yaw = Mathf.Repeat(Yaw + look.x, 360);
-            pitch = Mathf.Clamp(pitch - look.y, -74, 78);
+            Look(look);
             bool fast = kb?.shiftKey.isPressed == true || sprinting || pad?.rightTrigger.isPressed == true;
             bool jump = kb?.spaceKey.wasPressedThisFrame == true || pad?.buttonSouth.wasPressedThisFrame == true;
             bool thrust = kb?.spaceKey.isPressed == true || pad?.buttonSouth.isPressed == true;
@@ -374,6 +377,15 @@ namespace Titanium.Harbor
             return load;
         }
 
+        internal void Look(Vector2 degrees)
+        {
+            Yaw = Mathf.Repeat(Yaw + degrees.x, 360);
+            pitch = Mathf.Clamp(pitch - degrees.y, -74, 78);
+            // The downward angle supplied by spawn and the gantry is
+            // framing, not a command to dive on the first boost.
+            if (Mathf.Abs(degrees.y) > .001f) aimedPitch = true;
+        }
+
         public void Simulate(Vector2 input, bool fast, bool jump, float dt, bool thrust = false, bool descend = false)
         {
             if (Falls.Locked)
@@ -431,12 +443,23 @@ namespace Titanium.Harbor
         {
             // Flight is deliberately momentum-led: thrust changes velocity, while
             // aerodynamic drag and counter-steering gently settle the suit.
-            Vector3 forward = Quaternion.Euler(pitch, Yaw, 0) * Vector3.forward;
-            Vector3 right = Quaternion.Euler(0, Yaw, 0) * Vector3.right;
-            Vector3 wish = (right * input.x + Vector3.ProjectOnPlane(forward, Vector3.up).normalized * input.y);
+            Quaternion level = Quaternion.Euler(0, Yaw, 0);
+            Vector3 wish = level * new Vector3(input.x, 0, input.y);
             var surge = Rig.Surge;
-            surge.Step(fast && input.y > .42f && !descend, Vector3.Dot(velocity,wish.normalized),dt);
+            bool driving = fast && input.y > .42f && !descend;
+            surge.Step(driving, Vector3.Dot(velocity,wish.normalized),dt);
             float priorSpeed = flightVelocity.magnitude;
+            // Pitch redirects the forward thrust without adding free lift.
+            // Use airspeed so a steep climb doesn't switch its own guidance off.
+            // Strafing stays level. Explicit climb and descent take priority.
+            float guide = 0;
+            if (driving && aimedPitch && !thrust)
+            {
+                guide = Mathf.SmoothStep(0,1,Mathf.InverseLerp(9,18,priorSpeed)) *
+                    Mathf.SmoothStep(0,1,Mathf.InverseLerp(.42f,.82f,input.y));
+                float angle = Mathf.Abs(pitch) < 1.5f ? 0 : pitch * guide;
+                wish = Quaternion.Euler(angle,Yaw,0) * new Vector3(input.x,0,input.y);
+            }
             wish = Vector3.ClampMagnitude(wish, 1) * (fast ? 13.5f + surge.Limit : 8.2f);
             // Neutral jets balance gravity. Apply the old load only under
             // manual control, so the hover brake can actually reach zero.
@@ -448,8 +471,16 @@ namespace Titanium.Harbor
             // Bleed off overspeed instead of snapping back to cruise on release.
             float limit = fast ? 19f + surge.Limit : 13f;
             flightVelocity = Vector3.ClampMagnitude(flightVelocity, Mathf.Max(limit,priorSpeed - 32*dt));
-            if (!thrust && !descend)
-                flightVelocity.y = Mathf.MoveTowards(flightVelocity.y, 0, dt * (flightVelocity.y > 0 ? 5.2f : 2.4f));
+            // Returning to hover after a dive needs more braking than a
+            // normal descent. Leave the manual jets and launch arc alone.
+            if (thrust || descend) guidedVertical = false;
+            else
+            {
+                if (wish.y != 0) guidedVertical = true;
+                float brake = guidedVertical && !driving ? 42f : (flightVelocity.y > 0 ? 5.2f : 2.4f);
+                flightVelocity.y = Mathf.MoveTowards(flightVelocity.y, 0, dt * (1-guide) * brake);
+                if (flightVelocity.y == 0) guidedVertical = false;
+            }
             float targetBank = Mathf.Clamp(-input.x * (8f + flightVelocity.magnitude * 1.05f), -30f, 30f);
             flightBank = Mathf.Lerp(flightBank, targetBank, 1 - Mathf.Exp(-3.8f * dt));
             Vector3 before = transform.position;

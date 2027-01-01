@@ -6,6 +6,12 @@
 
 Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) and open pull requests with [TASKS.md](TASKS.md). Both developers can play without Unity. Only the machine exporting the game needs the editor.
 
+## Fast flight and fitting retest · TM-034 and TM-032
+
+[Issue #67](https://github.com/Bin2hellnbak/Titanium-Man/issues/67) · Bin2hellnbak on `fix/tm-034-pitch-guidance`. `HarborWalk` blends vertical aim into forward boost between 9 and 18 m/s. The default camera tilt after reset or fitting is ignored until vertical look input. Climb and descent take priority. `FlightPose` rotates the body and jet outlets together using the measured angle of travel during boost. Preserve lateral thrust and the existing surge. `FlightCheck` exercises the input path from camera rotation through movement at 30, 60 and 120 Hz.
+
+For [#64](https://github.com/Bin2hellnbak/Titanium-Man/issues/64), the waist now carries the hip bridge. The inner shells contract towards each limb axis to keep ridged edges from folding over. Check the thigh tops, shoulder sockets and inner edges from the back as well as the front.
+
 ## Direct Windows start · TM-033
 
 [Issue #66](https://github.com/Bin2hellnbak/Titanium-Man/issues/66) · Bin2hellnbak on `fix/tm-033-direct-windows-start`. [Build the optional starter](Tools/README.md#optional-direct-windows-start) from a verified Windows ZIP. It uses the existing selection receipt and verifier. Standard releases and patch inventories are unchanged. Retest with a future stable release and keep the player's chosen path.
