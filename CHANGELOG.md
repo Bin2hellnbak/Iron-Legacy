@@ -6,6 +6,7 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 - [Fast forward flight](https://github.com/Bin2hellnbak/Titanium-Man/issues/67) follows the direction you look up or down. Hover and cruise still allow free look.
 - Refined the [MK3 fitting](https://github.com/Bin2hellnbak/Titanium-Man/issues/64) at the thighs and shoulders and smoothed the metal edges behind the paint.
+- The fitting gantry now takes armour from storage slides and retracts the empty loaders. The pilot clears the chest with his elbows before raising his hands. A recessed shoulder seal covers the edge of the sleeve. The inner cheek pads have more room beside the jaw.
 - The pilot now presents both hands before the [glove fitting](https://github.com/Bin2hellnbak/Titanium-Man/issues/70). The thumb has its own opening and each sleeve follows the front and back plates. The boot stops rise after the shoes seat. A support frame routes the chest tools below the light and a pair of guides seats the visor. The temporary fitting also changes how the trouser and sleeve edges disappear behind armour.
 - [Direct Windows start](https://github.com/Bin2hellnbak/Titanium-Man/issues/66) gives fixed-path installations an optional launcher that checks the selected update before opening a game window.
 - [MK3 fitting](https://github.com/Bin2hellnbak/Titanium-Man/issues/64) now brings in full-size boot cups, leg shells, torso panels, gauntlets and helmet halves with solid edges and lined backs. The clamps close on matched sections.

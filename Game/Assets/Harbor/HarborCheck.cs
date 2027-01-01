@@ -250,6 +250,10 @@ namespace Titanium.Harbor
             Mesh fittingSkin=null;
             Vector2 reach=Vector2.zero;
             int armFrames=0;
+            var travel=new System.Collections.Generic.Dictionary<Transform,Vector3>();
+            var racks=new System.Collections.Generic.List<Transform>();
+            var extended=new System.Collections.Generic.HashSet<Transform>();
+            var returned=new System.Collections.Generic.HashSet<Transform>();
             var joining=new System.Collections.Generic.List<Vector3>();
             bool locked=false, chest=false, lifted=false, catches=false;
             bool chestGuide=false, visorPins=false, faceChecked=false;
@@ -272,6 +276,8 @@ namespace Titanium.Harbor
                         rack=p.Rig.Skin.transform.Find("MK3 plates");
                         lining=rack.GetComponent<SkinnedMeshRenderer>();
                         fittingSkin=lining.sharedMesh;
+                        foreach(Transform part in rack)
+                            if(part.name.StartsWith("Magazine ") && part.Find("Shuttle"))racks.Add(part);
                     }
                     Expect(skin.forceRenderingOff && skin.sharedMesh==suit.Plates,
                         "preloaded wearable renderer");
@@ -291,8 +297,22 @@ namespace Titanium.Harbor
                         }
                     }
                     foreach(Transform carrier in rack)
-                        if(carrier.name.StartsWith("Carrier ") && carrier.gameObject.activeSelf)
-                            Expect(carrier.localScale==Vector3.one,"full-size carrier throughout travel");
+                        if(carrier.name.StartsWith("Carrier "))
+                        {
+                            Expect(carrier.gameObject.activeSelf && carrier.localScale==Vector3.one,
+                                "full-size carrier from magazine to final catch");
+                            if(travel.TryGetValue(carrier,out var lastPosition))
+                                Expect(Vector3.Distance(lastPosition,carrier.localPosition)<.09f,
+                                    "continuous delivery "+carrier.name);
+                            travel[carrier]=carrier.localPosition;
+                        }
+                    foreach(var holder in racks)
+                    {
+                        float stroke=Vector3.Distance(holder.Find("Socket").localPosition,
+                            holder.Find("Shuttle").localPosition);
+                        if(stroke>.32f)extended.Add(holder);
+                        if(stroke<.10f && extended.Contains(holder))returned.Add(holder);
+                    }
                     pieces=bay.Count;
                     float height=p.Rig.Bones[8].position.y-p.transform.position.y;
                     float other=p.Rig.Bones[16].position.y-p.transform.position.y;
@@ -353,6 +373,8 @@ namespace Titanium.Harbor
                     Expect(bay.Indices==(int)suit.Plates.GetIndexCount(0),"complete MK3 shell");
                 }
             }
+            Expect(travel.Count==72 && racks.Count==25 && returned.Count==racks.Count,
+                "all magazine slides deliver and retract");
             Expect(chestGuide && visorPins,"chest crosshead and paired visor guides");
             Expect(!skin.forceRenderingOff && skin.sharedMesh==suit.Plates,"wearable visible after fitting");
             Expect(Mathf.Abs(padFrames-60*Mk3Gantry.Duration)<=2,"full length fitting on pad");

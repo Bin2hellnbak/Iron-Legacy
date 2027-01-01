@@ -72,8 +72,17 @@ namespace Titanium.Harbor
             for(int i=firstHead;i<indices.Length;i++) result.Add(indices[i]);
             for(int i=0;i<p.Count;i++)
             {
-                if(!Back(i)) continue;
                 var v=p[i];
+                // Seat the rigid cheek pads a little deeper in their shells.
+                // Keep the exterior, gold plate, head and hinge unchanged.
+                if(bones[i].boneIndex0==4 && tex[i].x<-.5f)
+                {
+                    var r=new Vector3((Mathf.Abs(v.x)-.048f)/.021f,
+                        (v.y-1.663f)/.020f,(v.z-.069f)/.024f);
+                    float relief=.00235f*Ramp(1,.4f,r.magnitude);
+                    p[i]+=new Vector3(.8f*Mathf.Sign(v.x),0,.6f)*relief;
+                }
+                if(!Back(i)) continue;
                 float dx=v.x*1000-2.7f,x=Mathf.Abs(dx),h=v.y*1000-1748.8f;
                 float d=Profile(x,h);
                 if(d<=0) continue;

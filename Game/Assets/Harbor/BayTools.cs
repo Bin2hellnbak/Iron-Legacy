@@ -75,6 +75,7 @@ namespace Titanium.Harbor
                 latch=Voice();
                 seal=Resources.Load<AudioClip>("Harbor/VisorClose");
             }
+            BayFeed.Racks(mount,black,steel);
             Park();
 
             AudioSource Voice()
@@ -195,6 +196,10 @@ namespace Titanium.Harbor
                 Vector3 shoulder=new(side*1.78f,h+.5f,-.59f);
                 Vector3 grip=new(side*Lerp(1.66f,reach,travel),h+.12f*(1-travel),
                     Lerp(-.28f,depth,travel));
+                // Clear the greave and thigh crossheads on the way out of
+                // the rack, then settle back on the original working path.
+                if(cycle is 1 or 2)
+                    grip.y+=.19f*S(0,.065f,age)*(1-S(.15f,.39f,age));
                 // The belt holder passes in front of the waiting hand.
                 // Keep it there until the wrist has cleared the fingers.
                 if(cycle==3 && side>0)

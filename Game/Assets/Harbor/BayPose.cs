@@ -50,7 +50,10 @@ namespace Titanium.Harbor
                     b.localRotation=Quaternion.Slerp(b.localRotation,Quaternion.Euler(x,y*side,z*side),strength);
                 }
                 Turn(0,0,-3*shoulder,6*shoulder);
-                Turn(1,-3-6*flex-15*(1-lift),0,17+46*lift+2*settle);
+                // Make room for the breastplate first, then finish the
+                // existing presentation without changing the glove targets.
+                float clear=S(-3.44f,-1.61f,u)*(1-lift);
+                Turn(1,-3-6*flex-15*(1-lift)+11*clear,0,17+46*lift+2*settle+29*clear);
                 Turn(2,-9-24*flex+17*lift,6*lift,5*lift);
                 Turn(3,3-8*wrist,-18*wrist,3*settle);
             }

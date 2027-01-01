@@ -52,20 +52,38 @@ namespace Titanium.Harbor
         {
             group=FloorToInt(time/Beat);
             float t=time-group*Beat;
-            bool enabled=((group is 1 or 3 or 4)||group==7&&side<0)&&t<1.09f;
+            bool enabled=(group is 0 or 1 or 2 or 3 or 4 or 6 || group==7&&side<0)&&t<1.09f;
             if(enabled!=frame.gameObject.activeSelf)frame.gameObject.SetActive(enabled);
             if(!enabled)return;
             var root=rack.InverseTransformPoint(feed);
             float slide=1-Ease(.045f,.61f,t),wave=Sin(PI*slide);
-            float extend=Ease(0,.045f,t)*(1-Ease(.89f,1.09f,t));
-            float height=group switch{1=>.271f,3=>.247f,4=>.295f,_=>.088f};
+            float extend=Ease(0,.024f,t)*(1-Ease(.89f,1.09f,t));
+            float height=group switch{0=>.196f,1=>.271f,2=>.267f,3=>.247f,4=>.295f,6=>.226f,_=>.088f};
             for(int i=0;i<2;i++)
             {
                 int sign=i*2-1;
                 if(forks[i] && forks[i].gameObject.activeSelf!=(group==7))
                     forks[i].gameObject.SetActive(group==7);
                 Vector3 foot;
-                if(group==1)
+                if(group is 0 or 2 or 6)
+                {
+                    // Route four catches to separate stations on a saddle.
+                    // The boot jaws run across the width of the shoe. The
+                    // thigh and helmet pairs are stacked vertically.
+                    float gap=.134f*(1-Ease(.53f,.785f,t));
+                    if(group==6)
+                        foot=new(side*(.214f+.99f*slide+gap+.043f*wave),
+                            1.628f+.60f*slide+.048f*wave,-.021f-.19f*slide+sign*.153f);
+                    else
+                    {
+                        bool boot=group==0;
+                        float x=boot?.294f:.302f;
+                        float y=boot?.157f+.13f*slide+.048f*wave:.557f+.007f*slide-.03f*wave;
+                        float z=boot?(sign<0?-.236f:.259f):-.025f+sign*.154f;
+                        foot=new(side*(x+1.38f*slide),y,z+sign*(.29f*slide+gap+.043f*wave));
+                    }
+                }
+                else if(group==1)
                 {
                     float gap=1-Ease(.53f,.785f,t);
                     // Carry both greaves from the outside of the calf.
@@ -74,21 +92,33 @@ namespace Titanium.Harbor
                 }
                 else if(group==7)
                 {
-                    foot=new(sign*.118f,1.877f+.76f*slide,.221f+.28f*slide+.18f*wave+.134f*(1-Ease(.53f,.785f,t)));
+                    foot=new(sign*.118f,1.877f+.76f*slide,.221f-.085f*slide+.28f*slide+.18f*wave+.134f*(1-Ease(.53f,.785f,t)));
                 }
                 else
                 {
                     float span=group==4?.169f:.118f;
-                    float stand=group==4?.252f:side>0?.382f:.215f;
+                    float stand=group==4?.285f:side>0?.382f:.238f;
                     foot=new(sign*span+side*1.43f*slide,(group==4?1.236f:.916f)+.12f*slide+.048f*wave,
                         side*(stand+.52f*slide+.251f*TorsoGap(side,t)+.28f*wave));
                 }
                 feet[i]=Vector3.Lerp(root,foot,extend);
-                Gauntlet.Span(rails[i],feet[i],feet[i]+Vector3.up*(height*extend),.021f);
+                Gauntlet.Span(rails[i],feet[i],feet[i]+(group==0?Vector3.left*side:Vector3.up)*(height*extend),.021f);
                 shoes[i].localPosition=feet[i];
             }
-            Gauntlet.Span(beam,feet[0],feet[1],.026f);
-            Gauntlet.Span(stem,root,group==7?(feet[0]+feet[1])*.5f:feet[side<0?0:1],.03f);
+            // Take the hydraulic feed to an outrigger past the end stop,
+            // away from the lowest slide and its individual pushrod.
+            var start=feet[0];
+            var end=feet[1];
+            if(group is 3 or 4)
+            {
+                var extension=Vector3.right*(.092f*extend);
+                if(side<0)start-=extension;
+                else end+=extension;
+            }
+            if(group==1)start-=Vector3.forward*(.082f*extend);
+            Gauntlet.Span(beam,start,end,.026f);
+            var joint=group==7?(start+end)*.5f:side<0 || group==1 ? start : end;
+            Gauntlet.Span(stem,root,joint,.03f);
         }
 
         public void GuideVisor(Transform shell,float t)
@@ -106,9 +136,10 @@ namespace Titanium.Harbor
         public Vector3 Socket(Vector3 p,int face,bool middle)
         {
             if(middle)return rack.TransformPoint((feet[0]+feet[1])*.5f);
-            int i=group==1?(face<0?0:1):(p.x<(feet[0].x+feet[1].x)*.5f?0:1);
+            int i=group is 0 or 1 or 2 or 6 ?(face<0?0:1):(p.x<(feet[0].x+feet[1].x)*.5f?0:1);
             var q=feet[i];
-            q.y=Clamp(p.y,q.y,q.y+rails[i].localScale.y);
+            if(group==0)q.x=side*Clamp(side*p.x,side*q.x-rails[i].localScale.y,side*q.x);
+            else q.y=Clamp(p.y,q.y,q.y+rails[i].localScale.y);
             return rack.TransformPoint(q);
         }
     }

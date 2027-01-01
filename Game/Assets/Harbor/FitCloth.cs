@@ -44,6 +44,11 @@ namespace Titanium.Harbor
                     float seam=1-Blend(.151f,.192f,x);
                     var folded=new Vector3(Clamp(.65f*v.x,-.052f,.052f),y,-.046f+.465f*(v.z+.046f));
                     deltas[4][i]=(folded-v)*(collar*seam);
+                    // Let the soft material under the chin follow the lower
+                    // lip. The retained face is explicitly excluded below.
+                    float throat=Blend(1.597f,1.611f,y)*(1-Blend(1.618f,1.64f,y))
+                        *Blend(.002f,.026f,v.z)*(1-Blend(.03f,.06f,x));
+                    crown[i]=new Vector3(0,.009f,-.004f)*throat;
                     if(y<1.583f)section[i]=4;
                     continue;
                 }
@@ -56,6 +61,9 @@ namespace Titanium.Harbor
                     float fringe=Blend(1.796f,1.833f,y)*Blend(.016f,.066f,v.z);
                     crown[i]=new Vector3(-v.x*(.16f*hair+.18f*fringe+.14f*cap),
                         -.023f*cap-.009f*fringe,-v.z*.13f*hair-.032f*fringe);
+                    float nape=Blend(1.64f,1.683f,y)*(1-Blend(1.70f,1.74f,y))
+                        *(1-Blend(-.085f,-.032f,v.z));
+                    crown[i]+=new Vector3(-.16f*v.x,0,.012f)*nape;
                     continue;
                 }
                 if(sleeve>.09f || y>1.125f && x>.235f)
@@ -101,7 +109,11 @@ namespace Titanium.Harbor
                 var keep=new HashSet<Vector3>();
                 foreach(int i in face) keep.Add(vertices[i]);
                 for(int i=0;i<vertices.Length;i++)
-                    if(vertices[i].y>1.55f && keep.Contains(vertices[i]))deltas[4][i]=Vector3.zero;
+                    if(vertices[i].y>1.55f && keep.Contains(vertices[i]))
+                    {
+                        deltas[4][i]=Vector3.zero;
+                        if(vertices[i].y<1.69f)crown[i]=Vector3.zero;
+                    }
             }
             for(int i=0;i<Layers;i++)mesh.AddBlendShapeFrame("Rim "+i,100,deltas[i],null,null);
             mesh.AddBlendShapeFrame("Hair under helmet",100,crown,null,null);
@@ -149,15 +161,15 @@ namespace Titanium.Harbor
             for(int i=0;i<Layers;i++)
             {
                 float t=time-i*BayTools.Beat;
-                float fold=SmoothStep(0,1,InverseLerp(.645f,.735f,t));
+                float fold=i==4 ? Blend(.581f,.675f,t) : Blend(.645f,.735f,t);
                 skin.SetBlendShapeWeight(i,100*fold);
             }
             skin.SetBlendShapeWeight(Layers,100*Blend(.597f,.721f,time-6*BayTools.Beat));
             // Start gathering the underarm as the side shell comes in.
             float seam=Blend(.605f,.742f,time-4*BayTools.Beat);
-            skin.SetBlendShapeWeight(Layers+1,100*Max(lift,.73f*seam));
+            skin.SetBlendShapeWeight(Layers+1,100*Max(lift,seam));
             skin.SetBlendShapeWeight(Layers+2,100*lift);
-            while(trimmed<5 && time>=trimmed*BayTools.Beat+.704f)
+            while(trimmed<5 && time>=trimmed*BayTools.Beat+(trimmed==4?.671f:.704f))
                 RemoveCovered(skin,trimmed++);
             float arm=time-5*BayTools.Beat;
             if(trimmed==5 && arm>=HandWindow.Start)RemoveCovered(skin,trimmed++);
@@ -169,6 +181,12 @@ namespace Titanium.Harbor
             for(int i=0;i<count;i+=3)
             {
                 int a=triangles[i],b=triangles[i+1],c=triangles[i+2];
+                // An edge shared between the jacket and a raised sleeve
+                // spans the opening. Retire only the mixed gusset triangles
+                // under the rim. The free surface keeps its original pose.
+                if(closed==4 && Max(section[a],Max(section[b],section[c]))==5
+                    && Min(section[a],Min(section[b],section[c]))<=4
+                    && Min(vertices[a].y,Min(vertices[b].y,vertices[c].y))<1.37f)continue;
                 if(section[a]<=closed && section[b]<=closed && section[c]<=closed)continue;
                 triangles[write++]=a;
                 triangles[write++]=b;

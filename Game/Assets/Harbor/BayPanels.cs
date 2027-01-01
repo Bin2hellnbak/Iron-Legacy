@@ -12,11 +12,14 @@ namespace Titanium.Harbor
         {
             public Transform pivot, shell;
             public BayCassette drive;
+            public BayFeed loader;
+            public Transform fork;
+            public Vector3 staged;
             public Gauntlet hand;
             public Vector3 centre, normal, feed, clearance;
             public float start;
             public bool glove, seated, central;
-            public int group, side;
+            public int group, side, bank;
         }
         // The existing wrist brings six sleeve latches to the station.
         // Feed them from two elevated guides. A direct line from the
@@ -49,13 +52,13 @@ namespace Titanium.Harbor
                 if(present!=frame.gameObject.activeSelf)frame.gameObject.SetActive(present);
                 if(!present)return;
                 var root=rack.InverseTransformPoint(tool);
-                float feed=Ease(0,.041f,t)*(1-Ease(.90f,1.09f,t));
+                float feed=Ease(.012f,.027f,t)*(1-Ease(.90f,1.09f,t));
                 float slide=1-Ease(.045f,.61f,t);
-                var top=Vector3.Lerp(root,new Vector3(root.x,1.682f,root.z),feed);
+                var top=Vector3.Lerp(root,new Vector3(root.x,1.788f,root.z),feed);
                 Gauntlet.Span(post,root,top,.028f);
                 for(int j=0;j<2;j++)
                 {
-                    var elbow=Vector3.Lerp(top,new Vector3(root.x,1.682f,(2*j-1)*(.203f+.305f*slide)),feed);
+                    var elbow=Vector3.Lerp(top,new Vector3(root.x,1.788f,(2*j-1)*(.203f+.305f*slide)),feed);
                     Gauntlet.Span(arms[j],top,elbow,.022f);
                     var end=elbow;
                     end.x=Mathf.Lerp(elbow.x,side*(.24f+.435f*slide),feed);
@@ -127,7 +130,7 @@ namespace Titanium.Harbor
                     feed=new(0,.76f,.28f);
                     break;
             }
-            return new Panel {group=group,side=side,centre=centre,start=start,normal=normal,
+            return new Panel {group=group,side=side,bank=face,centre=centre,start=start,normal=normal,
                 central=id==71,glove=group==5 && detail==6,feed=feed,clearance=clamp};
         }
 
@@ -203,6 +206,7 @@ namespace Titanium.Harbor
             var cuts=Bake(rig,suit);
             yield return null;
             IndexCount=cuts.SourceIndices;
+            var magazine=new Dictionary<(int,int,int),BayFeed>();
             Material[] surfaces={finish,stock.frame,stock.steel};
             foreach(var pair in cuts.bins)
             {
@@ -224,18 +228,62 @@ namespace Titanium.Harbor
                     var anchor=plate.Socket(id==71?new Vector3(0,-.64f,1).normalized:p.normal);
                     p.drive=new BayCassette(p.pivot,p.shell,stock,anchor,p.normal,plate.mesh.bounds.size.magnitude,id);
                 }
+                int lane=p.glove ? 0 : p.group==6 ? -1 : p.clearance.z<0 ? -1 : 1;
+                var key=(p.group,p.side,lane);
+                if(!magazine.TryGetValue(key,out p.loader))
+                    magazine[key]=p.loader=new BayFeed(rack.transform,stock,p.group,p.side,lane,p.glove);
+                float gap=p.group is 3 or 4?.251f:.134f;
+                p.staged=p.centre+p.feed+p.clearance*gap;
+                if(p.group==2)p.staged.y-=.123f;
+                if(p.group==7)p.pivot.localRotation=Quaternion.AngleAxis(-40,Vector3.right);
+                p.shell.localPosition=.006f*p.clearance;
+                // The glove already has three pads. Other shells use a
+                // separate loading point away from the powered catch.
+                if(!p.glove)
+                {
+                    var direction=p.loader.Axis+Vector3.up*((id&2)==0?.62f:-.62f);
+                    if(p.group is 3 or 4)direction+=Vector3.left*Mathf.Sign(p.centre.x)*.77f;
+                    if(p.group==5)direction=p.loader.Axis-Vector3.up*.84f;
+                    if(p.group==7)direction=Vector3.up+Vector3.right*.63f;
+                    var socket=p.staged+p.pivot.localRotation*(p.shell.localPosition+
+                        plate.Socket(Quaternion.Inverse(p.pivot.localRotation)*direction.normalized));
+                    p.fork=p.loader.Fork(socket,stock);
+                }
                 parts.Add(p);
                 yield return null;
             }
         }
 
-        public void Sample(float time,BayTools tools,float lift)
+        void Load(float elapsed,float time)
+        {
+            foreach(var p in parts)
+            {
+                var back=p.loader.Sample(elapsed,time-p.start,p.fork);
+                if(time>=p.start)continue;
+                p.pivot.localPosition=p.staged+back;
+                if(p.glove)p.hand.Sample(0,rack.transform.TransformPoint(p.loader.Tip));
+            }
+        }
+
+        public void Prime(float elapsed)
+        {
+            Warm();
+            if(elapsed< -1.42f)return;
+            while(assembly!=null)Warm();
+            // Only the magazines are visible while the pilot gets into place.
+            skin.enabled=false;
+            Load(elapsed,-1);
+            if(!rack.activeSelf)rack.SetActive(true);
+        }
+
+        public void Sample(float time,BayTools tools,float lift,float elapsed)
         {
             if(!started)
             {
                 // Also handle large time steps and very low frame rates.
                 while(assembly!=null) Warm();
                 started=true;
+                skin.enabled=true;
                 pilot.forceRenderingOff=true;
                 outfit.Portrait(true);
                 rack.SetActive(true);
@@ -245,12 +293,12 @@ namespace Titanium.Harbor
                 guides[j].Sample(time-5*BayTools.Beat,tools.Feed(2*j-1,false));
                 fixtures[j].Sample(time,tools.Feed(2*j-1,time>=7*BayTools.Beat));
             }
+            Load(elapsed,time);
             Seated=Latched=0;
             foreach(var p in parts)
             {
                 float t=time-p.start;
-                if(t<0) {p.pivot.gameObject.SetActive(false);continue;}
-                if(!p.pivot.gameObject.activeSelf) p.pivot.gameObject.SetActive(true);
+                if(t<0)continue;
                 if(p.seated)
                 {
                     if(p.glove)p.hand.Sample(t,Vector3.zero);
@@ -269,7 +317,9 @@ namespace Titanium.Harbor
                 if(p.glove)
                 {
                     p.pivot.localPosition=p.centre+p.feed*(1-Ease(.045f,.405f,t));
-                    p.hand.Sample(t,tools.Feed(p.side,false));
+                    var grip=Vector3.Lerp(rack.transform.TransformPoint(p.loader.Tip),
+                        tools.Feed(p.side,false),Ease(.012f,.045f,t));
+                    p.hand.Sample(t,grip);
                     if(t>=.891f)Latched++;
                     continue;
                 }
@@ -294,7 +344,7 @@ namespace Titanium.Harbor
                     if(p.group==7)fixtures[0].GuideVisor(p.shell,t);
                     Vector3 tool=p.group switch
                     {
-                        1 or 3 or 4 => fixtures[k].Socket(p.pivot.localPosition,p.clearance.z<0?-1:1,p.central),
+                        0 or 1 or 2 or 3 or 4 or 6 => fixtures[k].Socket(p.pivot.localPosition,p.bank,p.central),
                         5 => guides[k].Feed(p),
                         7 => fixtures[0].Socket(p.pivot.localPosition,0,true),
                         _ => tools.Feed(p.side,false)
@@ -334,7 +384,7 @@ namespace Titanium.Harbor
         // through the final stroke, then withdraw before station handoff.
         static float DriveClock(float t)
         {
-            if(t<.045f) return .095f*Mathf.Clamp01(t/.045f);
+            if(t<.045f) return .095f*Ease(.024f,.045f,t);
             if(t<.785f) return Mathf.Lerp(.095f,.60f,Mathf.InverseLerp(.045f,.785f,t));
             return Mathf.LerpUnclamped(.60f,.82f,(t-.785f)/.105f);
         }
