@@ -22,6 +22,63 @@ namespace Titanium.Harbor
             if(!ok) {failed=true; Debug.LogError("Harbor check failed at "+action);}
         }
 
+        // Exercise both shoulders with the real skinning matrices. An arm can
+        // have short edges yet still pull a wide curtain across the ribcage.
+        void CheckArmholes(WalkerRig rig)
+        {
+            var skin=rig.Skin;
+            var bones=rig.Bones;
+            var saved=Array.ConvertAll(bones,b=>b.localRotation);
+            var baked=new Mesh();
+            try
+            {
+                for(int outfit=0;outfit<2;outfit++)
+                {
+                    if(outfit==1) rig.Outfit.Toggle();
+                    var mesh=skin.sharedMesh;
+                    var rest=mesh.vertices;
+                    var triangles=mesh.GetTriangles(0);
+                    foreach(float lift in new[]{35f,74f,100f})
+                    {
+                        for(int k=5;k<=13;k+=8)
+                        {
+                            int s=k==5?-1:1;
+                            bones[k].localRotation=Quaternion.Euler(0,0,s*8);
+                            bones[k+1].localRotation=Quaternion.Euler(0,0,s*lift);
+                            bones[k+2].localRotation=Quaternion.identity;
+                        }
+                        skin.BakeMesh(baked);
+                        var points=baked.vertices;
+                        var toChest=bones[2].worldToLocalMatrix*skin.transform.localToWorldMatrix;
+                        float longest=0;
+                        int left=0, right=0;
+                        bool clear=true;
+                        for(int j=0;j<triangles.Length;j++)
+                        {
+                            int a=triangles[j], b=triangles[j%3==2?j-2:j+1];
+                            if(rest[a].y<1.24f || rest[a].y>1.51f || Mathf.Abs(rest[a].x)<.095f) continue;
+                            float extra=Vector3.Distance(points[a],points[b])-Vector3.Distance(rest[a],rest[b]);
+                            longest=Mathf.Max(longest,extra);
+                            if(lift!=74) continue;
+                            Vector3 p=toChest.MultiplyPoint3x4(points[a]);
+                            float x=Mathf.Abs(p.x);
+                            if(x<.235f || x>.30f) continue;
+                            if(p.x<0) left++; else right++;
+                            if(p.y<.055f) clear=false;
+                        }
+                        Expect(longest<.040f,mesh.name+" shoulder stretch at "+lift);
+                        if(lift==74) Expect(left>0 && right>0 && clear,mesh.name+" underarm clearance");
+                    }
+                }
+            }
+            finally
+            {
+                if(rig.Outfit.Equipped) rig.Outfit.Toggle();
+                for(int i=0;i<bones.Length;i++) bones[i].localRotation=saved[i];
+                Destroy(baked);
+            }
+        }
+
         // Bind-space index count alone cannot catch missing surfaces or a
         // paper-thin cut. Compare actual outer area in the final fitting pose.
         static double Area(Mesh mesh)
@@ -138,6 +195,7 @@ namespace Titanium.Harbor
             var skin=p.GetComponentInChildren<SkinnedMeshRenderer>();
             Expect(skin && skin.bones.Length==22 && skin.sharedMesh.vertexCount>10000,"skin");
             Expect(EyeCheck.Visible(skin,true),"street eyes");
+            CheckArmholes(p.Rig);
             foreach (int hz in new[]{30,60,120}) Expect(EyeCheck.Timing(hz),"blink timing and glances "+hz);
             // A single long cap between cuff and finger once stretched across each palm.
             var mesh = skin.sharedMesh;

@@ -7,7 +7,6 @@ namespace Titanium.Harbor
     sealed class FitCloth
     {
         const int Layers=7;
-        const int Underarm=Layers;
         static float Blend(float a,float b,float y)=>SmoothStep(0,1,InverseLerp(a,b,y));
 
         readonly Vector3[] vertices;
@@ -20,7 +19,7 @@ namespace Titanium.Harbor
             triangles=mesh.triangles;
             count=triangles.Length;
             var weights=mesh.boneWeights;
-            var deltas=new Vector3[Layers+1][];
+            var deltas=new Vector3[Layers][];
             for(int i=0;i<deltas.Length;i++) deltas[i]=new Vector3[vertices.Length];
             for(int i=0;i<vertices.Length;i++)
             {
@@ -51,12 +50,6 @@ namespace Titanium.Harbor
                 float hair=Blend(1.68f,1.758f,y)*(1-Blend(.012f,.065f,v.z));
                 float cap=Blend(1.78f,1.85f,y);
                 deltas[6][i]=new Vector3(-v.x*.22f*hair,-.031f*cap,-v.z*.17f*hair);
-                // In the supplied coat some of the inner sleeve shares the
-                // chest weights. Gather that fabric high into the armhole
-                // before lifting, instead of pulling out a triangular web.
-                float seam=Blend(.015f,.2f,sleeve)*(1-Blend(.6f,.97f,sleeve));
-                float gather=Blend(1.193f,1.243f,y)*(1-Blend(1.394f,1.46f,y))*seam;
-                deltas[Underarm][i]=new Vector3(.014f*s,1.436f-y,0)*gather;
                 // Lifting turns the sleeve's lateral axis upwards. Centre
                 // the cloth on the raised gauntlet before the jaws close.
                 deltas[5][i]=sleeve*((arm-v)*.58f+new Vector3(.046f*s,.024f,0)*wrist);
@@ -90,8 +83,6 @@ namespace Titanium.Harbor
         {
             for(int i=0;i<Layers;i++)
                 skin.SetBlendShapeWeight(i,100*Blend(i==5?.48f:.64f,.825f,time-i*BayTools.Beat));
-
-            skin.SetBlendShapeWeight(Underarm,100*Blend(.76f,1.08f,time-4*BayTools.Beat));
 
             // Trim deep inside fully seated plates only. One continuous layer
             // stays visible above the overlap, even during a dropped frame.

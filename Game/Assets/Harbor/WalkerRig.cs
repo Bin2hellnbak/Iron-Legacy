@@ -119,14 +119,15 @@ namespace Titanium.Harbor
                 };
             for (int i = 0; i < count; i++) triangles[i] = reader.ReadInt32();
             for (int i = 0; i < bone.Length; i++) bind[i] = bone[i].worldToLocalMatrix * root.localToWorldMatrix;
-            int first=0;
-            if (resource=="Armour")
+            bool armour = resource=="Armour";
+            int first = armour ? reader.ReadInt32() : 0;
+            Armholes.Open(armour,ref positions,ref normals,ref uv,ref weights,ref triangles,ref first);
+            if (armour)
             {
-                first=reader.ReadInt32();
                 MachineLining.Cut(ref positions,ref normals,ref uv,ref weights,ref triangles,ref first);
-                n=positions.Length;
-                count=triangles.Length;
             }
+            n=positions.Length;
+            count=triangles.Length;
             var mesh = new Mesh { name = resource, indexFormat = IndexFormat.UInt32,
                 vertices = positions, normals = normals, uv = uv, triangles = triangles, bindposes = bind, boneWeights = weights };
             // Armour appends the first head index after the triangle stream.
