@@ -57,6 +57,8 @@ The director wants the original exterior of the faceplate preserved. For [TM-021
 
 [TM-020](https://github.com/Bin2hellnbak/Titanium-Man/issues/41) uses low shaft and gear harmonics for the limb drives. The first joint to reach the ground in an unarmoured collapse triggers a single body thump. Keep the voice separate. The sealed visor projects fine scales, a model-derived suit diagram and a terrain pulse. The pulse samples the actual map surfaces out to 340 metres every 16 seconds. The view returns to the unlit faceplate when powered down. Both perspectives use the same armour mesh, hinge, material and lining. Build relief into the inward face of the plate so the carrier rails and nose brace follow it as it opens.
 
+The director wants [fast forward flight](https://github.com/Bin2hellnbak/Titanium-Man/issues/67) to follow vertical camera aim. Keep hover and normal cruise level while the player looks around. Fade in guidance as speed builds and keep the manual altitude controls available.
+
 In armour, [one tap of the flight control](https://github.com/Bin2hellnbak/Titanium-Man/issues/62) lifts the pilot about a metre from the ground and holds altitude. Midair toggles do not add height. Climb and descent stay under player control.
 
 The director named the game **Iron Legacy**. Keep the existing application identity for saves and updates. In the [revised fitting](https://github.com/Bin2hellnbak/Titanium-Man/issues/58), close the chest before the pilot lifts his arms. Expose the catches, telescoping rods and rotary locks under each plate as the tools work.

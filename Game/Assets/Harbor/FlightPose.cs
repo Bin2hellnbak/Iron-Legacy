@@ -7,7 +7,7 @@ namespace Titanium.Harbor
     sealed class FlightPose
     {
         readonly FlightBalance balance = new();
-        float blend, cruise, climb, load;
+        float blend, cruise, climb, load, incline;
         public float Roll => balance.Bank;
         public float Throttle => load;
         public float Correction => (balance.Bank-balance.Lead)/18;
@@ -59,7 +59,7 @@ namespace Titanium.Harbor
         public void Reset()
         {
             balance.Reset();
-            blend = cruise = climb = load = 0;
+            blend = cruise = climb = load = incline = 0;
         }
 
         public void Apply(Transform[] bones, Vector3 motion, bool powered, float bank,
@@ -95,16 +95,24 @@ namespace Titanium.Harbor
             // Easy cruise stays upright. Fold at the waist, then flatten out
             // as the thrust stroke reaches the legs.
             float stream = surge.Flow;
-            float pitch = 4 + cruise*(34 - (climb>0 ? 16 : 8)*climb) + 32*stream
-                + 7*drive - 8*brake + 1.8f*heave - 6*surge.Hip + 5*surge.Kick;
+            float basePitch = 4 + cruise*(34 - (climb>0 ? 16 : 8)*climb) + 32*stream;
+            // Horizontal speed drops during a steep dive. Rotate the existing
+            // pose as a unit along the measured path, including the head and
+            // jet outlets. Let it unwind when the boost ends.
+            float grade = Mathf.Atan2(motion.y,speed)*Mathf.Rad2Deg;
+            float follow = Mathf.SmoothStep(0,1,Mathf.InverseLerp(16,24,motion.magnitude)) *
+                Mathf.SmoothStep(0,1,Mathf.Abs(grade)/15) * (surge.Limit/7);
+            incline = Mathf.Lerp(incline,(70-grade-basePitch)*follow,response);
+            var path = Quaternion.AngleAxis(incline,Vector3.right);
+            float pitch = basePitch + 7*drive - 8*brake + 1.8f*heave - 6*surge.Hip + 5*surge.Kick;
             float bankAngle = roll + 2.6f*sway;
-            var course = bones[0].parent.rotation;
+            var course = bones[0].parent.rotation * path;
             bones[0].localPosition = Vector3.Lerp(bones[0].localPosition,
                 new Vector3(.021f*sway, .96f+.022f*heave-.022f*brake-.058f*surge.Hip, -.055f*cruise+.012f*lift), w);
 
             // Roll around the course, then incline along it. The shoulders
             // turn in before the hips. The neck keeps the eyes on the exit.
-            var body = Quaternion.AngleAxis(bankAngle,Vector3.forward) * Quaternion.AngleAxis(pitch,Vector3.right);
+            var body = path * Quaternion.AngleAxis(bankAngle,Vector3.forward) * Quaternion.AngleAxis(pitch,Vector3.right);
             bones[0].localRotation = Quaternion.Slerp(bones[0].localRotation,body,w);
             float twist = Mathf.Clamp((lead-roll)*.26f,-8,8);
             Pose(1, 3+lift+9*surge.Hip-4*surge.Kick, -.07f*lead, twist*.46f);

@@ -32,7 +32,7 @@ namespace Titanium.Harbor
             }
             centre=bounds.center;
             for(int i=0;i<points.Count;i++) points[i]-=centre;
-            if(id!=112) Thicken(id/16);
+            if(id!=112) Thicken(id);
             mesh=new Mesh {
                 name="MK3 "+id,
                 indexFormat=points.Count>65535?IndexFormat.UInt32:IndexFormat.UInt16,
@@ -69,25 +69,41 @@ namespace Titanium.Harbor
             return best;
         }
 
-        void Thicken(int station)
+        // Pull the backing towards the axis of the limb. Extruding along
+        // individual scan normals folds the lip at a ridge or texture seam.
+        // A common affine inset keeps straight edges straight on both sides.
+        Vector3 Inner(int id,Vector3 local)
+        {
+            int station=id/16;
+            int side=(id&8)==0?-1:1;
+            Vector3 world=centre+local;
+            float along=world.x*side;
+            Vector3 axis=station switch
+            {
+                0=>new(.19f*side,.064f,-.015f),
+                1=>new(side*(.2f-.096f*world.y),world.y,-.059f),
+                2=>new(side*(.21f-.12f*world.y),world.y,-.014f),
+                5=>new(world.x,1.525f-.12f*along,-.037f+.21f*Mathf.Max(0,along-.45f)),
+                6=>new(0,1.735f,-.018f),
+                _=>new(0,world.y,-.03f)
+            };
+            float fraction=station switch {0=>.105f,1=>.14f,2=>.125f,5=>.115f,6=>.042f,_=>.103f};
+            return local*.984f+(axis-world)*fraction;
+        }
+
+        void Thicken(int id)
         {
             int count=points.Count;
             var weld=new int[count];
-            var smooth=new Vector3[count];
             var keys=new Dictionary<Vector3Int,int>(count);
             for(int i=0;i<count;i++)
             {
                 var key=Vector3Int.RoundToInt(points[i]*100000);
                 if(!keys.TryGetValue(key,out int root)) keys[key]=root=i;
                 weld[i]=root;
-                smooth[root]+=normals[i];
             }
-            float depth=station switch { 5=>.008f,6=>.006f,3 or 4=>.016f,_=>.012f };
             for(int i=0;i<count;i++)
-            {
-                var n=smooth[weld[i]].normalized;
-                Add(points[weld[i]]*.986f-n*depth,-normals[i]);
-            }
+                Add(Inner(id,points[weld[i]]),-normals[i]);
             var edges=new HashSet<(int,int)>();
             void Edge(int a,int b)
             {

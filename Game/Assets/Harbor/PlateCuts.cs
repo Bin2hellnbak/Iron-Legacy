@@ -55,9 +55,11 @@ namespace Titanium.Harbor
 
             static Cut Ribs(int i)
             {
-                float Rake(Vertex v) => v.p.y-.31f*Abs(v.p.x);
-                return new(v=>Rake(v)-1.287f,new(i),
-                    new(v=>Rake(v)-1.434f,new(i+2),new(i+4)));
+                // Keep the shoulder socket on one yoke. A cut through the
+                // armhole leaves a pointed sliver at its upper corner.
+                float Rake(Vertex v) => v.p.y-.15f*Abs(v.p.x);
+                return new(v=>Rake(v)-1.267f,new(i),
+                    new(v=>Rake(v)-1.348f,new(i+2),new(i+4)));
             }
 
             static Cut Arm(int side)
@@ -66,17 +68,19 @@ namespace Titanium.Harbor
                 static float Length(Vertex v) => Abs(v.p.x)-.17f*(v.p.y-1.45f);
                 Cut Sleeve(int j) => new(v=>v.p.z+.035f-.25f*Max(0,Length(v)-.53f),new(j),new(j+1));
                 return new(v=>Length(v)-.742f,
-                    new(v=>Length(v)-.486f,Sleeve(i),
+                    new(v=>Length(v)-.442f,Sleeve(i),
                         new(v=>Length(v)-.613f,Sleeve(i+2),Sleeve(i+4))),new(i+6));
             }
 
             Cut chest=new(v=>v.p.z+.024f,LeftRight(s=>Ribs(64+s)),
-                new(v=>Abs(v.p.x)-.098f-.17f*(v.p.y-1.38f),new(71),LeftRight(s=>Ribs(65+s))));
+                new(v=>Abs(v.p.x)-.107f+.045f*(v.p.y-1.38f),new(71),LeftRight(s=>Ribs(65+s))));
             Cut helmet=LeftRight(s=>new(v=>v.p.y-1.713f+.2f*v.p.z,FrontBack(96+s),FrontBack(98+s)));
             Cut trunk=new(v=>v.p.y-1.59f-3f*Max(0,Abs(v.p.x)-.103f),chest,helmet);
-            Cut body=new(v=>v.p.y-.897f-.14f*Abs(v.p.x),LeftRight(Legs),
+            // End the cuisses below the crotch bridge. The belt carries the
+            // entire bridge and the raised ridges along the hip.
+            Cut body=new(v=>v.p.y-.816f-.21f*Abs(v.p.x),LeftRight(Legs),
                 new(v=>v.p.y-1.184f-.19f*Abs(v.p.x),LeftRight(Belt),trunk));
-            return new(v=>Abs(v.p.x)-.216f-1.5f*Max(0,1.423f-v.p.y),body,LeftRight(Arm));
+            return new(v=>Abs(v.p.x)-.144f-1.1f*Max(0,1.454f-v.p.y),body,LeftRight(Arm));
         }
 
         public readonly List<Vertex> vertices;

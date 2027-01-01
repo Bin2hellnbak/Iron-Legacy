@@ -16,6 +16,7 @@
 | Finish fitting once on the pad | Space | A / Cross |
 | Open or close faceplate while equipped | H or pause menu | RB / R1 |
 | Launch into hover or toggle flight in the suit | F | B / Circle |
+| Aim fast forward flight | Hold W + Shift and look up or down with the mouse | Push the left stick forward, hold RT / R2 and aim with the right stick |
 | Climb or descend in flight | Hold Space or left Ctrl | Hold A / Cross or LT / L2 |
 | Toggle fullscreen | F11 | Open Settings and change Window mode |
 | Cycle shell colour while equipped | C | D-pad right |
@@ -25,6 +26,8 @@
 | Show controls | F1 | D-pad up |
 | Switch helmet display in first person (TM-017 builds) | F2 | D-pad down |
 | Choose a pause option | Mouse or arrows and Enter | D-pad or left stick and A / Cross |
+
+[Check vertical steering](https://github.com/Bin2hellnbak/Titanium-Man/issues/67) over open water with room to dive. Look up and down in a steady hover and at normal cruising speed. Height should stay steady. Accelerate forward, aim up, look level, then aim down. The suit should climb, level off, then dive. Hold manual climb against a dive and manual descent against a climb. Each should take over. Repeat in both views.
 
 Fly forward above the cranes. Hold Shift or RT / R2. The arms should fold just before the knees and push back into longer jets. Check for one short shake and a passing ring, then a stable fast view. Bank both ways with left and right input and by turning the camera. Release sprint to settle back to cruise. Switch to first person, land, and reset. [Report boost feedback](https://github.com/Bin2hellnbak/Titanium-Man/issues/50).
 

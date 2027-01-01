@@ -74,7 +74,9 @@ namespace Titanium.Harbor
                 seconds=Mathf.Max(0,floor.distance-.2f)/-vertical;
             float drop=Health.Drop;
             float prepare=armour ? Ease(2.6f,5,drop)*Ease(7,11,-vertical)*(1-Ease(.07f,.44f,seconds)) : 0;
-            float dive=Ease(3.6f,8,drop)*Ease(9,15,-vertical);
+            // Powered dives follow thrust. Keep the landing brace and impact
+            // checks live, but reserve the freefall pose for unpowered drops.
+            float dive=player.Flying ? 0 : Ease(3.6f,8,drop)*Ease(9,15,-vertical);
             Dive=Mathf.MoveTowards(Dive,dive,dt*3.8f);
             Brace=Mathf.MoveTowards(Brace,prepare,dt*6);
             pose.Dive(Dive,airTime);
