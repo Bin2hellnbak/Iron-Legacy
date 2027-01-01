@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-namespace Titanium
+namespace IronLegacy
 {
     public static class WindowsBuild
     {
@@ -14,8 +14,8 @@ namespace Titanium
         {
             if (PlayerSettings.SplashScreen.show || PlayerSettings.SplashScreen.showUnityLogo)
                 throw new InvalidOperationException("Disable the Unity splash and logo in Player Settings.");
-            PlayerSettings.companyName = "Titanium Man";
-            PlayerSettings.productName = "Titanium Man";
+            PlayerSettings.companyName = "Iron Legacy";
+            PlayerSettings.productName = "Iron Legacy";
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.defaultScreenWidth = 1280;
             PlayerSettings.defaultScreenHeight = 720;
@@ -23,7 +23,7 @@ namespace Titanium
 
             string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             if (scenes.Length == 0) throw new InvalidOperationException("No enabled scenes.");
-            const string output = "Builds/Windows/TitaniumMan.exe";
+            const string output = "Builds/Windows/IronLegacy.exe";
             if (Directory.Exists("Builds/Windows") && Directory.GetFileSystemEntries("Builds/Windows").Length != 0)
                 throw new IOException("Use an empty Builds/Windows directory to avoid stale binaries.");
 

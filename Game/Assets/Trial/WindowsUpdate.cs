@@ -21,7 +21,7 @@ namespace Titanium.Trial
     // an archive over the live player or copy arbitrary files from an old install.
     public static class WindowsUpdate
     {
-        public const string Exe = "TitaniumMan.exe";
+        public const string Exe = "IronLegacy.exe";
         public static bool ValidHash(string hash) => Regex.IsMatch(hash ?? "", @"\A[0-9A-F]{64}\z");
         public static bool ValidId(string name) => Regex.IsMatch(name ?? "", @"\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\z");
 
@@ -59,7 +59,7 @@ namespace Titanium.Trial
                 map.Add(SafeName(f.path), f.hash);
             }
             Require(map.ContainsKey(Exe) && map.ContainsKey("UnityPlayer.dll") && map.ContainsKey("VERSION.txt") &&
-                map.ContainsKey("TitaniumMan_Data/globalgamemanagers"));
+                map.ContainsKey("IronLegacy_Data/globalgamemanagers"));
             return map;
         }
 

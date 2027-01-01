@@ -5,7 +5,8 @@ param(
     [Parameter(Mandatory)][string]$Zip,
     [Parameter(Mandatory)][ValidatePattern('^v[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}$')][string]$Tag,
     [string]$PreviousInventory,
-    [string]$OutDir = 'release-files'
+    [string]$OutDir = 'release-files',
+    [switch]$LegacyLayout
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -14,9 +15,14 @@ if (Test-Path -LiteralPath $root) { throw "Choose a fresh output directory." }
 $work = Join-Path ([IO.Path]::GetTempPath()) ('TM-Update-' + [guid]::NewGuid().ToString('N'))
 $current = Join-Path $work 'full'
 [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path -LiteralPath $Zip).Path, $current)
+$player = if ($LegacyLayout) { 'TitaniumMan' } else { 'IronLegacy' }
+$catalog = if ($LegacyLayout) { 'inventory.json' } else { 'iron-legacy-inventory.json' }
+$manifest = if ($LegacyLayout) { 'update.json' } else { 'iron-legacy.json' }
 $version = Get-Content -LiteralPath (Join-Path $current 'VERSION.txt')
 if ($version[0] -notmatch '^[a-zA-Z0-9._-]{1,64}$' -or $version[1] -notmatch '^Commit [a-f0-9]{40}$' -or
-    $version[2] -notmatch '^SourceTime [0-9]+$' -or !(Test-Path -LiteralPath (Join-Path $current 'TitaniumMan.exe'))) {
+    $version[2] -notmatch '^SourceTime [0-9]+$' -or !(Test-Path -LiteralPath (Join-Path $current "$player.exe")) -or
+    !(Test-Path -LiteralPath (Join-Path $current "$($player)_Data/globalgamemanagers")) -or
+    [IO.Path]::GetFileName($Zip) -cnotmatch ("^" + $player + '-Win64-[a-zA-Z0-9._-]{1,64}\.zip$')) {
     throw 'Unexpected player or version format.'
 }
 function Get-Inventory([string]$Directory) {
@@ -71,9 +77,24 @@ if ($PreviousInventory) {
 }
 $entries = foreach ($path in $files.Keys) { @{ path=$path; hash=$files[$path] } }
 @{ build=$version[0]; sourceTime=$info.sourceTime; entries=@($entries) } | ConvertTo-Json -Depth 4 -Compress |
-    Set-Content -Encoding utf8NoBOM -LiteralPath (Join-Path $root 'inventory.json')
-$info.inventoryHash = (Get-FileHash -LiteralPath (Join-Path $root 'inventory.json')).Hash
-$info | ConvertTo-Json -Compress | Set-Content -Encoding utf8NoBOM -LiteralPath (Join-Path $root 'update.json')
+    Set-Content -Encoding utf8NoBOM -LiteralPath (Join-Path $root $catalog)
+$info.inventoryHash = (Get-FileHash -LiteralPath (Join-Path $root $catalog)).Hash
+$info | ConvertTo-Json -Compress | Set-Content -Encoding utf8NoBOM -LiteralPath (Join-Path $root $manifest)
+# Only the transition release needs a second layout. Older players pin the ZIP
+# prefix, executable and data folder. Reuse the tested binary and its new identity.
+if (!$LegacyLayout -and $PreviousInventory -and $old.files.Contains('TitaniumMan.exe')) {
+    Rename-Item -LiteralPath (Join-Path $current 'IronLegacy.exe') -NewName 'TitaniumMan.exe'
+    Rename-Item -LiteralPath (Join-Path $current 'IronLegacy_Data') -NewName 'TitaniumMan_Data'
+    # A different ID prevents applying a subsequent IronLegacy-only delta to this layout.
+    $version[0] = "transition-$Tag"
+    ($version -replace 'IronLegacy\.exe','TitaniumMan.exe') |
+        Set-Content -Encoding utf8NoBOM -LiteralPath (Join-Path $current 'VERSION.txt')
+    $bridge = Join-Path $root "TitaniumMan-Win64-transition-$Tag.zip"
+    [IO.Compression.ZipFile]::CreateFromDirectory($current, $bridge, [IO.Compression.CompressionLevel]::Optimal, $false)
+    $compat = Join-Path $work 'compat'
+    & $PSCommandPath -Zip $bridge -Tag $Tag -PreviousInventory $PreviousInventory -OutDir $compat -LegacyLayout
+    Get-ChildItem -LiteralPath $compat -File | Copy-Item -Destination $root
+}
 Get-ChildItem -LiteralPath $root | Select-Object Name,Length
 $resolved = (Resolve-Path -LiteralPath $work).Path
 if ([IO.Path]::GetDirectoryName($resolved) -eq [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath()) -and

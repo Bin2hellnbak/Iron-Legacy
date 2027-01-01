@@ -13,8 +13,8 @@ PlayerSettings:
   targetDevice: 2
   useOnDemandResources: 0
   accelerometerFrequency: 60
-  companyName: Titanium Man
-  productName: Titanium Man
+  companyName: Iron Legacy
+  productName: Iron Legacy
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
   m_SplashScreenBackgroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
@@ -183,7 +183,7 @@ PlayerSettings:
   androidMinAspectRatio: 1
   applicationIdentifier:
     Android: com.UnityTechnologies.URPBlank
-    Standalone: com.Unity-Technologies.URP-Blank
+    Standalone: com.ironlegacy.game
     iPhone: com.Unity-Technologies.URP-Blank
   buildNumber:
     Standalone: 0
@@ -985,7 +985,7 @@ PlayerSettings:
   cloudProjectId: 
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: 
+  projectName: Iron Legacy
   organizationId: 
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0

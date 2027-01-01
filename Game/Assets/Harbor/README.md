@@ -1,6 +1,6 @@
 # North Quay
 
-This is a temporary movement test. The director requested a realistic 3D map, a choice of first or third person, and gamepad support on Windows. The creative brief remains with [TM-002](https://github.com/Bin2hellnbak/Titanium-Man/issues/3).
+This is a temporary movement test. The director requested a realistic 3D map, a choice of first or third person, and gamepad support on Windows. The creative brief remains with [TM-002](https://github.com/Bin2hellnbak/Iron-Legacy/issues/3).
 
 ## Expand the map
 

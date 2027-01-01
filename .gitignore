@@ -16,6 +16,7 @@ id_ed25519
 # Windows players and distributable archives
 *.exe
 *.pdb
+IronLegacy-*.zip
 TitaniumMan-*.zip
 Patch-from-*.zip
 /release-files/

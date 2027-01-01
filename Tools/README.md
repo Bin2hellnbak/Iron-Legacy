@@ -9,19 +9,19 @@ Start at the repository root on Windows with a licensed editor, Unity CLI and Po
 ```powershell
 $commit = git rev-parse HEAD
 if ($LASTEXITCODE -or (git status --porcelain)) { throw "Commit the reviewed changes first" }
-unity build (Resolve-Path -LiteralPath Game).Path --target StandaloneWindows64 --execute-method Titanium.WindowsBuild.Build --timeout 1250
+unity build (Resolve-Path -LiteralPath Game).Path --target StandaloneWindows64 --execute-method IronLegacy.WindowsBuild.Build --timeout 1250
 if ($LASTEXITCODE) { throw "Unity export failed" }
 $id = "local-" + $commit.Substring(0,12) + "-" + (Get-Date -Format yyyyMMddHHmmss)
 ./Tools/Package-Windows.ps1 -BuildId $id -Commit $commit
 ```
 
-Use the absolute project path if multiple checkouts contain a folder named Game. The script rejects missing or empty runtime files and non-x64 executables. It packages without debugging backups, extracts to an isolated directory and runs `TitaniumMan.exe -batchmode -nographics -tmSmoke` once for the 3D map and once with `-tmTrial` for the original game. It requires a clean exit and a success marker for both before copying the ZIP to `artifacts/`. A failed check reports its log location. A graphics and input playtest on each supported Windows version is still needed.
+Use the absolute project path if multiple checkouts contain a folder named Game. The script rejects missing or empty runtime files and non-x64 executables. It packages without debugging backups, extracts to an isolated directory and runs `IronLegacy.exe -batchmode -nographics -tmSmoke` once for the 3D map and once with `-tmTrial` for the original game. It requires a clean exit and a success marker for both before copying the ZIP to `artifacts/`. A failed check reports its log location. A graphics and input playtest on each supported Windows version is still needed.
 
 ## Hosted setup for maintainers
 
 The Windows playtest workflow uses a GitHub-hosted Linux machine with the Unity Windows export module and a separate Windows machine for verification. No self-hosted machine is required. Workflow dispatch becomes available when the workflow is on the default branch.
 
-A maintainer must configure [GameCI for Unity Personal](https://game.ci/docs/github/activation/) in [Actions secrets](https://github.com/Bin2hellnbak/Titanium-Man/settings/secrets/actions) before the first hosted export. Use **New repository secret** separately for `UNITY_LICENSE` (the activated Unity license file contents), `UNITY_EMAIL` and `UNITY_PASSWORD` (the corresponding account). Follow the provider's current activation instructions. Use a suitable account you control. Never paste credentials into chat, source files, Issues or logs.
+A maintainer must configure [GameCI for Unity Personal](https://game.ci/docs/github/activation/) in [Actions secrets](https://github.com/Bin2hellnbak/Iron-Legacy/settings/secrets/actions) before the first hosted export. Use **New repository secret** separately for `UNITY_LICENSE` (the activated Unity license file contents), `UNITY_EMAIL` and `UNITY_PASSWORD` (the corresponding account). Follow the provider's current activation instructions. Use a suitable account you control. Never paste credentials into chat, source files, Issues or logs.
 
 Only people trusted with build credentials should have write access. Review all branch code, packages, editor scripts and workflow changes before running a manual build. The export step runs project code with access to those secrets. Keep credentials out of fork and unreviewed pull request builds.
 
@@ -38,15 +38,17 @@ Use this for a fixed path where opening a previous copy flashes its old menu bef
 
 ```powershell
 ./Tools/New-WindowsStarter.ps1 -Zip $zip -Sha256 $digest -Destination $newFolder -SdkRoot $sdk
-./Tools/Test-WindowsStarter.ps1 -Starter (Join-Path $newFolder 'TitaniumMan.exe')
+./Tools/Test-WindowsStarter.ps1 -Starter (Join-Path $newFolder 'IronLegacy.exe')
 ```
 
 The outer executable runs on the Windows .NET Framework. It starts either the original ZIP contents in `Player` or a newer locally selected game after checking the inventory and all files with the game's verifier. It passes `-tmStay` to the child to prevent a second redirect. The game still checks for optional stable updates. Test two launches from the outer executable, including one offline. Leave the previous installation available for recovery. Package and patch the original standalone player as usual. Keep the starter out of update inventories.
 
 ## Small updates
 
-The release job reads the previous release's file hashes from `inventory.json`. For the first release it uses [the local test build inventory](initial-inventory.json). This avoids downloading the previous game to compute changes. The full ZIP remains available for clean installs. `Tools/New-Update.ps1` stages changed files only, checks their combined hashes against the new inventory and omits the patch if files disappeared or it saves less than 20 percent.
+The release job reads the previous release's file hashes from `iron-legacy-inventory.json`. For the first release it uses [the local test build inventory](initial-inventory.json). This avoids downloading the previous game to compute changes. The full ZIP remains available for clean installs. `Tools/New-Update.ps1` stages changed files only, checks their combined hashes against the new inventory and omits the patch if files disappeared or it saves less than 20 percent.
 
-The player checks `update.json` on startup and retries once after a network failure. Each request has a 30-second timeout. Players can retry manually from Settings. It pins downloads to the named tag on the official repository and checks SHA-256 values for the archive, inventory and every staged file. The release publisher and GitHub account are trusted. Checksums do not independently authenticate a publisher. Keep all release assets together. New inventories use an array of path and hash entries. The packager can also read the original file map.
+The first promotion after the rename reads the old `inventory.json` and also creates a compatibility ZIP from the tested player. Older clients require the previous executable and data folder names. Their `update.json` stays pinned to that tag and is copied into future releases. Keep the transition tag and assets available. The transition copy uses a distinct build ID so it will receive the next full game before resuming small updates. Do not rename published assets.
+
+The player checks `iron-legacy.json` on startup and retries once after a network failure. Each request has a 30-second timeout. Players can retry manually from Settings. It pins downloads to the named tag on the official repository and checks SHA-256 values for the archive, inventory and every staged file. The release publisher and GitHub account are trusted. Checksums do not independently authenticate a publisher. Keep all release assets together. New inventories use an array of path and hash entries. The packager can also read the original file map.
 
 Run `./Tools/Test-Update.ps1 -FullZip <zip> -ReleaseDir <release-files> -PreviousZip <previous-zip>` with PowerShell 7 on Windows. It uses the player installer to check the full package, the smaller patch when available, a damaged baseline, a bad digest and an invalid path. The installed game, local saves and production release stay untouched. Test a real update from the previous supported player when a new release is authorized.

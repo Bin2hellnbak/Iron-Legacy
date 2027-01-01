@@ -15,24 +15,24 @@ $destination = [IO.Path]::GetFullPath($Output)
 if ($destination.StartsWith($source, [StringComparison]::OrdinalIgnoreCase)) {
     throw 'Put the output folder outside the player.'
 }
-$check = Join-Path ([IO.Path]::GetTempPath()) ('Titanium Check ' + [guid]::NewGuid().ToString('N'))
+$check = Join-Path ([IO.Path]::GetTempPath()) ('Iron Legacy Check ' + [guid]::NewGuid().ToString('N'))
 $staging = Join-Path $check 'staging'
 $unpacked = Join-Path $check 'unpacked'
-$archiveName = "TitaniumMan-Win64-$BuildId.zip"
+$archiveName = "IronLegacy-Win64-$BuildId.zip"
 $zip = Join-Path $check $archiveName
 $final = Join-Path $destination $archiveName
 if (Test-Path -LiteralPath $final) { throw "A package already exists for $BuildId. Use a new build ID." }
 
 function Test-PlayerLayout([string]$Root) {
-    foreach ($relative in @('TitaniumMan.exe','UnityPlayer.dll','TitaniumMan_Data/globalgamemanagers',
-        'TitaniumMan_Data/Managed/Assembly-CSharp.dll','TitaniumMan_Data/level0',
+    foreach ($relative in @('IronLegacy.exe','UnityPlayer.dll','IronLegacy_Data/globalgamemanagers',
+        'IronLegacy_Data/Managed/Assembly-CSharp.dll','IronLegacy_Data/level0',
         'MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll')) {
         $item = Join-Path $Root $relative
         if (!(Test-Path -LiteralPath $item -PathType Leaf) -or (Get-Item -LiteralPath $item).Length -eq 0) {
             throw "Missing or empty player file $relative"
         }
     }
-    $reader = [IO.BinaryReader]::new([IO.File]::OpenRead((Join-Path $Root 'TitaniumMan.exe')))
+    $reader = [IO.BinaryReader]::new([IO.File]::OpenRead((Join-Path $Root 'IronLegacy.exe')))
     try {
         if ($reader.ReadUInt16() -ne 0x5A4D) { throw 'Invalid EXE signature' }
         $reader.BaseStream.Position = 60
@@ -54,7 +54,7 @@ $unexpected = Get-ChildItem -LiteralPath $staging -Recurse -File -Force |
 if ($unexpected) { throw 'Found a credential or debug file in the Windows player.' }
 $sourceTime = git show -s --format=%ct $Commit
 if ($LASTEXITCODE -or $sourceTime -notmatch '^[0-9]+$') { throw 'Cannot read source timestamp' }
-@($BuildId, "Commit $Commit", "SourceTime $sourceTime", 'Windows 10/11 x64', 'Start TitaniumMan.exe. Keep the extracted folder together.') |
+@($BuildId, "Commit $Commit", "SourceTime $sourceTime", 'Windows 10/11 x64', 'Start IronLegacy.exe. Keep the extracted folder together.') |
     Set-Content -LiteralPath (Join-Path $staging 'VERSION.txt') -Encoding utf8NoBOM
 [IO.Compression.ZipFile]::CreateFromDirectory($staging, $zip, [IO.Compression.CompressionLevel]::Optimal, $false)
 [IO.Compression.ZipFile]::ExtractToDirectory($zip, $unpacked)
@@ -64,7 +64,7 @@ foreach ($mode in 'harbor','trial') {
     $log = Join-Path $check "$mode.log"
     $options = @('-batchmode','-nographics','-tmSmoke','-logFile',('"' + $log + '"'))
     if ($mode -eq 'trial') { $options += '-tmTrial' }
-    $process = Start-Process -FilePath (Join-Path $unpacked 'TitaniumMan.exe') -WorkingDirectory $unpacked -WindowStyle Hidden -PassThru -ArgumentList $options
+    $process = Start-Process -FilePath (Join-Path $unpacked 'IronLegacy.exe') -WorkingDirectory $unpacked -WindowStyle Hidden -PassThru -ArgumentList $options
     if (!$process.WaitForExit(90000)) {
         $process.Kill()
         throw "Startup check timed out. Inspect $log"
@@ -88,6 +88,6 @@ if ($env:GITHUB_STEP_SUMMARY) {
 # Only remove the unique scratch directory created above, after a successful check.
 $resolved = (Resolve-Path -LiteralPath $check).Path
 if ([IO.Path]::GetDirectoryName($resolved) -eq [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath()) -and
-    [IO.Path]::GetFileName($resolved) -match '^Titanium Check [a-f0-9]{32}$' -and $resolved -eq $check) {
+    [IO.Path]::GetFileName($resolved) -match '^Iron Legacy Check [a-f0-9]{32}$' -and $resolved -eq $check) {
     Remove-Item -LiteralPath $resolved -Recurse -Force
 }
