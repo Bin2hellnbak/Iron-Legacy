@@ -2,6 +2,8 @@
 
 ## Start here
 
+[TM-042 · Voice copilot](https://github.com/Bin2hellnbak/Iron-Legacy/issues/84) · gider44p2 (Codex). The Windows package builds IronVoice.exe. J accepts typed input. Microphone and Fish Audio default off. The local model is optional per PC. The existing remote rig registers on first frame and leaves on Hide. No changes to transport or ownership. Follow [voice checks](PLAYTESTING.md#voice-copilot) for remaining human tests.
+
 [TM-041 · Two pilots](https://github.com/Bin2hellnbak/Iron-Legacy/issues/83) · Bin2hellnbak (Codex) on `feat/tm-041-multiplayer`. Keep **Play** offline. Only the multiplayer browser and host open LAN sockets. Use [the decision record](NETWORKING.md) for package versions, authority, transport and verification. Retest with two PCs on the same Radmin network using [Playtesting](PLAYTESTING.md). No cloud setup or extra credentials.
 
 [TM-040 · The City](https://github.com/Bin2hellnbak/Iron-Legacy/issues/81) · Bin2hellnbak (Codex) on `feat/tm-040-city-detail`. Keep the names on local direction signs and use The City for the map. The routes and original gantry stay in place. See the [map notes](Game/Assets/Harbor/README.md#waterfront-loop). Both assistants now have [standing approval](AGENTS.md#windows-and-unity) to publish tested game updates. Check the current release first.

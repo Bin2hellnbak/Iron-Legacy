@@ -16,6 +16,7 @@ No unassigned milestones. Search Issues for available bugs.
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-042 · Voice copilot](https://github.com/Bin2hellnbak/Iron-Legacy/issues/84) | gider44p2 (Codex) | `feat/tm-042-voice-pilot` · Check physical microphone, optional speech and approach to a second pilot on two PCs. |
 | [TM-041 · Two pilots](https://github.com/Bin2hellnbak/Iron-Legacy/issues/83) | Bin2hellnbak (Codex) | `feat/tm-041-multiplayer` · On two PCs, verify automatic discovery on Radmin, flight, simultaneous gantry requests and rejoining. |
 | [TM-040 · The City](https://github.com/Bin2hellnbak/Iron-Legacy/issues/81) | Bin2hellnbak (Codex) | `feat/tm-040-city-detail` · Compare the waterfront at ground level and from the roofs by day and night. Retest the routes on a physical controller. |
 | [TM-036 · Gantry fitting](https://github.com/Bin2hellnbak/Iron-Legacy/issues/70) | Bin2hellnbak (Codex) | Retest both arms during chest lock and glove delivery on `fix/tm-036-arm-continuity`. Check both Q choices, trouser coverage and the final handoff at your normal resolution. |

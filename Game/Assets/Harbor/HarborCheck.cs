@@ -1034,6 +1034,7 @@ namespace Titanium.Harbor
                 Expect(!bay.Active && !skin.forceRenderingOff && suit.Equipped==(pass==1),
                     "restore pilot on cancel and wearable on skip");
             }
+            VoiceCheck.Run(p,Expect);
             if(!failed) Debug.Log("TM_SMOKE_PASS "+p.BuildId);
             Application.Quit(failed ? 1 : 0);
         }

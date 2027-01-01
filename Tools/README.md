@@ -2,6 +2,14 @@
 
 The Unity project is in `Game/`. Use Unity **6000.7.1f1**, C#, the Universal Render Pipeline and the Windows x64 Mono player. Keep the editor version in `ProjectSettings/ProjectVersion.txt` aligned with the image in `windows.yml`. Retain Unity metadata and the package lock file.
 
+## Copilot
+
+Package on Windows with the .NET Framework 4.x x64 compiler and System.Speech. The packaging script builds IronVoice.exe next to the game. Run `IronVoice.exe --test` on a PC with Windows English speech installed to emulate the nearest-player command without opening a microphone. English speech and desktop microphone permission are needed only for voice input. Use Settings with the mouse.
+
+Settings downloads [Qwen 2.5 1.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) and [llama.cpp CPU x64](https://github.com/ggml-org/llama.cpp/releases/tag/b13893) into the local profile's Assistant folder. SHA-256 checks precede use. Questions travel over a local pipe to a one-shot offline process. The model can be wrong. No question, recording, key or model belongs in a build or test log.
+
+Fish Audio is optional. Use a private per-user `FISH_API_KEY` on each PC. Only enable spoken replies if sending reply text to Fish Audio is acceptable. The game uses the selected reference and falls back to text. Never put a key in PlayerPrefs, repository files or the release workflow.
+
 ## Local build
 
 Start at the repository root on Windows with a licensed editor, Unity CLI and PowerShell 7. Close the project in the editor. Use a clean checkout with an empty `Game/Builds/Windows` directory. Move any previous player outside the source tree first.

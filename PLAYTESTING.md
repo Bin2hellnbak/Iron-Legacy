@@ -1,5 +1,12 @@
 # Windows playtesting
 
+## Voice copilot
+
+1. Start offline. Confirm the microphone is off. Press J, type “mark here” and press Enter. Move away and request “fly to my waypoint”. Check hands-free fitting, collision, arrival and manual override. Try “land” and “help”.
+2. In Settings choose hold B. Wait for Listening and say “fly to pad two”. Release B and check the microphone closes. Try always-on, compare “status” with “Jarvis, status”, then pause and switch windows. Test denied microphone access and J fallback.
+3. Connect two pilots. Request “Jarvis, fly me to the nearest player”. Move the target, then disconnect. Check manual control on loss of contact and no target in solo.
+4. Check a local answer with Fish Audio off. Enable spoken replies only with an individual key. Compare a short reply, an offline failure and microphone recovery after playback. Confirm text remains usable.
+
 ## Play together
 
 1. Update both copies. Check the build IDs at the bottom of the title screens. Use the same trusted home network, or connect both PCs to the same private Radmin VPN network first.

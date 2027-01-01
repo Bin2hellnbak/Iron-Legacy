@@ -1,5 +1,9 @@
 # Iron Legacy game design
 
+## Voice copilot (TM-042)
+
+The director chose push to talk or continuous gameplay listening, optional on-device answers and one specific Fish Audio voice. The player can issue the same commands by typing. Only a fixed set of game commands can move the pilot. Answers are display and speech only. Fly via the existing suit and collision controller, approaching above the goal and returning control on arrival, obstruction, loss of contact or manual input. Use the other pilot already visible in the shared city.
+
 **What should the player be doing and feeling in a typical minute of play?**
 
 A short answer in everyday language is enough to begin. The assistant will turn it into a draft for the director to review.

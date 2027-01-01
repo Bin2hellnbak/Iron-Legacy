@@ -49,6 +49,7 @@ foreach ($part in Get-ChildItem -LiteralPath $source -Force) {
     if ($part.Name -match 'DoNotShip|BackUpThisFolder|\.pdb$|\.provenance\.json$') { continue }
     Copy-Item -LiteralPath $part.FullName -Destination $staging -Recurse
 }
+& "$PSScriptRoot/Build-Voice.ps1" -Output $staging
 $unexpected = Get-ChildItem -LiteralPath $staging -Recurse -File -Force |
     Where-Object { $_.Name -match '(^\.env|\.ulf$|\.alf$|\.key$|\.pem$|\.pfx$|\.p12$|\.pdb$)' }
 if ($unexpected) { throw 'Found a credential or debug file in the Windows player.' }

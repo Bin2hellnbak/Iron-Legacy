@@ -2,6 +2,12 @@
 
 Iron Legacy is a standalone Windows x64 game in development. Two developers and their AI assistants share this repository. The game director sets the creative direction and approves major technical choices.
 
+## Jarvis
+
+Press **J** in The City, type a question or command and press Enter. In **Settings → Voice & navigation**, choose Off, hold **B** or listen during gameplay. Wait for Listening. In always-on mode start with “Jarvis”. Try “Jarvis, fly me to the nearest player”, “mark here”, “fly to my waypoint”, “land” or “stop”. Movement controls take over. Finish a suit call before flying.
+
+English speech recognition runs on Windows. Commands work without the optional 1.15 GB local download. For spoken replies, set your own Windows user environment variable `FISH_API_KEY`, restart the game and enable Fish Audio. This sends reply text to Fish Audio and may use credits. Leave it off for text only. Keep keys private. See [setup](Tools/README.md#copilot).
+
 ## Current state
 
 We are using **Unity 6 and C#** to build a standalone game for **Windows 10 and 11 x64**. Explore **The City**. Start at North Quay and cross the bay to Meridian and Tideway. Three bridges connect the waterfront, and four rooftops have marked landing pads. Switch between first and third person while exploring on foot or in flight. The setting is temporary and the final genre and gameplay are open.
