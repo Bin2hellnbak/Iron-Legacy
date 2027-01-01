@@ -358,6 +358,10 @@ namespace Titanium.Harbor
                     foreach(Transform support in rack)
                     {
                         if(support.name!="Travelling saddle" || !support.gameObject.activeSelf)continue;
+                        if(bay.Seated==bay.Count)
+                            foreach(Transform part in support)
+                                if(part.name=="Temple pin")
+                                    Expect(!part.gameObject.activeSelf,"park visor pins before withdrawal");
                         var crosshead=support.Find("Crosshead");
                         if(crosshead.localScale.y<.15f)continue;
                         if(bay.Seated==36 && crosshead.localPosition.y<1.27f)chestGuide=true;

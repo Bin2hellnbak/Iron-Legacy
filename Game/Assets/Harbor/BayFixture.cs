@@ -15,6 +15,7 @@ namespace Titanium.Harbor
         readonly Vector3[] feet=new Vector3[2];
         readonly int side;
         int group;
+        const float PinReturn=.89f;
 
         public BayFixture(Transform rack,int side,BayCassette.Stock stock)
         {
@@ -58,12 +59,15 @@ namespace Titanium.Harbor
             var root=rack.InverseTransformPoint(feed);
             float slide=1-Ease(.045f,.61f,t),wave=Sin(PI*slide);
             float extend=Ease(0,.024f,t)*(1-Ease(.89f,1.09f,t));
+            // A collapsed rod still draws its end caps. Park the entire
+            // pin with its seat before the saddle starts its return.
+            bool pins=group==7 && t>0 && t<PinReturn;
             float height=group switch{0=>.196f,1=>.271f,2=>.267f,3=>.247f,4=>.295f,6=>.226f,_=>.088f};
             for(int i=0;i<2;i++)
             {
                 int sign=i*2-1;
-                if(forks[i] && forks[i].gameObject.activeSelf!=(group==7))
-                    forks[i].gameObject.SetActive(group==7);
+                if(forks[i] && forks[i].gameObject.activeSelf!=pins)
+                    forks[i].gameObject.SetActive(pins);
                 Vector3 foot;
                 if(group is 0 or 2 or 6)
                 {
@@ -128,7 +132,7 @@ namespace Titanium.Harbor
             {
                 var contact=shell.TransformPoint(i==0?new Vector3(-.071f,.0207f,.0125f):new Vector3(.0712f,.0205f,.0097f));
                 var point=rack.InverseTransformPoint(contact);
-                float travel=Ease(0,.04f,t)*(1-Ease(.801f,.89f,t));
+                float travel=Ease(0,.04f,t)*(1-Ease(.801f,PinReturn,t));
                 Gauntlet.Span(forks[i],feet[i],Vector3.Lerp(feet[i],point,travel),.012f);
             }
         }
