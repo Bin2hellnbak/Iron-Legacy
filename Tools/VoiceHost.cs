@@ -23,7 +23,7 @@ static class VoiceHost
         var recognizer = new SpeechRecognitionEngine(installed);
         var commands = new Choices("stop", "cancel", "land", "take off", "hover", "suit up",
             "open visor", "close visor", "mark here", "set waypoint", "clear waypoint",
-            "status", "help", "where am I", "how high am I", "how fast am I");
+            "hello", "voice check", "status", "help", "where am I", "how high am I", "how fast am I");
         var route = new GrammarBuilder { Culture = installed.Culture };
         route.Append(new Choices("fly me to", "fly to", "take me to", "mark", "set a waypoint to"));
         route.Append(new Choices("the nearest player", "the nearest pad", "the waypoint", "my waypoint",
@@ -35,6 +35,14 @@ static class VoiceHost
         grammar.Append(commands);
         recognizer.LoadGrammar(new Grammar(grammar));
         recognizer.LoadGrammar(new DictationGrammar());
+        // Send a coarse level meter only. Samples stay in Windows Speech.
+        var meter = System.Diagnostics.Stopwatch.StartNew();
+        recognizer.AudioLevelUpdated += (sender, e) => {
+            string id = capture;
+            if (id == null || meter.ElapsedMilliseconds < 80) return;
+            meter.Restart();
+            Send("level " + id + " " + e.AudioLevel);
+        };
         recognizer.SpeechRecognized += (sender, e) => {
             string id = capture;
             if (id != null && e.Result.Confidence >= .53f)
@@ -55,6 +63,7 @@ static class VoiceHost
         else engine.RecognizeAsyncCancel();
         if (!stopped.WaitOne(1800)) throw new TimeoutException();
         engine.SetInputToNull();
+        if (finish && capture != null) Send("ended " + capture);
         capture = null;
     }
 
@@ -66,7 +75,10 @@ static class VoiceHost
             using (var check = Create())
             {
                 var result = check.EmulateRecognize("Jarvis fly me to the nearest player");
-                if (result == null) return 1;
+                if (result == null || !result.Text.Equals("Jarvis fly me to the nearest player", StringComparison.OrdinalIgnoreCase)) return 1;
+                Send(result.Text);
+                result = check.EmulateRecognize("Jarvis voice check");
+                if (result == null || !result.Text.Equals("Jarvis voice check", StringComparison.OrdinalIgnoreCase)) return 1;
                 Send(result.Text);
                 return 0;
             }

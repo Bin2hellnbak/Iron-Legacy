@@ -21,6 +21,8 @@ namespace Titanium.Harbor
             p.Respawn();
             for(int i=0;i<12;i++) p.Simulate(Vector2.zero,false,false,dt);
             if(p.Rig.Outfit.Equipped) p.ChangeOutfit();
+            pilot.Submit("Jarvis, voice check.");
+            check(pilot.Reply=="Systems online. I can hear you." && !guide.Active,"voice check without local model");
             pilot.Submit("Jarvis, fly me to the nearest player.");
             check(!guide.Active && guide.Label==null,"no phantom contacts");
             pilot.Submit("Jarvis, mark here");

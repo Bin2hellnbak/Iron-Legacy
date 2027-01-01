@@ -4,6 +4,8 @@ Iron Legacy is a standalone Windows x64 game in development. Two developers and 
 
 ## Jarvis
 
+Use **Settings → Voice & navigation → Test voice** with Fish Audio on to hear the selected voice without opening the microphone. In the city, hold B, wait for Listening, say “Jarvis, voice check” and release B. The blue meter shows input level. Text appears first while the voice loads.
+
 Press **J** in The City, type a question or command and press Enter. In **Settings → Voice & navigation**, choose Off, hold **B** or listen during gameplay. Wait for Listening. In always-on mode start with “Jarvis”. Try “Jarvis, fly me to the nearest player”, “mark here”, “fly to my waypoint”, “land” or “stop”. Movement controls take over. Finish a suit call before flying.
 
 English speech recognition runs on Windows. Commands work without the optional 1.15 GB local download. For spoken replies, set your own Windows user environment variable `FISH_API_KEY`, restart the game and enable Fish Audio. This sends reply text to Fish Audio and may use credits. Leave it off for text only. Keep keys private. See [setup](Tools/README.md#copilot).

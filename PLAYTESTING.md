@@ -2,6 +2,8 @@
 
 ## Voice copilot
 
+With microphone input off and Fish Audio on, click **Test voice**. Confirm the selected voice plays once and Cancel test stops it. Return to play, hold B, wait for Listening and say “Jarvis, voice check”. Check meter activity. Keep holding until “Heard you” appears, then release. Expect one spoken reply after key-up. Repeat with a muted headset and listen for feedback after unmuting. Check the message after silence and verify switching windows stops the mic.
+
 1. Start offline. Confirm the microphone is off. Press J, type “mark here” and press Enter. Move away and request “fly to my waypoint”. Check hands-free fitting, collision, arrival and manual override. Try “land” and “help”.
 2. In Settings choose hold B. Wait for Listening and say “fly to pad two”. Release B and check the microphone closes. Try always-on, compare “status” with “Jarvis, status”, then pause and switch windows. Test denied microphone access and J fallback.
 3. Connect two pilots. Request “Jarvis, fly me to the nearest player”. Move the target, then disconnect. Check manual control on loss of contact and no target in solo.

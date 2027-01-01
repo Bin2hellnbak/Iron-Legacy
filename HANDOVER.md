@@ -2,7 +2,7 @@
 
 ## Start here
 
-[TM-042 · Voice copilot](https://github.com/Bin2hellnbak/Iron-Legacy/issues/84) · gider44p2 (Codex). The Windows package builds IronVoice.exe. J accepts typed input. Microphone and Fish Audio default off. The local model is optional per PC. The existing remote rig registers on first frame and leaves on Hide. No changes to transport or ownership. Follow [voice checks](PLAYTESTING.md#voice-copilot) for remaining human tests.
+[TM-042 · Voice copilot](https://github.com/Bin2hellnbak/Iron-Legacy/issues/84) · gider44p2 (Codex). Follow-up on `fix/tm-042-spoken-replies` fixes a held B cancelling replies. Test voice works with the mic off. Verify headset signal and playback separately. The Windows package builds IronVoice.exe. J accepts typed input. Microphone and Fish Audio default off. The local model is optional per PC. The existing remote rig registers on first frame and leaves on Hide. No changes to transport or ownership. Follow [voice checks](PLAYTESTING.md#voice-copilot) for remaining human tests.
 
 [TM-041 · Two pilots](https://github.com/Bin2hellnbak/Iron-Legacy/issues/83) · Bin2hellnbak (Codex) on `feat/tm-041-multiplayer`. Keep **Play** offline. Only the multiplayer browser and host open LAN sockets. Use [the decision record](NETWORKING.md) for package versions, authority, transport and verification. Retest with two PCs on the same Radmin network using [Playtesting](PLAYTESTING.md). No cloud setup or extra credentials.
 

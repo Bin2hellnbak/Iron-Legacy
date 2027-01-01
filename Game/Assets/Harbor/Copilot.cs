@@ -21,6 +21,11 @@ namespace Titanium.Harbor
         int mode, serial;
         float until, quiet;
         bool fish, listening, ready, installed, loading, asking, muted;
+        int level, peak;
+        bool heard, preview;
+        string voiceStatus="";
+        const string Greeting="Systems online. I can hear you.";
+        const string Preview="Voice check complete. Systems online.";
         Process host;
         readonly ConcurrentQueue<string> messages=new();
         AudioSource speaker;
@@ -93,7 +98,12 @@ namespace Titanium.Harbor
             if(active==listening) return;
             ready=false;
             listening=active;
-            if(active) Send("listen "+(++serial));
+            if(active)
+            {
+                heard=false;
+                level=peak=0;
+                Send("listen "+(++serial));
+            }
             else Send(finish ? "finish" : "mute");
         }
 
@@ -115,17 +125,33 @@ namespace Titanium.Harbor
             var kb=Keyboard.current;
             bool allowed=AwakeForInput && !muted && !speaker.isPlaying && Time.unscaledTime>=quiet;
             bool held=kb?.bKey.isPressed==true;
-            if(mode==1 && held && (pending!=null || speaker.isPlaying)) Hush();
+            // Only a new press interrupts a previous reply. Recognition can
+            // finish before key-up, while the server is still preparing audio.
+            if(preview && (!p.Settings.Visible || !Application.isFocused)) Hush();
+            if(mode==1 && kb?.bKey.wasPressedThisFrame==true && AwakeForInput && !preview) Hush();
             bool want=allowed && (mode==2 || mode==1 && held);
             if(want!=listening) Capture(want,allowed && mode==1 && !held);
             while(messages.TryDequeue(out var msg))
             {
                 string prefix="heard "+serial+" ";
                 if(msg=="ready "+serial) ready=listening;
+                else if(msg.StartsWith("level "+serial+" ") && listening)
+                {
+                    int.TryParse(msg.Substring(msg.LastIndexOf(' ')+1),out level);
+                    peak=Mathf.Max(peak,level);
+                }
+                else if(msg=="ended "+serial && mode==1 && !heard && AwakeForInput)
+                    Show(peak==0 ? "No mic signal. Check your headset mute and Windows input device." :
+                        "I heard sound but missed the words. Hold B until Listening, then say voice check.");
                 else if(msg.StartsWith(prefix) && allowed && mode!=0 && AwakeForInput)
                 {
                     string words=msg.Substring(prefix.Length);
-                    if(mode==1 || Clean(words).StartsWith("jarvis ")) Submit(words);
+                    string clean=Clean(words);
+                    if(mode==1 || clean=="jarvis" || clean.StartsWith("jarvis "))
+                    {
+                        heard=true;
+                        Submit(words);
+                    }
                 }
                 else if(msg.StartsWith("error "))
                 {
@@ -170,11 +196,14 @@ namespace Titanium.Harbor
 
         public void Submit(string text)
         {
+            if(Clean(text)=="jarvis") { Say(Greeting); return; }
             string words=Regex.Replace(Clean(text),@"^jarvis\b *|^please | please$","").Trim();
             if(words.Length==0) return;
             if(Guide.Command(words)) return;
             switch(words)
             {
+                case "hello": case "hello jarvis": case "voice check": case "can you hear me":
+                    Say(Greeting); return;
                 case "suit up": case "call suit":
                     p.Delivery.Begin();
                     Say(p.Delivery.Active?"Suit inbound.":p.Rig.Outfit.Equipped?"Suit already fitted.":"Stand on solid ground."); return;
@@ -214,6 +243,8 @@ namespace Titanium.Harbor
 
         void Hush()
         {
+            if(preview) voiceStatus="";
+            preview=false;
             if(speech!=null) StopCoroutine(speech);
             speech=null;
             pending?.Abort();
@@ -228,6 +259,15 @@ namespace Titanium.Harbor
             }
         }
 
+        void TestVoice()
+        {
+            if(!fish || p.Testing) return;
+            Hush();
+            preview=true;
+            voiceStatus="Preparing the selected voice...";
+            speech=StartCoroutine(Speak(Preview));
+        }
+
         IEnumerator Speak(string text)
         {
             var request=UnityWebRequestMultimedia.GetAudioClip("https://api.fish.audio/v1/tts",AudioType.MPEG);
@@ -238,20 +278,40 @@ namespace Titanium.Harbor
             request.SetRequestHeader("model","s3-pro-free");
             request.SetRequestHeader("Authorization","Bearer "+key.Trim());
             request.redirectLimit=0;
-            request.timeout=60;
+            request.timeout=120;
             yield return request.SendWebRequest();
-            var clip=request.result==UnityWebRequest.Result.Success ? DownloadHandlerAudioClip.GetContent(request) : null;
+            // Never let playback feed into the user's current push-to-talk turn.
+            while(mode==1 && listening) yield return null;
+            long code=request.responseCode;
+            AudioClip clip=null;
+            if(request.result==UnityWebRequest.Result.Success)
+            {
+                try { clip=DownloadHandlerAudioClip.GetContent(request); }
+                catch(Exception) { clip=null; }
+            }
             request.Dispose();
             pending=null;
-            if(!clip) { Show(text+"   [Voice unavailable]"); yield break; }
+            if(!clip)
+            {
+                voiceStatus=code==401 || code==403 ? "Voice access denied. Check FISH_API_KEY and restart." :
+                    code==429 ? "Voice service busy. Try again shortly." : "Voice unavailable. Check the connection and try again.";
+                if(!preview) Show(text+"   ["+voiceStatus+"]");
+                preview=false;
+                speech=null;
+                yield break;
+            }
+            voiceStatus=preview ? "Playing voice check..." : "";
             Capture(false);
             speaker.clip=clip;
             speaker.Play();
-            until=Time.unscaledTime+Mathf.Max(clip.length+1,5);
+            if(!preview) Show(text);
+            if(!preview) until=Mathf.Max(until,Time.unscaledTime+clip.length+1);
             while(speaker.isPlaying) yield return null;
             quiet=Time.unscaledTime+.35f;
             speaker.clip=null;
             Destroy(clip);
+            if(preview) voiceStatus="Voice check finished.";
+            preview=false;
             speech=null;
         }
     }
