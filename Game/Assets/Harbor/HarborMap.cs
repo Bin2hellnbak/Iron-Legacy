@@ -32,9 +32,11 @@ namespace Titanium.Harbor
             map.Deck();
             map.Freight();
             map.Crane();
+            var city=new CoastalCity(map.y,map.glass);
+            city.Build();
             map.y.Flush();
             Physics.SyncTransforms();
-            clock = new HarborClock(map.y.Root,map.lamps,map.glass);
+            clock = new HarborClock(map.y.Root,map.lamps,map.glass,city);
             return map.y.Root;
         }
 
@@ -49,7 +51,7 @@ namespace Titanium.Harbor
             RenderSettings.sun=sun;
             RenderSettings.fog=true;
             RenderSettings.fogMode=FogMode.Exponential;
-            RenderSettings.fogDensity=.0062f;
+            RenderSettings.fogDensity=.00265f;
             RenderSettings.fogColor=new Color(.76f,.835f,.88f);
             RenderSettings.ambientMode=AmbientMode.Trilight;
             RenderSettings.ambientSkyColor=new Color(.69f,.79f,.94f);
@@ -73,13 +75,14 @@ namespace Titanium.Harbor
                 {
                     float a=(float)i/width*2*PI, v=(float)j/depth;
                     float x=Sin(a), z=Cos(a);
-                    float r=108+ring*122+v*119+PerlinNoise(5+x*4,5+z*4)*44;
+                    float r=350+ring*145+v*152+PerlinNoise(5+x*4,5+z*4)*85;
+                    r-=150*Max(0,-x)*Max(0,-z+.23f);
                     float n=PerlinNoise(11+x*4+ring,5+z*4);
                     float edge=Pow(Sin(v*PI*.98f),1.7f);
                     float h=edge*(8+92*n*n+58*ring+16*PerlinNoise(x*14+20,z*14+33));
                     h+=edge*(12*PerlinNoise(x*30+v*3+40,z*30+39)+6*PerlinNoise(x*85+v*8+87,z*85+86));
                     int k=j*(width+1)+i;
-                    vertices[k]=new Vector3(x*r,h*(.47f+.24f*ring)-13,z*r);
+                    vertices[k]=new Vector3(x*r,h*(.75f+.47f*ring)-13,z*r);
                     uv[k]=new Vector2((float)i/width,v);
                     if (j==depth || i==width) continue;
                     tris[t++]=k; tris[t++]=k+width+1; tris[t++]=k+1;
@@ -108,13 +111,24 @@ namespace Titanium.Harbor
                 for(int j=-4;j<=4;j++)
                 {
                     float z=j*7;
+                    if(side>0 && Abs(z+20)<8) continue;
                     y.Box(yellow,side*29,.006f,z,.17f,.01f,6.3f);
                     y.Box(iron,side*29.55f,.11f,z, .86f,.22f,.82f,true);
                     y.Beam(iron,new(side*29.55f,.20f,z),new(side*29.55f,.68f,z),.38f,true);
                     y.Beam(yellow,new(side*29.55f,.58f,z),new(side*29.55f,.69f,z),.58f,true);
                 }
-                Rail(new Vector3(29.85f*side,0,-36),Vector3.forward*72);
-                Rail(new Vector3(-30,0,35.86f*side),Vector3.right*60);
+                if(side<0)
+                {
+                    Rail(new(-29.85f,0,-36),Vector3.forward*72);
+                    Rail(new(-30,0,-35.86f),Vector3.right*60);
+                }
+                else
+                {
+                    Rail(new(29.85f,0,-36),Vector3.forward*9);
+                    Rail(new(29.85f,0,-13),Vector3.forward*49);
+                    Rail(new(-30,0,35.86f),Vector3.right*23);
+                    Rail(new(7,0,35.86f),Vector3.right*23);
+                }
             }
             for(int i=-7;i<=7;i++)
                 y.Box(white,0,.007f,i*4,.105f,.012f,1.9f);

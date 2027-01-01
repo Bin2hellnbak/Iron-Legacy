@@ -1,0 +1,69 @@
+using System;
+using UnityEngine;
+
+namespace Titanium.Harbor
+{
+    static class CityCheck
+    {
+        internal static void Run(HarborWalk player,Action<bool,string> expect)
+        {
+            void Place(Vector3 point)
+            {
+                player.Respawn();
+                player.Body.enabled=false;
+                player.transform.position=point;
+                player.Body.enabled=true;
+                for(int j=0;j<10;j++) player.Simulate(Vector2.zero,false,false,1/60f);
+            }
+            void Cross(Vector3 start,Vector2 input,float length)
+            {
+                Place(start);
+                bool level=true;
+                int steps=Mathf.CeilToInt((length/5.65f+.65f)*30);
+                for(int i=0;i<steps;i++)
+                {
+                    player.Simulate(input,true,false,1/30f);
+                    level &= Mathf.Abs(player.transform.position.y)<.16f;
+                }
+                var direction=new Vector3(input.x,0,input.y);
+                float progress=Vector3.Dot(player.transform.position-start,direction);
+                expect(level && progress>length,"continuous bridge from "+start+" reached "+player.transform.position);
+            }
+            Cross(new(0,.06f,33),Vector2.up,59);
+            Cross(new(27,.06f,-20),Vector2.right,121);
+            Cross(new(92,.06f,112),Vector2.right,56);
+            var route=new System.Collections.Generic.List<Vector3>();
+            expect(!BayRoute.Find(player.transform.position,route),"no fitting route over water");
+            foreach(var pad in CoastalCity.Pads)
+            {
+                Place(pad+Vector3.up*.12f);
+                expect(player.Body.isGrounded && Mathf.Abs(player.transform.position.y-pad.y)<.09f &&
+                    Footing.Below(player.transform.position)==Surface.Steel &&
+                    !Physics.Raycast(pad+Vector3.up*.4f,Vector3.up,100,1),"clear landing pad "+pad);
+            }
+
+            int Cadence(bool armour)
+            {
+                if(player.Rig.Outfit.Equipped!=armour) player.Rig.Outfit.Toggle();
+                Place(new(0,.05f,43));
+                int count=0,last=-1;
+                bool alternating=true;
+                for(int i=0;i<620;i++)
+                {
+                    player.Simulate(Vector2.up,false,false,1/60f);
+                    int contact=player.Rig.Contact;
+                    if(contact<0 || i<20) continue;
+                    alternating &= last!=contact;
+                    count++;
+                    last=contact;
+                }
+                expect(alternating && count>=19 && count<=24,"alternating footfalls "+armour);
+                return count;
+            }
+            int street=Cadence(false), suit=Cadence(true);
+            expect(street>suit,"heavier MK3 cadence");
+            Debug.Log($"CITY 3 crossings, 4 roofs. Steps in ten seconds {street} / {suit}");
+            player.Respawn();
+        }
+    }
+}

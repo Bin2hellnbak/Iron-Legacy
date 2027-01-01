@@ -16,6 +16,7 @@ No unassigned milestones. Search Issues for available bugs.
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-030 · Coastal city](https://github.com/Bin2hellnbak/Iron-Legacy/issues/60) | gider44p2 | Cross the three bridges, compare both walks and land on each of the four H pads. Check the skyline at night. |
 | [TM-038 · Armholes](https://github.com/Bin2hellnbak/Iron-Legacy/issues/75) | Bin2hellnbak (Codex) | Check both shoulders at full extension, in free fall and at the gantry. Retest when the separate glove work lands. |
 | [TM-037 · Windows rename](https://github.com/Bin2hellnbak/Iron-Legacy/issues/73) | Bin2hellnbak (Codex) | Verify Iron Legacy identity, profile import and older updates. Check both launch paths on the first approved release. |
 | [TM-034 · Aim during fast flight](https://github.com/Bin2hellnbak/Iron-Legacy/issues/67) | Bin2hellnbak (Codex) | Retest climbing, levelling off and diving with the mouse and right stick in both camera views. Verify free look while hovering. |

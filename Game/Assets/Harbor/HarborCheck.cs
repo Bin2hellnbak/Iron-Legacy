@@ -632,6 +632,7 @@ namespace Titanium.Harbor
                     if (next==Vector2.right) Expect(delta.x>1.2f,"sharp turn "+sample);
                 }
             }
+            CityCheck.Run(p,Expect);
             Expect(LandingCheck.Voice(),"fall voice selection and motor pitch");
             Expect(LandingCheck.Gauge(),"hud-05 outline and vertical fill");
             Expect(LandingCheck.Parts(),"independent armour zones");

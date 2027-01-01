@@ -2,6 +2,10 @@
 
 This is a temporary movement test. The director requested a realistic 3D map, a choice of first or third person, and gamepad support on Windows. The creative brief remains with [TM-002](https://github.com/Bin2hellnbak/Iron-Legacy/issues/3).
 
+## Waterfront loop
+
+`CoastalCity` builds Meridian to the north and Tideway to the east. Keep the road centres at x = 0, z = -20 and z = 112 clear through the three bridge approaches. `CityCheck` drives the player across each span, checks steel contact and overhead clearance on the four pads, and compares footfalls. The automatic fitting walk stays on the original quay to avoid routing across open water.
+
 ## Expand the map
 
 - The startup method in `TrialPlayer` launches `HarborWalk` by default. The original checkpoint trial remains available with `-tmTrial`.

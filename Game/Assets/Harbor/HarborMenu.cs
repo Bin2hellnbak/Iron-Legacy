@@ -180,7 +180,7 @@ namespace Titanium.Harbor
                 float x=(w-516)*.5f;
                 Fill(new(x,h-82,516,48),ink);
                 Fill(new(x,h-36,516*bay.Progress,3),amber);
-                if (bay.Blocked) Type(new(x+20,h-82,490,48),"Reach the quay floor, then request the MK3 again.",17,amber,true);
+                if (bay.Blocked) Type(new(x+20,h-82,490,48),"Return to North Quay to request the MK3.",17,amber,true);
                 else
                 {
                     Type(new(x+18,h-82,276,48),"IRON LEGACY   /   "+bay.Label,16,amber,true);

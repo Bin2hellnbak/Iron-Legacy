@@ -207,6 +207,10 @@ namespace Titanium.Harbor
 
             float run = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.1f, 5.55f, speed));
             float stride = Mathf.Lerp(Mathf.Lerp(.87f, 1.5f, Mathf.Clamp01(pace / 1.83f)), 3.18f, run) * (1+.032f*power);
+            // Slower cadence at the same road speed. Fade back to the sprint
+            // cycle before running, and keep turning in place on short steps.
+            float walk=(1-run)*(1-air)*(1-pivot);
+            stride+=walk*(.12f+.065f*power)*Mathf.Clamp01(forwardSpeed/1.83f);
             float previous = cycle;
             cycle = Mathf.Repeat(cycle + dt * Mathf.Min(2.05f, pace / stride) * (grounded ? 1 : 0), 1);
             Contact = -1;
@@ -245,6 +249,22 @@ namespace Titanium.Harbor
                 bone[1].localRotation *= Quaternion.Euler(2*drive*run,0,0);
             }
 
+            // Transfer weight towards the support foot. The hips lead the
+            // shoulder girdle, then the neck cancels most of the rotation.
+            float gait=walk*drive*(1-landing);
+            float phaseAngle=Tau*cycle;
+            float load=Mathf.Cos(2*phaseAngle-.91f);
+            float hips=Mathf.Cos(phaseAngle-.18f)*gait;
+            float chest=Mathf.Cos(phaseAngle-.49f)*gait;
+            float shift=Mathf.Sin(phaseAngle-.31f)*gait;
+            bone[0].localPosition+=new Vector3(-shift*(.01f+.01f*power),
+                gait*(.003f-.005f*power-(.003f+.006f*power)*load),-.008f*gait*load);
+            bone[0].localRotation*=Quaternion.Euler(0,2.1f*hips,-1.05f*shift);
+            bone[1].localRotation*=Quaternion.Euler((.61f+power)*gait*load,-1.5f*hips,1.35f*shift);
+            bone[2].localRotation*=Quaternion.Euler(-1.2f*gait,-2.7f*chest,.8f*shift);
+            bone[3].localRotation*=Quaternion.Euler(-.65f*gait*load,1.22f*chest,-.7f*shift);
+            bone[4].localRotation*=Quaternion.Euler(.45f*gait,1.25f*chest,-.31f*shift);
+
             float drop = 0;
             // Shoulder and elbow trails are offset from heel strike. Hands clear the hem at mid-swing.
             for (int i = 0; i < 2; i++)
@@ -266,6 +286,10 @@ namespace Titanium.Harbor
                     arm += counter*(6*run-1)*(1-.19f*power);
                     elbow += run*(4*follow*(1-.6f*power)-2);
                 }
+                float trail=Mathf.Sin(Tau*(phase-.07f));
+                arm+=gait*(counter*(1.7f-5.6f*power)+trail*3.8f-1.4f);
+                elbow+=gait*(3.4f*trail+2.2f*follow+3.1f-4.4f*power);
+                lift+=s*gait*(power*2.1f-1.25f);
                 arm = Mathf.Lerp(arm,reach,air) + 23*bend + 13*landing;
                 elbow = Mathf.Lerp(elbow,-22-22*Jump.Tuck+lead*14,air) - 8*landing;
                 bone[k].localRotation = Quaternion.Euler(0, 3*s*counter, s*(.68f*breath+1.8f*run));
@@ -273,6 +297,12 @@ namespace Titanium.Harbor
                 bone[k+2].localRotation = Quaternion.Euler(elbow,0,0);
                 bone[k+3].localPosition = wristRest[i];
                 bone[k+3].localRotation = Quaternion.Euler((4*follow-2)*(1-.85f*power),-5*s,-s*2);
+
+                float settle=Mathf.Cos(2*phaseAngle-1.39f);
+                bone[k].localRotation*=Quaternion.Euler(0,s*1.6f*trail*gait,
+                    s*gait*(1.4f*follow-(.95f+1.55f*power)*settle));
+                bone[k+3].localRotation*=Quaternion.Euler(5.1f*trail*gait*(1-.68f*power),
+                    s*3.4f*follow*gait,-s*gait*(1.7f+2.3f*power));
 
                 drop = Mathf.Max(drop, feet[i].Pose(root, bone[k+4], bone[k+5], bone[k+6], s,
                     phase, weight, drive, stride, run, Jump, power, grounded, pivot));
