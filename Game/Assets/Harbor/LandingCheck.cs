@@ -1,9 +1,22 @@
+using Unity.Collections;
+using Unity.Netcode;
 using UnityEngine;
 
 namespace Titanium.Harbor
 {
     internal static class LandingCheck
     {
+        static bool LandingPacket(HarborWalk player)
+        {
+            using var writer=new FastBufferWriter(256,Allocator.Temp);
+            writer.WriteNetworkSerializable(new PilotFrame(player,1));
+            if(writer.Length>=200) return false;
+            using var reader=new FastBufferReader(writer,Allocator.Temp);
+            reader.ReadNetworkSerializable(out PilotFrame received);
+            return received.Valid && received.Landing && received.Fall.Speed>0 &&
+                received.Fall.Damage==(player.Rig.Outfit.Equipped?0:100-player.Health.Value);
+        }
+
         internal static bool Drop(HarborWalk player, float height, int rate, bool suited)
         {
             var outfit=player.Rig.Outfit;
@@ -29,6 +42,7 @@ namespace Titanium.Harbor
                 }
                 if(!impact && player.Falls.Locked)
                 {
+                    if(!LandingPacket(player)) return false;
                     firstHip=player.Rig.Bones[0].position.y;
                     firstKick=player.Falls.Rumble.magnitude;
                     next=true;
@@ -39,6 +53,9 @@ namespace Titanium.Harbor
                 braced |= !player.Body.isGrounded && player.Falls.Brace>.42f;
             }
             if(!player.Body.isGrounded || player.Falls.Locked) return false;
+            // Ground adhesion must never turn a stationary peer into a walker.
+            var idle=new PilotFrame(player,2);
+            if(idle.Motion.sqrMagnitude>.01f || idle.Landing) return false;
             if(bodyHits!=(height>4 && !suited ? 1 : 0)) return false;
             if(height<=3) return !impact && !dive && !dead && player.Health.Value==100;
             if(!impact || !dive || suited!=braced) return false;

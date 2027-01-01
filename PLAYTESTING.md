@@ -9,6 +9,8 @@
 
 ## Play together
 
+**TM-043 retest.** Once connected, stand still together for ten seconds. There should be breathing but no stepping. Walk together, run, stop and jump. Check both sets of footsteps independently. Listen for visor, joint, boot, fly-in and landing sounds. Compare the unsuited tumble and get-up on both screens after a 9–10 m in-game drop. Repeat with a fatal fall and a powered landing. Have one pilot start a gantry fitting. Walk away from the bay and back, then rejoin mid-song. Check that the track gets quieter with distance, follows pause and resume, and stops on cancel or departure. Swap roles.
+
 1. Update both copies. Check the build IDs at the bottom of the title screens. Use the same trusted home network, or connect both PCs to the same private Radmin VPN network first.
 2. Either person can pick **Multiplayer → Host game**. The host enters The City immediately. The other player opens **Multiplayer** and clicks **Join** beside The City. Use the short room label if more than one game appears.
 3. Try walking, changing armour colours, opening the visor, flying and returning to the quay. Only one pilot can reserve the gantry, starting with the walk to the bay. Try **T** simultaneously. The waiting pilot can use **Q → Call the armour** independently. Cancel with **T** and trade places. Check that leaving during a fitting releases the bay.

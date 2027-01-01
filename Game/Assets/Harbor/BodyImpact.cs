@@ -10,12 +10,17 @@ namespace Titanium.Harbor
         AudioSource contact;
         int next;
 
-        void Start()
+        void Awake()
         {
             contact=new GameObject("Body contact").AddComponent<AudioSource>();
             contact.playOnAwake=false;
-            contact.spatialBlend=.92f;
+            contact.spatialBlend=GetComponent<HarborWalk>() ? .92f : 1;
             contact.dopplerLevel=0;
+            if(contact.spatialBlend==1)
+            {
+                contact.rolloffMode=AudioRolloffMode.Linear;
+                contact.maxDistance=24;
+            }
             contact.minDistance=4.1f;
             contact.priority=42;
             for(int i=0;i<clips.Length;i++) clips[i]=Bake(i);
@@ -65,6 +70,8 @@ namespace Titanium.Harbor
             next=(next+1)%clips.Length;
             contact.Play();
         }
+
+        void OnDisable() { if(contact) contact.Stop(); }
 
         void OnDestroy()
         {

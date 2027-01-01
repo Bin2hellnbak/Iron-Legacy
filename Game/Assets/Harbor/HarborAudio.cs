@@ -9,6 +9,7 @@ namespace Titanium.Harbor
         readonly int[] previous = { -1, -1, -1 };
         readonly AudioClip[] boots = new AudioClip[6];
         AudioSource motor;
+        bool remote;
         AudioClip open, close;
         int voice;
         float lastImpact=-1;
@@ -16,6 +17,7 @@ namespace Titanium.Harbor
 
         void Awake()
         {
+            remote=!GetComponent<HarborWalk>();
             for(int i=0;i<voices.Length;i++)
             {
                 var source = voices[i] = new GameObject("Shoe contact " + i).AddComponent<AudioSource>();
@@ -24,18 +26,28 @@ namespace Titanium.Harbor
                 source.dopplerLevel = 0;
                 source.minDistance = 2.1f;
                 source.maxDistance = 18;
-                source.rolloffMode = AudioRolloffMode.Logarithmic;
+                source.rolloffMode = remote ? AudioRolloffMode.Linear : AudioRolloffMode.Logarithmic;
             }
             for(int i=0;i<3;i++)
             for(int j=0;j<6;j++) takes[i,j]=Take((Surface)i,j);
             for(int i=0;i<boots.Length;i++) boots[i]=Resources.Load<AudioClip>("Harbor/Boot"+i);
             open=Resources.Load<AudioClip>("Harbor/VisorOpen");
             close=Resources.Load<AudioClip>("Harbor/VisorClose");
+            // A peer needs independent contact cooldowns and a visor motor,
+            // but the shoreline ambience belongs to the listener.
+            if(remote) return;
             AudioSource surf=gameObject.AddComponent<AudioSource>();
             surf.clip=Wind(9);
             surf.volume=.17f;
             surf.loop=true;
             surf.Play();
+        }
+
+        void OnDisable()
+        {
+            foreach(var v in voices) if(v) v.Stop();
+            if(motor) motor.Stop();
+            lastImpact=-1;
         }
 
         void OnDestroy()
@@ -73,10 +85,15 @@ namespace Titanium.Harbor
                 motor.transform.SetParent(visor.Head,false);
                 motor.transform.localPosition=new Vector3(0,.106f,.053f);
                 motor.playOnAwake=false;
-                motor.spatialBlend=.8f;
+                motor.spatialBlend=remote?1:.8f;
                 motor.dopplerLevel=0;
                 motor.minDistance=2.9f;
                 motor.volume=.46f;
+                if(remote)
+                {
+                    motor.rolloffMode=AudioRolloffMode.Linear;
+                    motor.maxDistance=16;
+                }
             }
             motor.clip=visor.Open ? open : close;
             motor.pitch=.94f;

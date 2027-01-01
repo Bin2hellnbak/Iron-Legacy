@@ -10,11 +10,9 @@ namespace Titanium.Harbor
         const float Lead=1.12f+.91f, Lift=5*BayTools.Beat, Raise=BayPose.Ready-BayPose.Raise;
         const float Seal=Lead+8*BayTools.Beat+Raise;
         readonly HarborWalk player;
-        readonly AudioSource motor;
-        readonly AudioClip catchSound;
+        readonly Sounds audio;
         BayPanels rack;
         float time, azimuth;
-        int cue;
         public bool Active { get; private set; }
         internal float Elapsed => Active?time:-1;
         public int Seated => rack?.Seated??0;
@@ -24,13 +22,58 @@ namespace Titanium.Harbor
         public AirFit(HarborWalk owner)
         {
             player=owner;
-            if(owner.Testing) return;
-            motor=owner.gameObject.AddComponent<AudioSource>();
-            motor.playOnAwake=false;
-            motor.volume=.31f;
-            motor.clip=Resources.Load<AudioClip>("Harbor/VisorOpen");
-            catchSound=Resources.Load<AudioClip>("Harbor/VisorClose");
+            if(!owner.Testing) audio=new Sounds(owner.gameObject,false);
         }
+
+        internal sealed class Sounds
+        {
+            readonly AudioSource motor;
+            readonly AudioClip catchSound;
+            int cue=-1;
+            bool held;
+
+            internal Sounds(GameObject owner,bool remote)
+            {
+                motor=owner.AddComponent<AudioSource>();
+                motor.playOnAwake=false;
+                motor.volume=.31f;
+                motor.clip=Resources.Load<AudioClip>("Harbor/VisorOpen");
+                catchSound=Resources.Load<AudioClip>("Harbor/VisorClose");
+                if(!remote) return;
+                motor.spatialBlend=1;
+                motor.rolloffMode=AudioRolloffMode.Linear;
+                motor.minDistance=3;
+                motor.maxDistance=18;
+                motor.dopplerLevel=0;
+            }
+
+            internal void Pause(bool pause)
+            {
+                if(held==pause) return;
+                held=pause;
+                if(pause) motor.Pause(); else motor.UnPause();
+            }
+
+            internal void Stop()
+            {
+                cue=-1;
+                held=false;
+                if(motor) motor.Stop();
+            }
+
+            internal void Sample(float time,float clock)
+            {
+                if(held || time<Lead-.91f || time>=Seal) return;
+                int beat=FloorToInt(clock/BayTools.Beat);
+                int next=beat*2+(clock-beat*BayTools.Beat>.42f?1:0);
+                if(next<0 || next==cue) return;
+                cue=next;
+                motor.pitch=1.16f-.065f*(beat%4);
+                if(next%2==0) motor.Play();
+                else motor.PlayOneShot(catchSound,.8f);
+            }
+        }
+
         public void Begin()
         {
             if(Active || player.Gantry.Active || player.Rig.Outfit.Equipped ||
@@ -39,7 +82,6 @@ namespace Titanium.Harbor
             player.BeginApproach();
             player.Rig.Show(true);
             time=0;
-            cue=-1;
             Active=true;
             rack=new BayPanels(player.Rig,true);
             azimuth=0;
@@ -56,8 +98,7 @@ namespace Titanium.Harbor
 
         public void Pause(bool pause)
         {
-            if(!Active || !motor) return;
-            if(pause) motor.Pause(); else motor.UnPause();
+            if(Active) audio?.Pause(pause);
         }
         public void Release()
         {
@@ -67,7 +108,7 @@ namespace Titanium.Harbor
         public void Cancel()
         {
             if(!Active) return;
-            if(motor) motor.Stop();
+            audio?.Stop();
             Release();
             Active=false;
             player.Rig.Outfit.Finish.SetFloat("_Portrait",0);
@@ -84,18 +125,7 @@ namespace Titanium.Harbor
             float clock=Pose(rig,rack,time);
             if(time<Seal)
             {
-                if(time>=Lead-.91f)
-                {
-                    int beat=FloorToInt(clock/BayTools.Beat);
-                    int next=beat*2+(clock-beat*BayTools.Beat>.42f?1:0);
-                    if(motor && next>=0 && next!=cue)
-                    {
-                        cue=next;
-                        motor.pitch=1.16f-.065f*(beat%4);
-                        if(next%2==0) motor.Play();
-                        else motor.PlayOneShot(catchSound,.8f);
-                    }
-                }
+                audio?.Sample(time,clock);
                 return;
             }
             if(rack!=null)
