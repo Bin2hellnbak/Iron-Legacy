@@ -184,9 +184,11 @@ namespace Titanium.Harbor
             Animate(Vector3.zero, true, 0, 0, 0, 0, 0);
         }
 
+        internal Vector3 Motion { get; private set; }
         public void Animate(Vector3 move, bool grounded, float vertical, float dt,
             float heading, float yawRate, float braking, float flightBank = 0, bool flying = false)
         {
+            Motion=new Vector3(move.x,vertical,move.z);
             elapsed += dt;
             root.rotation = Quaternion.Euler(0, heading, 0);
             power = Mathf.MoveTowards(power,Outfit.Equipped ? 1 : 0,dt*5);

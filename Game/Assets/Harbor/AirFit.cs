@@ -16,6 +16,7 @@ namespace Titanium.Harbor
         float time, azimuth;
         int cue;
         public bool Active { get; private set; }
+        internal float Elapsed => Active?time:-1;
         public int Seated => rack?.Seated??0;
         public float Progress => Clamp01(time/Seal);
         public string Label => time>=Seal ? "LOCKED" : time<Lead ? "INBOUND" : Seated+" / "+rack.Count+"   LOCKED";
@@ -79,21 +80,12 @@ namespace Titanium.Harbor
             if(!Active || player.Paused) return;
             time=skip ? Seal+1 : time+dt;
             var rig=player.Rig;
-            float elapsed=time-Lead;
-            float clock=elapsed-Clamp(elapsed-Lift,0,Raise);
-            float brace=Ease(0,.85f,time)*(1-Ease(Seal+.14f,Seal+.92f,time));
             rig.Animate(Vector3.zero,true,0,dt,player.Heading,0,0);
-            rig.Brace(brace);
-            BayPose.Arms(rig.Bones,BayPose.Raise+elapsed-Lift,brace);
+            float clock=Pose(rig,rack,time);
             if(time<Seal)
             {
-                if(elapsed<-.91f)
+                if(time>=Lead-.91f)
                 {
-                    for(int i=0;i<4;i++) rack.Warm();
-                }
-                else
-                {
-                    rack.Sample(clock,null,Ease(.48f,Raise,elapsed-Lift),elapsed);
                     int beat=FloorToInt(clock/BayTools.Beat);
                     int next=beat*2+(clock-beat*BayTools.Beat>.42f?1:0);
                     if(motor && next>=0 && next!=cue)
@@ -113,6 +105,27 @@ namespace Titanium.Harbor
                 rig.Outfit.Toggle();
             }
             if(time>=Seal+1) Cancel();
+        }
+
+        internal static float Pose(WalkerRig rig,BayPanels rack,float time)
+        {
+            float elapsed=time-Lead;
+            float clock=elapsed-Clamp(elapsed-Lift,0,Raise);
+            float brace=Ease(0,.85f,time)*(1-Ease(Seal+.14f,Seal+.92f,time));
+            rig.Brace(brace);
+            BayPose.Arms(rig.Bones,BayPose.Raise+elapsed-Lift,brace);
+            if(time<Seal && rack!=null)
+            {
+                if(elapsed<-.91f)
+                {
+                    for(int i=0;i<4;i++) rack.Warm();
+                }
+                else
+                {
+                    rack.Sample(clock,null,Ease(.48f,Raise,elapsed-Lift),elapsed);
+                }
+            }
+            return clock;
         }
 
         Vector3 Direction(float angle) =>

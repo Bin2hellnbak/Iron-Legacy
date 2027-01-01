@@ -17,6 +17,8 @@ namespace Titanium.Harbor
         public CharacterController Body { get; private set; }
         public Camera View { get; private set; }
         public WalkerRig Rig { get; private set; }
+        internal CrewSession Crew { get; private set; }
+        internal float Bank => flightBank;
         internal Mk3Gantry Gantry { get; private set; }
         internal AirFit Delivery { get; private set; }
         internal bool Choosing { get; private set; }
@@ -88,6 +90,7 @@ namespace Titanium.Harbor
             Rig = new WalkerRig(transform, Testing);
             Falls = new FallSequence(this);
             menu = gameObject.AddComponent<HarborMenu>();
+            Crew=new CrewSession(this);
             Title=new MainMenu(this,menu);
             Gantry=new Mk3Gantry(this);
             Delivery=new AirFit(this);
@@ -113,7 +116,7 @@ namespace Titanium.Harbor
             Falls.Reset();
             Body.enabled = false;
             MeasuredSpeed = 0;
-            transform.position = Spawn;
+            transform.position = Crew.Start;
             Body.enabled = true;
             velocity = Vector3.zero;
             flying = arresting = false;
@@ -137,8 +140,11 @@ namespace Titanium.Harbor
             if (!value && Body && !Testing && Title?.Visible!=true) Pause(true);
         }
 
+        void OnApplicationQuit() => Crew?.Leave();
+
         void OnDestroy()
         {
+            Crew?.Dispose();
             Delivery?.Release();
             Gantry?.Release();
             Clock?.Release();
@@ -181,7 +187,7 @@ namespace Titanium.Harbor
             sound?.StopServo();
             if (Delivery.Active) { Delivery.Cancel(); return; }
             if (Gantry.Active) { Gantry.Cancel(); return; }
-            if (!Rig.Outfit.Equipped) { Gantry.Begin(); return; }
+            if (!Rig.Outfit.Equipped) { Crew.Request(); return; }
             if(flying) vertical=flightVelocity.y;
             Rig.Outfit.Toggle();
             Rig.Surge.Reset();
@@ -208,12 +214,13 @@ namespace Titanium.Harbor
             {
                 if(!call || Paused || Fitting || Falls.Locked || Rig.Outfit.Equipped || !Body.isGrounded) return false;
                 Gantry.Cancel();
-                CanWalk=BayRoute.Find(transform.position,new System.Collections.Generic.List<Vector3>());
+                CanWalk=!Crew.Busy && BayRoute.Find(transform.position,new System.Collections.Generic.List<Vector3>());
                 Method=CanWalk?0:1;
                 Choosing=true;
                 Pause(true);
                 return true;
             }
+            if(Crew.Busy) { CanWalk=false; Method=1; }
             if(call || keys?.escapeKey.wasPressedThisFrame==true || pad?.buttonEast.wasPressedThisFrame==true ||
                 pad?.startButton.wasPressedThisFrame==true) Choose(-1);
             else if(keys?.digit1Key.wasPressedThisFrame==true) Choose(0);
@@ -301,6 +308,7 @@ namespace Titanium.Harbor
 
         void Update()
         {
+            Crew.Tick();
             Rig.Outfit.FinishCapture();
             Rig.Visor.Advance(Time.deltaTime);
             if (!Testing && !focused) return;
@@ -333,7 +341,7 @@ namespace Titanium.Harbor
             {
                 if (kb?.rKey.wasPressedThisFrame==true || pad?.selectButton.wasPressedThisFrame==true)
                 { Respawn(); return; }
-                Clock.Advance(dt);
+                if(!Crew.Active || Crew.Hosting) Clock.Advance(dt);
                 bool skip=kb?.spaceKey.wasPressedThisFrame==true || pad?.buttonSouth.wasPressedThisFrame==true;
                 if(Delivery.Active) Delivery.Step(dt,skip);
                 else Gantry.Step(dt,skip);
@@ -352,7 +360,7 @@ namespace Titanium.Harbor
                 }
             }
             if (Paused) { menu.Navigate(kb, pad); return; }
-            Clock.Advance(dt);
+            if(!Crew.Active || Crew.Hosting) Clock.Advance(dt);
             if (FirstPerson && suit.Equipped && !Rig.Visor.Open &&
                 (kb?.f2Key.wasPressedThisFrame == true || pad?.dpad.down.wasPressedThisFrame == true))
                 menu.Helmet.Toggle();
@@ -586,6 +594,7 @@ namespace Titanium.Harbor
 
         void LateUpdate()
         {
+            Crew.Present();
             if(!Testing) SyncCursor();
             if (Title.Visible) { Title.Frame(); return; }
             if (Delivery.Active) { Delivery.Frame(); return; }

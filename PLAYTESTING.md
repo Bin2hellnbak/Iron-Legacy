@@ -1,5 +1,14 @@
 # Windows playtesting
 
+## Play together
+
+1. Update both copies. Check the build IDs at the bottom of the title screens. Use the same trusted home network, or connect both PCs to the same private Radmin VPN network first.
+2. Either person can pick **Multiplayer → Host game**. The host enters The City immediately. The other player opens **Multiplayer** and clicks **Join** beside The City. Use the short room label if more than one game appears.
+3. Try walking, changing armour colours, opening the visor, flying and returning to the quay. Only one pilot can reserve the gantry, starting with the walk to the bay. Try **T** simultaneously. The waiting pilot can use **Q → Call the armour** independently. Cancel with **T** and trade places. Check that leaving during a fitting releases the bay.
+4. Use **Esc → Leave game & return to menu** to leave as a guest. The host can end hosting from the same menu. A host departure returns the other player to solo play. **Play** or **Continue** on the title screen stays offline.
+
+**If no game appears**, check that the host is still hosting and both PCs are on the same network. Some routers and VPNs block discovery broadcasts. The host can press **Esc** to see an address. Copy the host’s Radmin IPv4 address for VPN play or LAN IPv4 address for Wi-Fi, then select **Join from copied IP**. If Windows asks, allow the game on the trusted network you are using. Keep the firewall enabled. No router port forwarding is needed. A full game only accepts a new guest after the previous one leaves. In a bug report include both build IDs, who hosted, network type and exact steps. Keep network addresses private.
+
 ## The City · 3D prototype
 
 Start at North Quay. Compare the two sides of the red bridge at walking height. Look at the upper windows while moving sideways and check the kerbs, trees and entrances up close. Visit the lighthouse, ferry and three marina piers. Fly over the office roofs, check each H pad, then repeat after dark. Watch for missing surfaces, floating details, shimmering, overly bright lights or blocked paths. Include the area, direction and time of day in visual bug reports.

@@ -4,6 +4,8 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- [TM-041 · Two pilots](https://github.com/Bin2hellnbak/Iron-Legacy/issues/83) adds optional LAN play, automatic discovery, a copied-IP fallback, shared city time and a single gantry reservation. Both players can fly and wear the MK3.
+
 - [TM-040 · The City](https://github.com/Bin2hellnbak/Iron-Legacy/issues/81) adds reflective windows and individually lit rooms, shopfronts, planted streets, bridge fittings, detailed roofs, rigged sailboats and a reworked ferry landing. The City is the map name. Local signs still point to each neighbourhood.
 
 - [TM-036 · Arm repair](https://github.com/Bin2hellnbak/Iron-Legacy/issues/70) keeps both upper arms full width as the MK3 chest closes and the pilot raises his hands in both suit-up sequences.

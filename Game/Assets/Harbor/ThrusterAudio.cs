@@ -17,12 +17,17 @@ namespace Titanium.Harbor
         void Awake()
         {
             player = GetComponent<HarborWalk>();
+            if(player) Setup(player.Rig);
+        }
+
+        internal void Setup(WalkerRig rig)
+        {
             ignition = Resources.Load<AudioClip>("Harbor/EmberIgnite");
             cut = Resources.Load<AudioClip>("Harbor/EmberCut");
             var loop = Resources.Load<AudioClip>("Harbor/EmberBurn");
             for (int i=0; i<Count; i++)
             {
-                var joint = FlightPorts.Joint(player.Rig.Bones,i);
+                var joint = FlightPorts.Joint(rig.Bones,i);
                 var port = new GameObject("Ember " + joint.name);
                 port.transform.SetParent(joint,false);
                 port.transform.localPosition = FlightPorts.Offset(i<2,i%2*2-1);
@@ -46,12 +51,15 @@ namespace Titanium.Harbor
             return source;
         }
 
-        void LateUpdate() => Step(Time.deltaTime);
+        void LateUpdate() { if(player) Step(Time.deltaTime); }
 
         internal void Step(float dt)
         {
-            bool powered = player.Flying && player.Rig.Outfit.Equipped;
-            bool suspend = player.Paused || player.Title.Visible;
+            Mix(dt,player.Flying && player.Rig.Outfit.Equipped,player.Paused || player.Title.Visible,player.MeasuredSpeed);
+        }
+
+        internal void Mix(float dt,bool powered,bool suspend,float speed)
+        {
             if (burning && !powered && (paused || suspend))
             {
                 // Removing the suit in the menu must not queue a cut on resume.
@@ -72,7 +80,7 @@ namespace Titanium.Harbor
             // Use actual travel after collision resolution, including vertical
             // movement. Smooth changes in level without bending Ember's pitch.
             // Leave room above normal 19 m/s flight for a faster boost.
-            float target = Mathf.Clamp(.27f + .022f * player.MeasuredSpeed,.27f,.84f);
+            float target = Mathf.Clamp(.27f + .022f * speed,.27f,.84f);
             gain = Mathf.Lerp(gain,target,1-Mathf.Exp(-dt * (target>gain ? 14 : 8)));
             for (int i=0; i<Count; i++)
             {
