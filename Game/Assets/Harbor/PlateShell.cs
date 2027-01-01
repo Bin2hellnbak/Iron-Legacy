@@ -1,0 +1,131 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Titanium.Harbor
+{
+    // Build the reveal only along an open perimeter. Texture islands may
+    // duplicate vertices along a perfectly continuous piece of armour.
+    sealed class PlateShell
+    {
+        readonly List<Vector3> points=new(), normals=new();
+        readonly List<Vector4> tangents=new(), bind=new();
+        readonly List<Vector2> uv=new();
+        readonly List<int> front=new(), graphite=new(), alloy=new();
+        public readonly Vector3 centre;
+        public readonly Mesh mesh;
+
+        public PlateShell(PlateCuts cuts,int id,List<int> indices)
+        {
+            var map=new Dictionary<int,int>();
+            var bounds=new Bounds(cuts.vertices[indices[0]].p,Vector3.zero);
+            foreach(int src in indices)
+            {
+                if(!map.TryGetValue(src,out int local))
+                {
+                    map[src]=local=points.Count;
+                    var v=cuts.vertices[src];
+                    bounds.Encapsulate(v.p);
+                    Add(v.p,v.n,v.tangent,v.uv,v.rest);
+                }
+                front.Add(local);
+            }
+            centre=bounds.center;
+            for(int i=0;i<points.Count;i++) points[i]-=centre;
+            if(id!=112) Thicken(id/16);
+            mesh=new Mesh {
+                name="MK3 "+id,
+                indexFormat=points.Count>65535?IndexFormat.UInt32:IndexFormat.UInt16,
+                subMeshCount=id==112?1:3
+            };
+            mesh.SetVertices(points);
+            mesh.SetNormals(normals);
+            mesh.SetTangents(tangents);
+            mesh.SetUVs(0,uv);
+            mesh.SetUVs(1,bind);
+            mesh.SetTriangles(front,0);
+            if(id!=112)
+            {
+                mesh.SetTriangles(graphite,1);
+                mesh.SetTriangles(alloy,2);
+            }
+        }
+
+        void Add(Vector3 p,Vector3 n,Vector4 tangent=default,Vector2 tex=default,Vector4 rest=default)
+        {
+            points.Add(p);
+            normals.Add(n);
+            tangents.Add(tangent);
+            uv.Add(tex);
+            bind.Add(rest);
+        }
+
+        public Vector3 Socket(Vector3 normal)
+        {
+            var target=normal*mesh.bounds.extents.magnitude;
+            Vector3 best=points[0];
+            foreach(int i in front)
+                if((points[i]-target).sqrMagnitude<(best-target).sqrMagnitude) best=points[i];
+            return best;
+        }
+
+        void Thicken(int station)
+        {
+            int count=points.Count;
+            var weld=new int[count];
+            var smooth=new Vector3[count];
+            var keys=new Dictionary<Vector3Int,int>(count);
+            for(int i=0;i<count;i++)
+            {
+                var key=Vector3Int.RoundToInt(points[i]*100000);
+                if(!keys.TryGetValue(key,out int root)) keys[key]=root=i;
+                weld[i]=root;
+                smooth[root]+=normals[i];
+            }
+            float depth=station switch { 5=>.008f,6=>.006f,3 or 4=>.016f,_=>.012f };
+            for(int i=0;i<count;i++)
+            {
+                var n=smooth[weld[i]].normalized;
+                Add(points[weld[i]]*.986f-n*depth,-normals[i]);
+            }
+            var edges=new HashSet<(int,int)>();
+            void Edge(int a,int b)
+            {
+                a=weld[a]; b=weld[b];
+                if(a!=b && !edges.Remove((b,a))) edges.Add((a,b));
+            }
+
+            for(int i=0;i<front.Count;i+=3)
+            {
+                int a=front[i], b=front[i+1], c=front[i+2];
+                // The imported head already has an inward-facing liner. An
+                // offset copy of those triangles would poke through the paint.
+                if(uv[a].x<-.5f || uv[b].x<-.5f || uv[c].x<-.5f) continue;
+                graphite.Add(count+c); graphite.Add(count+b); graphite.Add(count+a);
+                Edge(a,b); Edge(b,c); Edge(c,a);
+            }
+            foreach(var (a,b) in edges)
+            {
+                Vector3 p=points[a], q=points[b], r=points[count+a], s=points[count+b];
+                // Narrow chamfer catches a highlight, then a dark gasket
+                // and a second alloy return wrap the inside of the lip.
+                var u=Vector3.Lerp(p,r,.26f)*.989f;
+                var v=Vector3.Lerp(q,s,.26f)*.989f;
+                var x=Vector3.Lerp(p,r,.81f)*.989f;
+                var y=Vector3.Lerp(q,s,.81f)*.989f;
+                Rim(p,q,u,v,alloy);
+                Rim(u,v,x,y,graphite);
+                Rim(x,y,r,s,alloy);
+            }
+        }
+
+        void Rim(Vector3 a,Vector3 b,Vector3 c,Vector3 d,List<int> indices)
+        {
+            int i=points.Count;
+            var n=Vector3.Cross((a-b)*100,(c-a)*100).normalized;
+            Add(a,n); Add(b,n); Add(c,n); Add(d,n);
+            indices.Add(i+1); indices.Add(i); indices.Add(i+2);
+            indices.Add(i+1); indices.Add(i+2); indices.Add(i+3);
+        }
+    }
+}

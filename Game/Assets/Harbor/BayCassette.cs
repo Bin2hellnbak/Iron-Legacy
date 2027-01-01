@@ -64,8 +64,8 @@ namespace Titanium.Harbor
             stock=mat;
             normal=outward;
             home=point;
-            size=Clamp(span*.61f,.036f,.115f);
-            travel=.048f+(id%4)*.009f;
+            size=Clamp(span*.234f,.027f,.052f);
+            travel=.027f+(id%4)*.004f;
             spin=(id%2==0?1:-1)*(76+id*7%53);
             basis=Quaternion.LookRotation(normal,Abs(normal.y)>.82f?Vector3.forward:Vector3.up)
                 *Quaternion.AngleAxis(30*(id%6),Vector3.forward);

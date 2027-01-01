@@ -6,6 +6,10 @@
 
 Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) and open pull requests with [TASKS.md](TASKS.md). Both developers can play without Unity. Only the machine exporting the game needs the editor.
 
+## Solid gantry plates · TM-032
+
+[Issue #64](https://github.com/Bin2hellnbak/Titanium-Man/issues/64) · Bin2hellnbak on `fix/tm-032-solid-gantry-plates`. `PlateCuts` clips the posed skin at joint planes and reunites detached details. `PlateShell` builds the temporary returns and backing. The visor keeps its original lining. `BayPanels` drives matching parts on common paths. Keep the 72 catches, held arm lift and 40-second score in sync. The permanent wearable mesh stays separate. If the source model or brace pose changes, recheck the cuts and [step 7](PLAYTESTING.md#extract-and-play) in motion. The Windows smoke check covers scale, closure and total exterior surface area. Human review of the fit is pending.
+
 ## Iron Legacy · TM-029
 
 [Issue #58](https://github.com/Bin2hellnbak/Titanium-Man/issues/58) · gider44p2 on `feat/tm-029-iron-legacy`. Preserve the company, product, executable and release paths when editing the visible brand. `BayPose` holds the tool clock for the lift. The suit is baked with the final arm pose before the live pilot lowers his arms for the first stroke. `BayCassette` reuses drive parts across strokes within a fitting. Check [step 7](PLAYTESTING.md#extract-and-play) including cancellation during the lift.

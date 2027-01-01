@@ -116,17 +116,15 @@ namespace Titanium.Harbor
             }
             float brace=S(.85f,Brace-.25f,time)*(1-S(Seal+.6f,Duration-.25f,time));
             pilot.Align(dt,brace,skip);
-            if(time>=Brace && time<Seal)
+            if(time>=.85f && time<Seal)
             {
-                // Bake against the final wrist positions before returning the
-                // live skeleton to the current frame. Only arms change pose.
-                if(panels==null)
+                panels??=new BayPanels(pilot.Rig);
+                if(time<Brace) panels.Warm();
+                else
                 {
-                    BayPose.Arms(pilot.Rig.Bones,BayPose.Ready,1);
-                    panels=new BayPanels(pilot.Rig);
+                    tools.Sample(Clock);
+                    panels.Sample(Clock,tools);
                 }
-                tools.Sample(Clock);
-                panels.Sample(Clock,tools);
             }
             BayPose.Arms(pilot.Rig.Bones,Fitting,brace);
             if(time>=Seal) tools.Sample(8*BayTools.Beat);
