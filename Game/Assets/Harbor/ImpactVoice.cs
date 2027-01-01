@@ -19,17 +19,10 @@ namespace Titanium.Harbor
 
         IEnumerator Start()
         {
+            var player=GetComponent<HarborWalk>();
+            if(!player) yield break;
+            Bind(player.Rig.Visor.Head,false);
             string folder=Path.Combine(Application.persistentDataPath,"Voice");
-            fallback=Exertion();
-            var head=GetComponent<HarborWalk>().Rig.Visor.Head;
-            mouth=new GameObject("Landing reaction").AddComponent<AudioSource>();
-            mouth.transform.SetParent(head,false);
-            mouth.transform.localPosition=new Vector3(0,.01f,.092f);
-            mouth.playOnAwake=false;
-            mouth.dopplerLevel=0;
-            mouth.minDistance=4;
-            mouth.spatialBlend=.42f;
-            mouth.priority=32;
             if(!Directory.Exists(folder)) yield break;
             for(int i=1;i<=6;i++)
             {
@@ -40,6 +33,25 @@ namespace Titanium.Harbor
                 if(request.result!=UnityWebRequest.Result.Success) continue;
                 var take=DownloadHandlerAudioClip.GetContent(request);
                 if(take) takes.Add(take);
+            }
+        }
+
+        // Remote players use the built-in reaction. Private recordings stay local.
+        internal void Bind(Transform head,bool remote)
+        {
+            fallback=Exertion();
+            mouth=new GameObject("Landing reaction").AddComponent<AudioSource>();
+            mouth.transform.SetParent(head,false);
+            mouth.transform.localPosition=new Vector3(0,.01f,.092f);
+            mouth.playOnAwake=false;
+            mouth.dopplerLevel=0;
+            mouth.minDistance=4;
+            mouth.spatialBlend=remote?1:.42f;
+            mouth.priority=32;
+            if(remote)
+            {
+                mouth.rolloffMode=AudioRolloffMode.Linear;
+                mouth.maxDistance=17;
             }
         }
 

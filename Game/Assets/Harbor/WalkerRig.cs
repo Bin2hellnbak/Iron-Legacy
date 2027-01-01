@@ -185,10 +185,14 @@ namespace Titanium.Harbor
         }
 
         internal Vector3 Motion { get; private set; }
+        internal float Vertical { get; private set; }
+        internal float Cycle => cycle;
         public void Animate(Vector3 move, bool grounded, float vertical, float dt,
-            float heading, float yawRate, float braking, float flightBank = 0, bool flying = false)
+            float heading, float yawRate, float braking, float flightBank = 0, bool flying = false, float? phaseOverride = null)
         {
-            Motion=new Vector3(move.x,vertical,move.z);
+            // Ground adhesion is a separate jump input, never part of stride speed.
+            Motion=move;
+            Vertical=vertical;
             elapsed += dt;
             root.rotation = Quaternion.Euler(0, heading, 0);
             power = Mathf.MoveTowards(power,Outfit.Equipped ? 1 : 0,dt*5);
@@ -214,7 +218,7 @@ namespace Titanium.Harbor
             float walk=(1-run)*(1-air)*(1-pivot);
             stride+=walk*(.12f+.065f*power)*Mathf.Clamp01(forwardSpeed/1.83f);
             float previous = cycle;
-            cycle = Mathf.Repeat(cycle + dt * Mathf.Min(2.05f, pace / stride) * (grounded ? 1 : 0), 1);
+            cycle = phaseOverride ?? Mathf.Repeat(cycle + dt * Mathf.Min(2.05f, pace / stride) * (grounded ? 1 : 0), 1);
             Contact = -1;
             if (grounded && move.sqrMagnitude > .06f && air < .16f)
             {

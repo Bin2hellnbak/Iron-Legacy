@@ -6,6 +6,8 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 - Fixed a held B cancelling a spoken reply. Test the selected voice in Settings, watch the mic meter in play and say “Jarvis, voice check” without the optional AI download (TM-042).
 
+- [TM-043 · Multiplayer motion and sound](https://github.com/Bin2hellnbak/Iron-Legacy/issues/87) stops walking and footsteps at rest, shares the actual tumble and recovery, and plays suit, footfall and landing sounds at the other pilot. Nearby players hear the existing fitting music from the west bay.
+
 - Added Jarvis in The City. Type with J, hold B or choose hands-free listening. Mark locations, fly to a friend or rooftop, land and ask questions with an optional local model. Spoken replies use an optional per-PC Fish Audio key (TM-042).
 
 - [TM-041 · Two pilots](https://github.com/Bin2hellnbak/Iron-Legacy/issues/83) adds optional LAN play, automatic discovery, a copied-IP fallback, shared city time and a single gantry reservation. Both players can fly and wear the MK3.

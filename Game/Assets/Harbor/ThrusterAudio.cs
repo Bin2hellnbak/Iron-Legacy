@@ -34,6 +34,7 @@ namespace Titanium.Harbor
                 burners[i] = Source(port,true);
                 burners[i].clip = loop;
                 valves[i] = Source(port,false);
+                if(!player) burners[i].rolloffMode=valves[i].rolloffMode=AudioRolloffMode.Linear;
             }
         }
 

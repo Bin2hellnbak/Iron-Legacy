@@ -16,6 +16,7 @@ No unassigned milestones. Search Issues for available bugs.
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-043 · Multiplayer motion and sound](https://github.com/Bin2hellnbak/Iron-Legacy/issues/87) | Bin2hellnbak (Codex) | `fix/tm-043-peer-sync` · Two-PC retest of idle, steps, landing, nearby score, late join and cancellation. |
 | [TM-042 · Voice copilot](https://github.com/Bin2hellnbak/Iron-Legacy/issues/84) | gider44p2 (Codex) | `fix/tm-042-spoken-replies` · Test the voice preview, hold B through recognition and release for playback. Check a physical headset and two PCs. |
 | [TM-041 · Two pilots](https://github.com/Bin2hellnbak/Iron-Legacy/issues/83) | Bin2hellnbak (Codex) | `feat/tm-041-multiplayer` · On two PCs, verify automatic discovery on Radmin, flight, simultaneous gantry requests and rejoining. |
 | [TM-040 · The City](https://github.com/Bin2hellnbak/Iron-Legacy/issues/81) | Bin2hellnbak (Codex) | `feat/tm-040-city-detail` · Compare the waterfront at ground level and from the roofs by day and night. Retest the routes on a physical controller. |

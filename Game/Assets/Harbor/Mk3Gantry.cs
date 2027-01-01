@@ -59,7 +59,7 @@ namespace Titanium.Harbor
             pilot.BeginApproach();
         }
 
-        public void Pause(bool value) => tools.Pause(value);
+        public void Pause(bool value) { if(Active) tools.Pause(value); }
 
         public void Release()
         {

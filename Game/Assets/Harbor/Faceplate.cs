@@ -38,6 +38,13 @@ namespace Titanium.Harbor
             Pose();
         }
 
+        internal void Follow(bool open,float amount)
+        {
+            Open=open;
+            travel=amount;
+            Pose();
+        }
+
         public void Advance(float dt)
         {
             if (!Moving) return;
