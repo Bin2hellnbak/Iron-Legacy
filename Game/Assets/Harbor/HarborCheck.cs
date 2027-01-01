@@ -22,6 +22,55 @@ namespace Titanium.Harbor
             if(!ok) {failed=true; Debug.LogError("Harbor check failed at "+action);}
         }
 
+        // Bind-space index count alone cannot catch missing surfaces or a
+        // paper-thin cut. Compare actual outer area in the final fitting pose.
+        static double Area(Mesh mesh)
+        {
+            var vertices=mesh.vertices;
+            var tris=mesh.GetTriangles(0);
+            double area=0;
+            for(int i=0;i<tris.Length;i+=3)
+            {
+                var a=vertices[tris[i]];
+                area+=Vector3.Cross(vertices[tris[i+1]]-a,vertices[tris[i+2]]-a).magnitude*.5;
+            }
+            return area;
+        }
+
+        void CheckFitting(SkinnedMeshRenderer skin,Mesh suit,Transform rack)
+        {
+            double area=0;
+            int lined=0;
+            foreach(Transform carrier in rack)
+            {
+                if(!carrier.name.StartsWith("Carrier ")) continue;
+                var shell=carrier.GetChild(0);
+                var plate=shell.GetComponent<MeshFilter>().sharedMesh;
+                Expect(shell.gameObject.activeInHierarchy && shell.localPosition.sqrMagnitude<1e-9f &&
+                    carrier.localRotation==Quaternion.identity,"plate fully seated");
+                area+=Area(plate);
+                if(plate.name=="MK3 112") continue;
+                Expect(plate.subMeshCount==3 && plate.GetIndexCount(1)>0 &&
+                    plate.GetIndexCount(2)>0,"lined plate and machined edge "+plate.name);
+                lined++;
+            }
+            var pose=new Mesh();
+            // Sample the reference independently. Never swap the live pilot's
+            // mesh during the very handoff this test is checking.
+            var probe=new GameObject("Fitted area reference").AddComponent<SkinnedMeshRenderer>();
+            probe.transform.SetParent(skin.transform,false);
+            probe.enabled=false;
+            probe.bones=skin.bones;
+            probe.rootBone=skin.rootBone;
+            probe.sharedMesh=suit;
+            probe.BakeMesh(pose);
+            Destroy(probe.gameObject);
+            double reference=Area(pose);
+            Destroy(pose);
+            Debug.Log($"MK3 lined {lined} area {area:F7} reference {reference:F7}");
+            Expect(lined==71 && Math.Abs(area-reference)<reference*.0001,"complete fitted armour area");
+        }
+
         IEnumerator Start()
         {
             var p=GetComponent<HarborWalk>();
@@ -119,6 +168,9 @@ namespace Titanium.Harbor
             var bay=p.Gantry;
             Expect(bay.Active && !suit.Equipped,"keyboard requests MK3 fitting");
             int pieces=0;
+            Transform rack=null;
+            SkinnedMeshRenderer lining=null;
+            Mesh fittingSkin=null;
             bool locked=false, chest=false, lifted=false, catches=false;
             var mark=TitleArt.Wordmark();
             Expect(mark.width==1494 && mark.height==426,"Iron Legacy title");
@@ -134,6 +186,21 @@ namespace Titanium.Harbor
                 Expect(Vector3.Distance(from,p.transform.position)<.3f,"continuous gantry walk");
                 if(bay.Count>0)
                 {
+                    if(pieces==0)
+                    {
+                        rack=p.Rig.Skin.transform.Find("MK3 plates");
+                        lining=rack.GetComponent<SkinnedMeshRenderer>();
+                        fittingSkin=lining.sharedMesh;
+                    }
+                    Expect(skin.forceRenderingOff && skin.sharedMesh==suit.Plates,
+                        "preloaded wearable renderer");
+                    Expect(lining.sharedMesh==fittingSkin && fittingSkin.GetIndexCount(0)>0,
+                        "continuous pilot renderer through helmet lock");
+                    if(bay.Seated>=71)
+                        Expect(fittingSkin.GetIndexCount(0)==suit.Plates.GetIndexCount(1),"original face behind visor");
+                    foreach(Transform carrier in rack)
+                        if(carrier.name.StartsWith("Carrier ") && carrier.gameObject.activeSelf)
+                            Expect(carrier.localScale==Vector3.one,"full-size carrier throughout travel");
                     pieces=bay.Count;
                     float height=p.Rig.Bones[8].position.y-p.transform.position.y;
                     float other=p.Rig.Bones[16].position.y-p.transform.position.y;
@@ -141,10 +208,15 @@ namespace Titanium.Harbor
                     if(bay.Label=="ARM LIFT" && chest && Mathf.Min(height,other)>1.32f) lifted=true;
                     if(bay.Label=="ARMS") Expect(lifted,"lift both arms after the chest");
                     catches |= bay.Latched>bay.Seated;
-                    locked |= bay.Seated==pieces && bay.Latched==pieces;
+                    if(!locked && bay.Seated==pieces && bay.Latched==pieces)
+                    {
+                        CheckFitting(p.Rig.Skin,suit.Plates,rack);
+                        locked=true;
+                    }
                     Expect(bay.Indices==(int)suit.Plates.GetIndexCount(0),"complete MK3 shell");
                 }
             }
+            Expect(!skin.forceRenderingOff && skin.sharedMesh==suit.Plates,"wearable visible after fitting");
             Expect(Mathf.Abs(padFrames-60*Mk3Gantry.Duration)<=2,"full length fitting on pad");
             Debug.Log("MK3 panels "+pieces+" at "+p.transform.position+" equipped "+suit.Equipped);
             Expect(!bay.Active && locked && lifted && catches && pieces==72 && bay.Remaining<.1f,"walk inside and lock each plate");
@@ -183,8 +255,14 @@ namespace Titanium.Harbor
                 Expect(bay.Progress==progress,"paused assembly stays put");
                 p.Pause(false);
                 p.ChangeOutfit();
-                Expect(!bay.Active && !suit.Equipped && skin.sharedMesh==mesh,"cancel restores street rig");
+                Expect(!bay.Active && !suit.Equipped && !skin.forceRenderingOff && skin.sharedMesh==mesh,"cancel restores street rig");
             }
+            p.ChangeOutfit();
+            for(int i=0;i<850 && bay.Active && !bay.OnPad;i++) bay.Step(1/30f);
+            for(int i=0;i<45;i++) bay.Step(1/30f);
+            Expect(bay.OnPad && bay.Count==0 && skin.sharedMesh==mesh,"prepare offscreen with pilot intact");
+            p.ChangeOutfit();
+            Expect(!bay.Active && !suit.Equipped && skin.sharedMesh==mesh,"cancel partially built rack");
             suit.Toggle();
             p.Respawn();
             Expect(suit.Equipped && skin.sharedMesh!=mesh && skin.sharedMesh.bindposes.Length==22 &&

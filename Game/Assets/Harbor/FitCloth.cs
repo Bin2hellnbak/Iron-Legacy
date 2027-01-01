@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 using static UnityEngine.Mathf;
 
 namespace Titanium.Harbor
@@ -44,7 +45,7 @@ namespace Titanium.Harbor
                 deltas[3][i]=tuck*(belt-chest);
                 deltas[4][i]=tuck*chest;
                 float wrist=1-Blend(.92f,1.22f,y);
-                var arm=new Vector3(s*Lerp(.241f,.201f,Blend(1.22f,1.5f,y)),y,Lerp(-.036f,.061f,wrist));
+                var arm=new Vector3(s*Lerp(.297f,.254f,Blend(1.22f,1.5f,y)),y,Lerp(-.036f,.061f,wrist));
                 // Compress only the hair behind the moving rim. Leave the
                 // brow, eyes, nose and jaw still while the crown settles.
                 float hair=Blend(1.68f,1.758f,y)*(1-Blend(.012f,.065f,v.z));
@@ -56,9 +57,31 @@ namespace Titanium.Harbor
                 float seam=Blend(.015f,.2f,sleeve)*(1-Blend(.6f,.97f,sleeve));
                 float gather=Blend(1.193f,1.243f,y)*(1-Blend(1.394f,1.46f,y))*seam;
                 deltas[Underarm][i]=new Vector3(.014f*s,1.436f-y,0)*gather;
-                deltas[5][i]=sleeve*((arm-v)*.55f+new Vector3(.068f*s,.046f,0)*wrist);
+                // Lifting turns the sleeve's lateral axis upwards. Centre
+                // the cloth on the raised gauntlet before the jaws close.
+                deltas[5][i]=sleeve*((arm-v)*.58f+new Vector3(.046f*s,.024f,0)*wrist);
             }
             for(int i=0;i<deltas.Length;i++) mesh.AddBlendShapeFrame("Fit "+i,100,deltas[i],null,null);
+        }
+
+        // The suit's face uses the original street vertices in a different
+        // order. Remap just the indices, keeping UV seams distinct. Replacing
+        // the skinned mesh at lock can leave one frame with only the eyes.
+        public int[] FaceIndices(Mesh suit,Vector2[] uv)
+        {
+            var face=suit.GetTriangles(1);
+            var posed=suit.vertices;
+            var tex=suit.uv;
+            var lookup=new Dictionary<(Vector3,Vector2),int>();
+            for(int i=0;i<vertices.Length;i++)
+                if(vertices[i].y>1.45f) lookup[(vertices[i],uv[i])]=i;
+            for(int i=0;i<face.Length;i++)
+            {
+                int index=face[i];
+                // Keep the visible head if a replacement asset no longer matches.
+                if(!lookup.TryGetValue((posed[index],tex[index]),out face[i])) return null;
+            }
+            return face;
         }
 
         static float Arm(int k) => k is >=6 and <=8 or >=14 and <=16 ? 1 : 0;
@@ -66,14 +89,14 @@ namespace Titanium.Harbor
         public void Tuck(SkinnedMeshRenderer skin,float time)
         {
             for(int i=0;i<Layers;i++)
-                skin.SetBlendShapeWeight(i,100*Blend(.64f,.825f,time-i*BayTools.Beat));
+                skin.SetBlendShapeWeight(i,100*Blend(i==5?.48f:.64f,.825f,time-i*BayTools.Beat));
 
             skin.SetBlendShapeWeight(Underarm,100*Blend(.76f,1.08f,time-4*BayTools.Beat));
 
             // Trim deep inside fully seated plates only. One continuous layer
             // stays visible above the overlap, even during a dropped frame.
             if(trimmed<1 && time>=2*BayTools.Beat+.97f) Trim(skin,.68f);
-            if(trimmed<2 && time>=5*BayTools.Beat+1.055f) Trim(skin,1.496f);
+            if(trimmed<2 && time>=5*BayTools.Beat+.854f) Trim(skin,1.496f);
         }
 
         void Trim(SkinnedMeshRenderer skin,float height)

@@ -184,10 +184,14 @@ namespace Titanium.Harbor
                 float Height(int k)=>k switch{0=>.13f,1=>.35f,2=>.69f,3=>1.04f,4=>1.38f,5=>1.43f,6=>1.72f,_=>1.06f};
                 float h=Lerp(Height(cycle-1),Height(cycle),S(0,.32f,age));
                 float aperture=.049f+.047f*(1-S(.51f,.75f,t)+S(.79f,1,t));
-                float reach=cycle switch {0=>.45f,1=>.42f,2=>.38f,3=>.38f,4=>.46f,5=>1.065f,_=>.32f};
+                float reach=cycle switch {0=>.45f,1=>.42f,2=>.38f,3=>.56f,4=>.55f,5=>1.065f,_=>.32f};
+                // The front carriage must clear the hanging hand before
+                // crossing the pilot, then withdraw along the same arc.
+                float depth=cycle==5?.056f:-.02f;
+                if(cycle is 3 or 4) depth=side*(.38f+.23f*(1-S(.54f,.78f,t)));
                 Vector3 shoulder=new(side*1.78f,h+.5f,-.59f);
                 Vector3 grip=new(side*Lerp(1.66f,reach,travel),h+.12f*(1-travel),
-                    Lerp(-.28f,cycle==5?.056f:cycle is 3 or 4?-.22f:-.02f,travel));
+                    Lerp(-.28f,depth,travel));
                 var elbow=(shoulder+grip)*.5f+new Vector3(side*(.48f-.31f*travel),.57f,-.22f);
                 bases[i].localPosition=shoulder;
                 joints[i].localPosition=elbow;
