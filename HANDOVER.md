@@ -2,6 +2,8 @@
 
 ## Start here
 
+[TM-039 · MK3 call](https://github.com/Bin2hellnbak/Iron-Legacy/issues/78) · gider44p2 on `feat/tm-039-mk3-call`. AirFit reuses BayPanels, PlateCuts and PlateShell. Preserve the optional airborne path when integrating the separate TM-036 fitting work. Recheck the 72 airborne plates as well as the original walk. The automated drop test compares 30, 60 and 120 Hz. Please try [the two-monitor and gamepad checks](PLAYTESTING.md) on physical hardware.
+
 [TM-030 · Coastal city](https://github.com/Bin2hellnbak/Iron-Legacy/issues/60) · gider44p2 on `feat/tm-030-coastal-city`. The local Windows 11 player crossed all three bridges. The pilot took 23 steps and the MK3 took 21 in ten seconds at the same speed. A separate flight check landed on all four pads. Try the loop in [Playtesting](PLAYTESTING.md) with a physical controller and check Windows 10. Return to the original quay to call the gantry.
 
 [TM-038 · Armholes](https://github.com/Bin2hellnbak/Iron-Legacy/issues/75) · Bin2hellnbak (Codex) on `fix/tm-038-shoulder-skinning`. The character meshes now open at the underarm before skinning. Keep the shoulder geometry when integrating #72. Avoid restoring the old fitting-only gather, which would pull the new sleeve walls back into the chest. Recheck the plate cuts and cuff contacts against the new bake. See [playtesting](PLAYTESTING.md#extract-and-play), step 22.

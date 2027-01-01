@@ -8,7 +8,8 @@ namespace Titanium.Harbor
     sealed class SuitJets
     {
         const int Count = 4, Sparks = 12;
-        const int Boxes = 8 * Count, Ring = 112, Wind = 36;
+        const int Boxes = 8 * Count, Ring = 112;
+        internal const int Wind = 36;
         const int Quads = Count*Sparks + Ring + Wind, Vertices = Boxes + 4*Quads;
         readonly Mesh mesh;
         readonly Texture2D noise;
@@ -17,6 +18,7 @@ namespace Titanium.Harbor
         readonly Vector3[] points = new Vector3[Vertices];
         readonly Vector4[] eyes = new Vector4[Vertices];
         readonly Vector4[] lights = new Vector4[Count];
+        readonly Vector3[] mouths=new Vector3[Count], axes=new Vector3[Count];
         readonly Transform[] bones;
         readonly Transform root;
 
@@ -110,6 +112,8 @@ namespace Titanium.Harbor
 
                 var centre = root.InverseTransformPoint(nozzle);
                 var basis = Quaternion.Inverse(root.rotation)*frame;
+                mouths[i]=centre;
+                axes[i]=basis*Vector3.forward*length;
                 for (int j=0;j<8;j++)
                 {
                     Vector3 c = Corner(j);
@@ -130,7 +134,7 @@ namespace Titanium.Harbor
                     var location = centre + radial*(radius*.66f) + drift*(.11f+.87f*t);
                     var sight = viewer - location;
                     var across = Vector3.Cross(sight, drift).normalized * (radius*.058f);
-                    var trail = drift * (.017f+.013f*t);
+                    var trail = axes[i] * (.017f+.013f*t);
                     int v=Boxes+4*id;
                     points[v]=location-across-trail; points[v+1]=location-across+trail;
                     points[v+2]=location+across+trail; points[v+3]=location+across-trail;
@@ -147,16 +151,11 @@ namespace Titanium.Harbor
             finish.SetFloat("_JetPower",strength);
         }
 
-        // A broken condensation ring rolls off the shoulders. Long slips
-        // of air pass the pilot in the same draw call as the hot particles.
+        // Keep the shoulder shock ring separate from the four hot trails.
+        // Even the longest streaks share the moving outlet's own axis.
         void DrawWake(Vector3 eye, FlightSurge surge, float time, float weight)
         {
             int first = Count*Sparks;
-            if (surge.Flow < .002f && surge.Pulse == 0)
-            {
-                System.Array.Clear(points,Boxes+4*first,4*(Ring+Wind));
-                return;
-            }
             float wave = surge.Wave;
             for (int i=0;i<Ring+Wind;i++)
             {
@@ -179,10 +178,14 @@ namespace Titanium.Harbor
                 else
                 {
                     float t = Mathf.Repeat(time*(1.85f+.17f*(i%5))+i*.75488f,1);
-                    centre += radial*(1.22f+.114f*(i%13)+.83f*t) + Vector3.forward*(8-12*t);
-                    trail = (Vector3.back+.069f*radial)*(.28f+.11f*(i%6));
-                    width = .011f+.004f*(i%3);
-                    light = t*(1-t)*(.65f*surge.Flow+1.25f*surge.Pulse);
+                    int port=i%Count;
+                    Vector3 axis=axes[port];
+                    Vector3 edge=Vector3.Cross(axis,radial).normalized;
+                    centre=mouths[port]+axis*(.61f+t*(.52f+.39f*surge.Flow))
+                        +edge*(port<2?.043f:.025f)*(.6f+.09f*(i%7));
+                    trail=axis*(.053f+.009f*(i%6)+.068f*surge.Flow);
+                    width=(port<2?.006f:.004f)*(1+.75f*surge.Flow);
+                    light=t*(1-t)*(.46f+1.14f*surge.Flow+1.25f*surge.Pulse);
                 }
                 var across = Vector3.Cross(eye-centre,trail).normalized * width;
                 int v = Boxes+4*(first+i);

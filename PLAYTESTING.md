@@ -2,6 +2,8 @@
 
 ## North Quay · 3D prototype
 
+**MK3 call and flight checks.** Press **Q**, then **1** at North Quay. Cancel with **T**, then try **Q** and **2**. Watch the plates arrive from boots to visor. Try pausing, skipping with Space, and calling the armour on a roof in first person. After each fitting, check that you can fly. Bank and look at the four trails. Cut flight high above a clear landing area and press **F** while falling. Leave room to slow down. At 18 m/s the suit needs roughly eight metres. Repeat in windowed and fullscreen modes with another monitor beside the game. Mouse look should stay captured, release for menus and Alt+Tab, then return on resume.
+
 From spawn, follow the road past the orange crane and over the red bridge to Meridian. Turn right at the first intersection and cross the truss bridge to Tideway. Follow the road south and return over the white arches. Watch the pilot's heels, shoulders and hands in third person, then press **T** back at North Quay and repeat in the MK3. Look for longer, heavier steps without sliding boots. Fly to the two **H** pads in each district, land, walk on the roof and take off again. After dark, check the windows, streetlights and pad lights.
 
 [Download the full Windows ZIP](https://github.com/Bin2hellnbak/Iron-Legacy/releases/latest) and [extract and play](#extract-and-play). Use [the release page](https://github.com/Bin2hellnbak/Iron-Legacy/releases/latest) for the checksum and any smaller patch. Choose the ZIP starting with `IronLegacy-Win64-`. If the tagged release predates the rename, download the full ZIP named in its notes and open the matching EXE. Both players should see the same build ID in the pause menu and `VERSION.txt`. This early prototype is on the stable update channel so older installations can discover it.
@@ -14,6 +16,7 @@ From spawn, follow the road past the orange crane and over the red bridge to Mer
 | Sprint | Hold Shift | Hold RT / R2 or click the left stick while moving |
 | Jump | Space | A / Cross |
 | Change view | V | Y / Triangle |
+| Choose gantry or call the MK3 while standing without armour | Q, then 1 or 2, or click | LB / L1, D-pad and A / Cross |
 | Walk to the MK3 gantry, cancel or remove armour | T | X / Square |
 | Finish fitting once on the pad | Space | A / Cross |
 | Open or close faceplate while equipped | H or pause menu | RB / R1 |
