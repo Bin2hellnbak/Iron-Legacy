@@ -22,7 +22,14 @@ namespace Titanium.Harbor
                 if (player.FirstPerson) player.ToggleView();
                 CheckTakeoff(player,hz,expect);
                 CheckPitch(player,hz,expect);
+                CheckRecovery(player,hz,expect);
+                // Ground contact from the last drop can change the launch
+                // impulse. Give the boost test clear air above the crane.
                 player.Respawn();
+                player.Body.enabled=false;
+                player.transform.position=new Vector3(0,42,-70);
+                player.Body.enabled=true;
+                player.Body.Move(Vector3.zero);
                 player.ToggleFlight();
                 for (int i=0;i<hz;i++) player.Simulate(Vector2.zero,false,false,dt,true);
                 for (int i=0;i<hz;i++) player.Simulate(Vector2.up,false,false,dt);
@@ -114,6 +121,10 @@ namespace Titanium.Harbor
                     int k=port*8, s=port%2*2-1;
                     bool boot = port<2;
                     var ray = boxes[k+4]-boxes[k];
+                    int streak=boxes.Length-4*(SuitJets.Wind-port);
+                    var tail=boxes[streak+1]-boxes[streak];
+                    expect(tail.sqrMagnitude>0 && Vector3.Dot(ray.normalized,tail.normalized)>.999f,
+                        "outer trail follows outlet "+port);
                     var mouth = (boxes[k]+boxes[k+3])*.5f + ray*(.12f/1.12f);
                     var joint = FlightPorts.Joint(joints,port);
                     var emitter = joint.Find("Ember " + joint.name);
@@ -135,6 +146,34 @@ namespace Titanium.Harbor
                     expect(count>=3 && error<.001f,"jet perpendicular to baked pad "+port+" error "+error);
                 }
             }
+        }
+
+        static void CheckRecovery(HarborWalk p,int hz,Action<bool,string> expect)
+        {
+            float dt=1f/hz;
+            void Drop(float height)
+            {
+                p.Respawn();
+                p.Body.enabled=false;
+                p.transform.position=HarborWalk.Spawn+Vector3.up*height;
+                p.Body.enabled=true;
+                for(int i=0;i<hz;i++) p.Simulate(Vector2.zero,false,false,dt);
+                p.ToggleFlight();
+            }
+            Drop(78);
+            float initial=p.transform.position.y;
+            p.Simulate(Vector2.zero,false,false,dt);
+            expect((initial-p.transform.position.y)*hz>16,"keep falling momentum "+hz);
+            for(int i=1;i<hz;i++) p.Simulate(Vector2.zero,false,false,dt);
+            float settled=p.transform.position.y, loss=initial-settled;
+            for(int i=0;i<hz;i++) p.Simulate(Vector2.zero,false,false,dt);
+            Debug.Log($"MK3 recovery {hz} Hz lost {loss:F2} m from 18 m/s");
+            expect(loss>6 && loss<9 && p.Flying && p.Falls.Dive==0 &&
+                Mathf.Abs(p.transform.position.y-settled)<.02f,"settled after arrest "+hz);
+            Drop(11);
+            for(int i=0;i<hz && !p.Falls.Locked;i++) p.Simulate(Vector2.zero,false,false,dt);
+            expect(!p.Flying && p.Falls.Locked,"late ignition still lands "+hz);
+            p.Respawn();
         }
 
         static void CheckPitch(HarborWalk p,int hz,Action<bool,string> expect)

@@ -220,6 +220,7 @@ namespace Titanium.Harbor
                 Expect(HarborAudio.Take((Surface)surface,variant)!=null,"footstep sample");
             var suit=p.Rig.Outfit;
             Expect(!suit.Equipped && suit.Shell==0 && suit.Trim==1,"street outfit and default paints");
+            yield return CallCheck.Run(p,keys,pad,Expect);
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.W,Key.T));
             yield return null;
             yield return null;

@@ -4,6 +4,8 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- [TM-039 · MK3 call](https://github.com/Bin2hellnbak/Iron-Legacy/issues/78) adds the Q fitting menu and a flying plate sequence, steers fire trails with the four outlets, eases out of freefall and keeps mouse look inside the active game window.
+
 - [TM-030 · Coastal city](https://github.com/Bin2hellnbak/Iron-Legacy/issues/60) adds Meridian and Tideway, three bridges and four rooftop landing pads. The pilot and MK3 now walk with different strides and arm swings.
 
 - [TM-038 · Armholes](https://github.com/Bin2hellnbak/Iron-Legacy/issues/75) lets the jacket sleeves and armour move independently of the ribs when the arms lift. The underarms have matching cloth or dark flexible seals.

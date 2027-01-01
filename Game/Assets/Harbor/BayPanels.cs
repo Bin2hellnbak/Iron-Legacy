@@ -12,6 +12,7 @@ namespace Titanium.Harbor
         {
             public Transform pivot, shell;
             public BayCassette drive;
+            public AirPlate air;
             public Vector3 centre, normal, feed, clearance;
             public float start;
             public bool glove, seated;
@@ -25,6 +26,7 @@ namespace Titanium.Harbor
         readonly Material finish;
         readonly Mesh clothes, liner;
         readonly GameObject rack;
+        readonly bool airborne;
         int[] face;
         FitCloth tailoring;
         IEnumerator assembly;
@@ -74,8 +76,9 @@ namespace Titanium.Harbor
                 glove=group==5 && detail==6,feed=feed,clearance=clamp};
         }
 
-        public BayPanels(WalkerRig rig)
+        public BayPanels(WalkerRig rig,bool airborne=false)
         {
+            this.airborne=airborne;
             pilot=rig.Skin;
             outfit=rig.Outfit;
             clothes=pilot.sharedMesh;
@@ -156,12 +159,13 @@ namespace Titanium.Harbor
                 else renderer.sharedMaterials=surfaces;
                 var anchor=plate.Socket(id==71?new Vector3(0,-.64f,1).normalized:p.normal);
                 p.drive=new BayCassette(p.pivot,p.shell,stock,anchor,p.normal,plate.mesh.bounds.size.magnitude,id);
+                if(airborne) p.air=new AirPlate(id,p.pivot,p.normal,p.clearance,anchor,stock.lamp);
                 parts.Add(p);
                 yield return null;
             }
         }
 
-        public void Sample(float time,BayTools tools)
+        public void Sample(float time,BayTools tools,float elapsed=0)
         {
             if(!started)
             {
@@ -176,9 +180,19 @@ namespace Titanium.Harbor
             foreach(var p in parts)
             {
                 float t=time-p.start;
-                if(t<0) {p.pivot.gameObject.SetActive(false);continue;}
+                if(airborne) t=elapsed-p.start-(p.group>=5 ? BayPose.Ready-BayPose.Raise : 0);
+                if(airborne ? !p.air.Visible(t) : t<0) {p.pivot.gameObject.SetActive(false);continue;}
                 if(!p.pivot.gameObject.activeSelf) p.pivot.gameObject.SetActive(true);
                 if(p.seated) {Seated++; Latched++; continue;}
+                if(airborne)
+                {
+                    float travel=p.air.Travel(t,p.pivot,p.centre);
+                    p.shell.localPosition=p.clearance*(.012f*(1-travel));
+                    if(travel>0) p.drive.Advance(travel,p.pivot.position);
+                    if(p.drive.Closed) Latched++;
+                    if(travel>=1) {p.seated=true; Seated++;}
+                    continue;
+                }
                 if(t>=.92f) {p.seated=true; Seated++;}
                 float slide=1-Ease(.045f,.61f,t);
                 float gap=1-Ease(.53f,.815f,t);

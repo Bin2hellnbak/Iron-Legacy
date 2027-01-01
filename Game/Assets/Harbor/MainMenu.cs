@@ -30,6 +30,7 @@ namespace Titanium.Harbor
         public void Show()
         {
             if (Visible) return;
+            player.Delivery.Cancel();
             player.Gantry.Cancel();
             var view=player.View;
             world=view.cullingMask;
@@ -149,6 +150,7 @@ namespace Titanium.Harbor
             {"Run","Shift","RT / L3"},
             {"Jump","Space","A / Cross"},
             {"Switch camera","V","Y / Triangle"},
+            {"MK3 fitting options","Q","LB / L1"},
             {"MK3 gantry / remove","T","X / Square"},
             {"Toggle faceplate","H","RB / R1"},
             {"Helmet display","F2","D-pad down"},
@@ -180,7 +182,7 @@ namespace Titanium.Harbor
                 Text(x+i*176,y+60,i==0?"ACTION":i==1?"KEYBOARD":"GAMEPAD",14,gold,true);
             for(int i=0;i<bindings.GetLength(0);i++)
             {
-                float top=y+96+i*32;
+                float top=y+90+i*30;
                 Bar(new Rect(x,top-3,520,1),new Color(1,1,1,.12f));
                 for(int col=0;col<3;col++)
                     Text(x+176*col,top,bindings[i,col],16,col==0?Color.white:soft,col==0);
