@@ -181,13 +181,13 @@ namespace Titanium.Harbor
 
         internal void Leave()
         {
+            Voice.Reset();
             if(!Active && !Connecting) return;
             closing=true;
             if(Active) pilot.Gantry.Cancel();
             Active=Hosting=Connecting=waiting=owns=false;
             pausedSince=0;
             guest=CrewState.Free;
-            Voice.Reset();
             other?.Dispose();
             other=null;
             finder?.Dispose();
@@ -208,6 +208,7 @@ namespace Titanium.Harbor
         internal void Dispose()
         {
             Leave();
+            Voice.Dispose();
             finder?.Dispose();
             if(manager) Object.Destroy(manager.gameObject);
         }
@@ -256,15 +257,15 @@ namespace Titanium.Harbor
 
         internal void Present()
         {
-            if(!HasPeer || !crew || !crew.IsSpawned) return;
-            if(Time.unscaledTime>=nextSend)
+            bool connected=HasPeer && crew && crew.IsSpawned;
+            if(connected && Time.unscaledTime>=nextSend)
             {
                 nextSend=Time.unscaledTime+1f/TickRate;
                 crew.Publish(new PilotFrame(pilot,++sequence));
             }
-            other?.Render(Busy);
-            Voice.Tick(crew,other?.Nearby==true);
-            other?.Speak(Voice.Hear);
+            if(connected) other?.Render(Busy);
+            Voice.Tick(connected && other?.Nearby==true ? crew : null);
+            if(connected) other?.Speak(Voice.Hear);
         }
 
         internal void Listen(SpeechFrame frame,ulong sender)

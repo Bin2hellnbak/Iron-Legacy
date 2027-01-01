@@ -77,6 +77,10 @@ Guest PASS
 
 This checks source playback and sampled poses. Listen for balance, watch movement between samples and repeat on two physical PCs over Radmin using [PLAYTESTING](PLAYTESTING.md). The temporary controls and alternate ports are absent from the release.
 
+## Local speech (TM-045)
+
+Local capture runs independently of a connection. After opt-in, 20 ms of input is converted to mono at 16 kHz. The strongest mouth opening in each rendered frame drives the local face. **Hear myself** uses a separate non-spatial source. It copies samples before applying the visor filter, so the network stream stays clean. A remote recipient exists only for a spawned session with a nearby peer. No new packets or sockets in solo. Both mic and playback reset at the title or on departure. Pause, focus loss and private commands interrupt capture.
+
 ## Nearby chat and bay interaction (TM-044)
 
 The west deck extends 2.7 m each way. Grounded unarmoured pilots within 3.35 m of the centre get a prompt. E and the existing gamepad command go through the same host-owned lease as the fitting shortcuts. Both roles can cancel. The other pilot can still use air delivery.

@@ -50,13 +50,15 @@ namespace Titanium.Harbor
         }
     }
 
-    // Capture exists only for a connected second pilot and an explicit
-    // session choice. Never arm a mic from saved settings or remote input.
+    // Capture is a local, explicit session choice. Only a nearby peer can
+    // receive a copy. Never arm a mic from saved settings or remote input.
     internal sealed class CrewVoice
     {
         readonly HarborWalk pilot;
         readonly float[] block=new float[SpeechFrame.Samples];
         AudioClip mic;
+        PilotSpeech monitor;
+        int frames;
         float[] input;
         uint packet;
         int read, tail;
@@ -64,6 +66,7 @@ namespace Titanium.Harbor
         bool failed;
         internal int Mode { get; private set; }
         internal bool Hear { get; private set; }=true;
+        internal bool HearSelf { get; private set; }
         internal string Choice => Mode==0 ? "Off" : Mode==1 ? "Hold Z / R3" : "Open mic";
         internal string Label => failed ? "No mic  /  Check input" :
             !mic ? null : Time.unscaledTime<activity ? "●   Speaking" : Mode==1 ? "●   Talk" : "●   Open mic";
@@ -76,10 +79,17 @@ namespace Titanium.Harbor
             failed=false;
         }
         internal void ToggleHear() => Hear=!Hear;
+        internal void ToggleSelf()
+        {
+            HearSelf=!HearSelf;
+            if(!HearSelf) monitor?.Reset();
+        }
+        internal void Dispose() => monitor?.Dispose();
         internal void Reset()
         {
             Stop();
             Mode=0;
+            HearSelf=false;
             failed=false;
         }
         internal void Stop()
@@ -90,15 +100,18 @@ namespace Titanium.Harbor
                 Object.Destroy(mic);
                 mic=null;
             }
+            monitor?.Reset();
             read=tail=0;
             activity=0;
+            if(input!=null) System.Array.Clear(input,0,input.Length);
+            System.Array.Clear(block,0,block.Length);
             pilot.Rig?.Mouth.Rest();
         }
 
         internal static bool Wants(int mode,bool held,bool inGame,bool privateInput)
             => inGame && !privateInput && (mode==2 || mode==1 && held);
 
-        internal void Tick(CrewState network,bool inRange)
+        internal void Tick(CrewState recipient)
         {
             if(pilot.Testing) return;
             bool held=Keyboard.current?.zKey.isPressed==true || Gamepad.current?.rightStickButton.isPressed==true;
@@ -112,18 +125,24 @@ namespace Titanium.Harbor
             {
                 try
                 {
-                    if(Microphone.devices.Length>0) mic=Microphone.Start(null,true,1,SpeechFrame.Rate);
+                    if(Microphone.devices.Length>0)
+                    {
+                        Microphone.GetDeviceCaps(null,out int min,out int max);
+                        int rate=max>0 ? Mathf.Clamp(SpeechFrame.Rate,min,max) : SpeechFrame.Rate;
+                        mic=Microphone.Start(null,true,1,rate);
+                    }
                 }
                 catch(UnityException) { failed=true; return; }
-                if(!mic || mic.frequency!=SpeechFrame.Rate || mic.channels<1 || mic.channels>8)
+                if(!mic || mic.frequency<8000 || mic.channels<1 || mic.channels>8)
                 {
                     failed=true;
                     Stop();
                     return;
                 }
                 started=Time.unscaledTime;
-                int size=block.Length*mic.channels;
-                if(input==null || input.Length!=size) input=mic.channels==1 ? block : new float[size];
+                frames=Mathf.RoundToInt(mic.frequency*.02f);
+                int size=frames*mic.channels;
+                if(input==null || input.Length!=size) input=new float[size];
                 return;
             }
             int end=Microphone.GetPosition(null);
@@ -134,29 +153,47 @@ namespace Titanium.Harbor
                 return;
             }
             int available=(end-read+mic.samples)%mic.samples;
-            if(available>block.Length*6) { read=(end+mic.samples-block.Length)%mic.samples; available=block.Length; }
-            for(;available>=block.Length;available-=block.Length)
+            if(available>frames*6) { read=(end+mic.samples-frames)%mic.samples; available=frames; }
+            monitor?.Tick();
+            Vector3 strongest=Vector3.zero;
+            bool captured=available>=frames;
+            for(;available>=frames;available-=frames)
             {
                 if(!mic.GetData(input,read)) { failed=true; Stop(); return; }
-                read=(read+block.Length)%mic.samples;
-                if(input!=block)
-                {
-                    int channels=mic.channels;
-                    for(int i=0;i<block.Length;i++)
-                    {
-                        float sum=0;
-                        for(int j=0;j<channels;j++) sum+=input[i*channels+j];
-                        block[i]=sum/channels;
-                    }
-                }
+                read=(read+frames)%mic.samples;
+                ConvertInput(input,mic.channels,block);
                 var shape=SpeechShape.Measure(block);
-                pilot.Rig.Mouth.Speak(shape);
+                if(shape.x>strongest.x) strongest=shape;
                 if(shape.x>.03f) { activity=Time.unscaledTime+.20f; tail=10; }
                 if(tail>0)
                 {
                     tail--;
-                    if(inRange) network.Talk(new SpeechFrame(++packet,block));
+                    if(HearSelf) (monitor??=new PilotSpeech(pilot.Rig,local:true)).Monitor(block);
+                    if(recipient) recipient.Talk(new SpeechFrame(++packet,block));
                 }
+            }
+            // At low frame rates a trailing silent block can hide an entire syllable.
+            if(captured) pilot.Rig.Mouth.Speak(strongest);
+        }
+
+        // Average the channels and sample intervals of one 20 ms device block.
+        // This also handles microphones locked to 44.1 or 48 kHz.
+        internal static void ConvertInput(float[] source,int channels,float[] target)
+        {
+            int count=source.Length/channels;
+            if(channels==1 && count==target.Length) { System.Array.Copy(source,target,count); return; }
+            for(int i=0;i<target.Length;i++)
+            {
+                int start=i*count, end=start+count;
+                float sum=0;
+                while(start<end)
+                {
+                    int frame=start/target.Length;
+                    int next=Mathf.Min(end,(frame+1)*target.Length);
+                    for(int ch=0;ch<channels;ch++) sum+=source[frame*channels+ch]*(next-start);
+                    start=next;
+                }
+                target[i]=sum/(count*channels);
             }
         }
     }

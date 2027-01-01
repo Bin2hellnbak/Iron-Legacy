@@ -42,7 +42,10 @@ namespace Titanium.Harbor
             int Back(int i,bool top)
             {
                 if(i<originalCount) return i;
-                int j=Add(v[i]+new Vector3(0,top?.0013f:-.0013f,-.006f),
+                // The inner lips meet before the cheek. Close the gap in
+                // depth as well as height for views across the mouth.
+                float rim=1-SmoothStep(0,1,InverseLerp(.012f,.021f,Abs(v[i].x-.002f)));
+                int j=Add(v[i]+new Vector3(0,(top?.0013f:-.0013f)*rim,-.006f),
                     new Vector3(0,top?-1:1,.1f).normalized,tex[i]);
                 inside.Add(j);
                 (top?upper:lower).Add(j);
@@ -54,7 +57,11 @@ namespace Titanium.Harbor
             {
                 if(i<originalCount) return i;
                 var p=v[i];
-                if(deep) p.z-=.025f;
+                if(deep)
+                {
+                    float side=InverseLerp(.008f,.021f,Abs(p.x-.002f));
+                    p.z-=.025f*SmoothStep(1,0,side);
+                }
                 int j=Add(p,Vector3.forward,new Vector2(.046020508f,.2960205f));
                 if(deep) recessed.Add(j);
                 inside.Add(j);
@@ -101,8 +108,8 @@ namespace Titanium.Harbor
                 int l=edge[0],r=edge[1];
                 if((v[l].x>v[r].x)==top) (l,r)=(r,l);
                 int a0=Back(l,top),b0=Back(r,top);
-                if(l!=a0) { output.Add(l); output.Add(a0); output.Add(r); }
-                if(r!=b0) { output.Add(r); output.Add(a0); output.Add(b0); }
+                Lining(l,a0,r);
+                Lining(r,a0,b0);
                 if(top)
                 {
                     tl=Recess(a0,true,false);tr=Recess(b0,true,false);
@@ -111,10 +118,18 @@ namespace Titanium.Harbor
                 }
                 int ll=Recess(b0,false,false),lr=Recess(a0,false,false);
                 int dl=Recess(b0,false,true),dr=Recess(a0,false,true);
+                // The recess folds at each corner as the lips round. Keep
+                // the lining visible from both sides of those folds.
+                void Lining(int a,int b,int c)
+                {
+                    if(a==b || b==c || a==c) return;
+                    output.Add(a);output.Add(b);output.Add(c);
+                    output.Add(c);output.Add(b);output.Add(a);
+                }
                 void Quad(int a,int b,int c,int d)
                 {
-                    if(a!=b && b!=c) { output.Add(a);output.Add(b);output.Add(c); }
-                    if(a!=d && c!=d) { output.Add(a);output.Add(c);output.Add(d); }
+                    Lining(a,b,c);
+                    Lining(a,c,d);
                 }
                 Quad(tl,bl,br,tr);
                 Quad(bl,dl,dr,br);
@@ -157,7 +172,7 @@ namespace Titanium.Harbor
                 float width=SmoothStep(1,0,InverseLerp(6,22,d));
                 float lip=width*SmoothStep(1,0,InverseLerp(1,21,Abs(height)));
                 float corner=SmoothStep(1,0,InverseLerp(18,49,d))*SmoothStep(1,0,Abs(height)/24);
-                if(inside.Contains(i)) p.z+=6+(recessed.Contains(i) ? 25 : 0);
+                if(inside.Contains(i)) p.z+=6+(recessed.Contains(i)?25*SmoothStep(1,0,InverseLerp(8,21,d)):0);
                 float chin=SmoothStep(0,1,InverseLerp(1610,1636,p.y))*SmoothStep(1,0,InverseLerp(30,66,d))
                     *SmoothStep(0,1,InverseLerp(36,82,p.z))*SmoothStep(1,0,InverseLerp(1651,1689,p.y));
                 float dip=top?3.9f:-10.2f;

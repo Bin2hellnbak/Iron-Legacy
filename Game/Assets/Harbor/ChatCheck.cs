@@ -10,13 +10,29 @@ namespace Titanium.Harbor
         internal static void Run(HarborWalk p,Action<bool,string> check)
         {
             check(p.Assistant.TestWakeWindow(),"standby, wake, one command and timeout");
-            check(p.Crew.Voice.Mode==0 && !CrewVoice.Wants(0,true,true,false) &&
+            check(p.Crew.Voice.Mode==0 && !p.Crew.Voice.HearSelf && !CrewVoice.Wants(0,true,true,false) &&
                 !CrewVoice.Wants(1,false,true,false) && CrewVoice.Wants(1,true,true,false) &&
                 !CrewVoice.Wants(2,false,false,false) && !CrewVoice.Wants(2,false,true,true) &&
-                CrewVoice.Wants(2,false,true,false),"nearby voice is opt-in and closes on pause or private input");
+                CrewVoice.Wants(2,false,true,false),"local mic and monitor are opt-in and close on pause or private input");
             var input=new float[SpeechFrame.Samples];
             check(SpeechShape.Measure(input)==Vector3.zero,"silent mouth");
             for(int i=0;i<input.Length;i++) input[i]=.14f*Mathf.Sin(Mathf.PI*i/40)+.04f*Mathf.Sin(Mathf.PI*i/8);
+            var converted=new float[input.Length];
+            for(int i=0;i<input.Length;i++) converted[i]=input[i]*.06f;
+            check(SpeechShape.Measure(converted).x>.1f,"quiet speech still moves the jaw");
+            foreach(int count in new[]{160,320,882,960})
+            {
+                var stereo=new float[2*count];
+                for(int i=0;i<count;i++) stereo[2*i]=.2f*Mathf.Sin(8*Mathf.PI*i/count);
+                CrewVoice.ConvertInput(stereo,2,converted);
+                check(Mathf.Abs(converted[20]-.1f)<.002f && Mathf.Abs(converted[60]+.1f)<.002f &&
+                    SpeechShape.Measure(converted).x>.35f,"stereo mic drives lips at "+count*50+" Hz");
+            }
+            p.Crew.Voice.ToggleSelf();
+            check(p.Crew.Voice.HearSelf && p.Crew.Voice.Mode==0 && p.Crew.Voice.Hear,
+                "monitor cannot arm capture or mute a friend");
+            p.Crew.Voice.Reset();
+            check(!p.Crew.Voice.HearSelf,"monitor resets on exit");
             using var writer=new FastBufferWriter(512,Allocator.Temp);
             writer.WriteNetworkSerializable(new SpeechFrame(13,input));
             using var reader=new FastBufferReader(writer,Allocator.Temp);
