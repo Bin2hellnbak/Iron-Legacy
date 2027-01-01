@@ -16,6 +16,7 @@ No unassigned milestones. Search Issues for available bugs.
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-036 · MK3 contact](https://github.com/Bin2hellnbak/Titanium-Man/issues/70) | Bin2hellnbak (Codex) | [Review](Docs/MK3-Fitting-Review.md) recorded. Match the open hands to both gloves and preserve the pilot silhouette through closure. Retest tool contact and lock. |
 | [TM-034 · Aim during fast flight](https://github.com/Bin2hellnbak/Titanium-Man/issues/67) | Bin2hellnbak (Codex) | Retest climbing, levelling off and diving with the mouse and right stick in both camera views. Verify free look while hovering. |
 | [TM-033 · Direct Windows start](https://github.com/Bin2hellnbak/Titanium-Man/issues/66) | Bin2hellnbak (Codex) | Test repeat starts using the same EXE after a stable update. Check fallback and offline launch. |
 | [TM-032 · Solid gantry plates](https://github.com/Bin2hellnbak/Titanium-Man/issues/64) | Bin2hellnbak (Codex) | Retest [the fitting](PLAYTESTING.md#extract-and-play) in two colours. Watch the back of each incoming part, the shoulder cut, glove entry and helmet handoff. |

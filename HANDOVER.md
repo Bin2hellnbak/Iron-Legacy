@@ -6,6 +6,10 @@
 
 Fetch the latest branches and read [AGENTS.md](AGENTS.md). Compare [assigned issues](https://github.com/Bin2hellnbak/Titanium-Man/issues) and open pull requests with [TASKS.md](TASKS.md). Both developers can play without Unity. Only the machine exporting the game needs the editor.
 
+## MK3 contact study · TM-036
+
+Bin2hellnbak recorded the [station checks](Docs/MK3-Fitting-Review.md) for [issue #70](https://github.com/Bin2hellnbak/Titanium-Man/issues/70). The local prototype exposed new thumb, shoulder and hair contacts. Keep it isolated. Coordinate any changes to bay timing and mechanisms with the owner of #55 and #58. The current game remains unchanged.
+
 ## Fast flight and fitting retest · TM-034 and TM-032
 
 [Issue #67](https://github.com/Bin2hellnbak/Titanium-Man/issues/67) · Bin2hellnbak on `fix/tm-034-pitch-guidance`. `HarborWalk` blends vertical aim into forward boost between 9 and 18 m/s. The default camera tilt after reset or fitting is ignored until vertical look input. Climb and descent take priority. `FlightPose` rotates the body and jet outlets together using the measured angle of travel during boost. Preserve lateral thrust and the existing surge. `FlightCheck` exercises the input path from camera rotation through movement at 30, 60 and 120 Hz.

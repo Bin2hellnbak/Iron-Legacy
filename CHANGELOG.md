@@ -4,6 +4,8 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- TM-036 documented MK3 hand alignment, clothing visibility and gantry support checks for all eight fitting stations.
+
 - [Fast forward flight](https://github.com/Bin2hellnbak/Titanium-Man/issues/67) follows the direction you look up or down. Hover and cruise still allow free look.
 - Refined the [MK3 fitting](https://github.com/Bin2hellnbak/Titanium-Man/issues/64) at the thighs and shoulders and smoothed the metal edges behind the paint.
 - [Direct Windows start](https://github.com/Bin2hellnbak/Titanium-Man/issues/66) gives fixed-path installations an optional launcher that checks the selected update before opening a game window.
