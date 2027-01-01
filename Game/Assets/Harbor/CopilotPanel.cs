@@ -44,14 +44,23 @@ namespace Titanium.Harbor
                 mode==1?"Hold B, wait for Listening, speak and release.":"Press J in the city to type a command or question.",16,Color.white);
 
             Line(new(x,y+298,490,24),"SPOKEN REPLIES     /     OPTIONAL",14,cyan);
-            if(Option(0,333,490,fish?"Fish Audio    /    On":"Fish Audio    /    Off",fish) && !string.IsNullOrWhiteSpace(key))
+            if(Option(0,333,307,fish?"Fish Audio    /    On":"Fish Audio    /    Off",fish) && !string.IsNullOrWhiteSpace(key))
             {
+                Hush();
+                voiceStatus="";
                 fish=!fish;
                 PlayerPrefs.SetInt("pilot.fish",fish?1:0);
                 PlayerPrefs.Save();
             }
+            if(Option(317,333,173,preview?"Cancel test":"Test voice",preview))
+            {
+                if(preview) Hush();
+                else if(fish) TestVoice();
+                else voiceStatus="Turn on Fish Audio to test the selected voice.";
+            }
             Line(new(x,y+383,490,50),string.IsNullOrWhiteSpace(key) ?
                 "Set FISH_API_KEY on this PC and restart to enable voice." :
+                voiceStatus.Length>0 ? voiceStatus :
                 "When on, reply text goes to Fish Audio. Microphone audio stays on this PC. API charges may apply.",16,Color.white);
 
             Line(new(x,y+449,490,24),"GENERAL QUESTIONS     /     LOCAL AI",14,cyan);
@@ -107,16 +116,23 @@ namespace Titanium.Harbor
                     Line(new(x-86,y-34,176,32),$"{Guide.Label}   {distance:0} m",16,cyan);
                 }
                 bool visible=Time.unscaledTime<until && Reply!=null;
-                if(visible || listening || Guide.Active || asking)
+                bool speaking=speaker.isPlaying;
+                if(visible || listening || Guide.Active || asking || pending!=null || speaking)
                 {
                     float x=w*.5f-300;
                     string state=Guide.Active ? "AUTO   /   "+Guide.Label : "J A R V I S";
-                    state+=listening ? ready?"     /     Listening":"     /     Mic starting" : "     /     J  Type";
+                    state+=listening ? ready ? (heard && mode==1 ? "     /     Heard you - release B" : "     /     Listening") :
+                        "     /     Mic starting" : speaking ? "     /     Speaking" : pending!=null ? "     /     Preparing voice..." : "     /     J  Type";
                     float height=visible?Mathf.Clamp(52+Mathf.Ceil(Reply.Length/60f)*21,84,236):36;
                     float top=p.Crew.Notice==null?32:82;
                     Bar(new(x-14,top,628,height),dark);
                     Bar(new(x-14,top,3,height),cyan);
                     Line(new(x,top+1,600,34),state,15,cyan);
+                    if(listening && ready)
+                    {
+                        Bar(new(x+468,top+14,120,8),new Color(1,1,1,.17f));
+                        Bar(new(x+468,top+14,120*Mathf.Clamp01(level/100f),8),cyan);
+                    }
                     if(visible) Line(new(x,top+33,600,height-34),Reply,17,Color.white);
                 }
             }
