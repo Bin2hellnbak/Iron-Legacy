@@ -1,4 +1,4 @@
-Shader "Titanium/ImpactDust"
+Shader "Iron Legacy/ImpactDust"
 {
     SubShader
     {

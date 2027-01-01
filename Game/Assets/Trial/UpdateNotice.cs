@@ -126,6 +126,12 @@ namespace Titanium.Trial
                         if (request.downloadedBytes > 1024) { request.Abort(); break; }
                         await Task.Yield();
                     }
+                    // A main-branch build can precede the first renamed release.
+                    if (request.responseCode == 404)
+                    {
+                        Status="No Iron Legacy update published yet.";
+                        return;
+                    }
                     if (request.result!=UnityWebRequest.Result.Success || request.downloadedBytes>1024) continue;
                     string json = request.downloadHandler.text;
                     if (Parse(json)==null) break;

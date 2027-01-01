@@ -631,7 +631,7 @@ namespace Titanium.Harbor
                 p.RestoreView();
                 var fire = skin.transform.Find("Suit exhaust").GetComponent<MeshFilter>();
                 var jet = fire.GetComponent<MeshRenderer>().sharedMaterial;
-                Expect(jet.shader.name == "Titanium/Exhaust" && (!graphics || jet.shader.isSupported),
+                Expect(jet.shader.name == "Iron Legacy/Exhaust" && (!graphics || jet.shader.isSupported),
                     "flight volume shader");
                 Expect(skin.GetBlendShapeWeight(0)>99 && suit.Finish.GetFloat("_JetPower")>.8f, "open hands and climb power");
                 CheckDirection(true);

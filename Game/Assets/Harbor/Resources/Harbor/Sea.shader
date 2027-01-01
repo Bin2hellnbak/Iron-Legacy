@@ -1,4 +1,4 @@
-Shader "Titanium/Sea" {
+Shader "Iron Legacy/Sea" {
 SubShader {
  Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" }
  Pass {
