@@ -141,7 +141,7 @@ namespace Titanium.Harbor
             if(GUI.Button(close,GUIContent.none,GUIStyle.none)) { player.Choose(-1); return; }
             for(int i=0;i<2;i++)
             {
-                bool enabled=i==1 || player.CanWalk;
+                bool enabled=i==1 || (player.CanWalk && !player.Crew.Busy);
                 var r=new Rect(x+30,y+104+100*i,522,88);
                 bool hot=enabled && r.Contains(Event.current.mousePosition);
                 bool selected=enabled && (pad ? i==player.Method : hot || i==player.Method);
@@ -151,7 +151,7 @@ namespace Titanium.Harbor
                 Type(new(r.x+21,r.y+11,48,32),pad ? (i==player.Method?"A":"") : "0"+(i+1),18,enabled?amber:colour,true);
                 Type(new(r.x+73,r.y+11,434,32),i==0?"Walk to the gantry":"Call the armour",22,colour,true);
                 string note=i==1?"The plates fly to you and lock into place.":
-                    enabled?"Walk to the west bay for the full fitting.":"Return to North Quay for the gantry.";
+                    player.Crew.Busy?"Gantry occupied by your friend.":enabled?"Walk to the west bay for the full fitting.":"Return to North Quay for the gantry.";
                 Type(new(r.x+74,r.y+44,435,28),note,16,colour);
                 if(enabled && GUI.Button(r,GUIContent.none,GUIStyle.none)) { player.Choose(i); return; }
             }
@@ -165,7 +165,7 @@ namespace Titanium.Harbor
             if (!player.Fitting && Helmet.Visible && !player.Paused && !player.Title.Visible)
             {
                 Helmet.Draw(player,panel);
-                if ((Helmet.Powered && Helmet.Clock < VisorDisplay.Duration) || Time.unscaledTime >= manualUntil) return;
+                if (player.Crew.Notice==null && ((Helmet.Powered && Helmet.Clock < VisorDisplay.Duration) || Time.unscaledTime >= manualUntil)) return;
             }
             label ??= new GUIStyle(GUI.skin.label) { alignment=TextAnchor.MiddleLeft };
             float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
@@ -190,11 +190,16 @@ namespace Titanium.Harbor
                 GUI.matrix=Matrix4x4.identity;
                 return;
             }
+            if(!player.Paused && player.Crew.Notice is string message)
+            {
+                Fill(new(w*.5f-232,32,464,44),ink);
+                Type(new(w*.5f-214,32,436,44),message,17,amber,true);
+            }
             if (player.Paused)
             {
                 Fill(new(0,0,w,h),new Color(.02f,.04f,.06f,.25f));
                 Fill(new(0,0,483,h),ink);
-                Type(new(50,78,370,30),"I R O N    L E G A C Y      /      0 7",15,amber,true);
+                Type(new(50,78,370,30),player.Crew.Active ? player.Crew.Status : "I R O N    L E G A C Y      /      0 7",15,amber,true);
                 Type(new(49,115,390,66),"The City",50,Color.white,true);
                 Type(new(51,181,395,32),"PAUSED     /     "+player.BuildId,15,Color.white);
                 for(int i=0;i<Count;i++)
@@ -203,7 +208,7 @@ namespace Titanium.Harbor
                     if (r.Contains(Event.current.mousePosition) && Event.current.type==EventType.MouseMove) Selection=i;
                     bool on=i==Selection;
                     Fill(r,on ? amber : new Color(1,1,1,.055f));
-                    string text=i switch{0=>"Resume",1=>player.FirstPerson?"Switch to third person":"Switch to first person",2=>"Return to start",3=>"Main menu",4=>"Settings",5=>"Quit game",_=>player.Updater.Busy?"Updating…":"Update & restart"};
+                    string text=i switch{0=>"Resume",1=>player.FirstPerson?"Switch to third person":"Switch to first person",2=>"Return to start",3=>player.Crew.Active?(player.Crew.Hosting?"End game & return to menu":"Leave game & return to menu"):"Main menu",4=>"Settings",5=>"Quit game",_=>player.Updater.Busy?"Updating…":"Update & restart"};
                     Type(new(r.x+19,r.y,342,r.height),text,20,on?Color.black:Color.white,on);
                     if(GUI.Button(r,GUIContent.none,GUIStyle.none)) Activate(i);
                 }

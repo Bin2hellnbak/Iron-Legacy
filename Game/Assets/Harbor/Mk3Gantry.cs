@@ -23,6 +23,8 @@ namespace Titanium.Harbor
         public int Indices => panels?.IndexCount??0;
         public bool Blocked => Time.unscaledTime < retry;
         float retry;
+        internal float Elapsed => OnPad?time:-1;
+        internal BayTools Machinery => tools;
         float Fitting => time-Brace;
         float Clock => BayPose.Clock(Fitting);
         public string Label => !OnPad ? "WEST BAY     /     "+CeilToInt(Remaining)+" m" :
@@ -67,6 +69,7 @@ namespace Titanium.Harbor
 
         public void Cancel()
         {
+            pilot.Crew.Cancel();
             retry=0;
             if(!Active) return;
             Release();
@@ -114,11 +117,22 @@ namespace Titanium.Harbor
                 }
                 if(skip) time=Duration;
             }
-            float brace=S(.85f,Brace-.25f,time)*(1-S(Seal+.6f,Duration-.25f,time));
-            pilot.Align(dt,brace,skip);
+            pilot.Align(dt,Bracing(time),skip);
+            Pose(pilot.Rig,time,tools,ref panels);
+            if(time>=Duration) Cancel();
+        }
+
+        internal static float Bracing(float time)
+        {
+            return S(.85f,Brace-.25f,time)*(1-S(Seal+.6f,Duration-.25f,time));
+        }
+
+        internal static void Pose(WalkerRig rig,float time,BayTools tools,ref BayPanels panels)
+        {
+            float Fitting=time-Brace, Clock=BayPose.Clock(Fitting);
             if(time>=.85f && time<Seal)
             {
-                panels??=new BayPanels(pilot.Rig);
+                panels??=new BayPanels(rig);
                 if(time<Brace) panels.Prime(Fitting);
                 else
                 {
@@ -126,9 +140,8 @@ namespace Titanium.Harbor
                     panels.Sample(Clock,tools,S(BayPose.Raise+.48f,BayPose.Ready,Fitting),Fitting);
                 }
             }
-            BayPose.Arms(pilot.Rig.Bones,Fitting,brace);
+            BayPose.Arms(rig.Bones,Fitting,Bracing(time));
             if(time>=Seal) tools.Sample(8*BayTools.Beat);
-            if(time>=Duration) Cancel();
         }
 
         public void Frame()

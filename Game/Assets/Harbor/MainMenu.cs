@@ -18,7 +18,8 @@ namespace Titanium.Harbor
         bool started, confirm;
         float next, opened;
         Vector2 mouse;
-        int Count => Controls ? 1 : confirm ? 2 : player.Notice == null ? 4 : 5;
+        CrewSession Crew => player.Crew;
+        int Count => Crew.Browsing ? Crew.Options : Controls ? 1 : confirm ? 2 : player.Notice == null ? 5 : 6;
         GUIStyle label;
 
         public MainMenu(HarborWalk player, HarborMenu pause)
@@ -30,6 +31,7 @@ namespace Titanium.Harbor
         public void Show()
         {
             if (Visible) return;
+            Crew.Leave();
             player.Delivery.Cancel();
             player.Gantry.Cancel();
             var view=player.View;
@@ -89,14 +91,19 @@ namespace Titanium.Harbor
 
         void Back()
         {
-            int index=Controls?1:3;
+            int index=Controls?1:4;
             Controls=confirm=false;
             Select(index);
         }
 
         void Activate(int index)
         {
-            if (Controls) Back();
+            if(Crew.Browsing)
+            {
+                Crew.Select(index);
+                Select(Crew.Browsing?0:3);
+            }
+            else if (Controls) Back();
             else if (confirm)
             {
                 if (index==0) Back();
@@ -107,8 +114,9 @@ namespace Titanium.Harbor
                 case 0: Play(); break;
                 case 1: Controls=true; Select(0); break;
                 case 2: player.Settings.Open(); break;
-                case 3: confirm=true; Select(0); break;
-                case 4: player.Updater?.Install(); break;
+                case 3: Crew.Browse(); Select(0); break;
+                case 4: confirm=true; Select(0); break;
+                case 5: player.Updater?.Install(); break;
             }
         }
 
@@ -116,7 +124,8 @@ namespace Titanium.Harbor
         {
             if (keys?.escapeKey.wasPressedThisFrame==true || pad?.buttonEast.wasPressedThisFrame==true)
             {
-                if (Controls || confirm) Back();
+                if(Crew.Browsing) { Crew.Back(); Select(3); }
+                else if (Controls || confirm) Back();
                 else if (started) Play();
                 return;
             }
@@ -134,14 +143,15 @@ namespace Titanium.Harbor
 
         string Option(int i)
         {
+            if(Crew.Browsing) return Crew.Option(i);
             if (Controls) return "Back";
             if (confirm) return i==0?"Cancel":"Quit game";
-            return i switch { 0=>started?"Continue":"Play", 1=>"Controls", 2=>"Settings", 3=>"Quit game",
+            return i switch { 0=>started?"Continue":"Play", 1=>"Controls", 2=>"Settings", 3=>"Multiplayer", 4=>"Quit game",
                 _=>player.Updater.Busy?"Updating…":"Update & restart" };
         }
 
         Texture2D logo, fade;
-        readonly float[] emphasis=new float[5];
+        readonly float[] emphasis=new float[6];
         readonly Color gold=new Color32(255,188,64,255);
         readonly Color soft=new Color32(218,231,239,255);
         readonly Color dark=new Color32(9,19,26,255);
@@ -196,11 +206,12 @@ namespace Titanium.Harbor
             GUI.DrawTexture(new Rect(0,0,w,h),fade);
             float x=w*.073f, y=(h-720)*.5f;
             bool pad=player.UsingPad;
-            Text(x,43,"T H E    C I T Y      /      0 7",14,gold,true);
+            Text(x,43,Crew.Browsing ? "M U L T I P L A Y E R      /      L A N" : "T H E    C I T Y      /      0 7",14,gold,true);
             if (Controls) Guide(x,y+106);
             else
             {
                 GUI.DrawTexture(new Rect(x,y+128,498,142),logo);
+                if(Crew.Browsing) Text(x,y+267,Crew.Heading,18,gold,true);
                 if (confirm) Text(x,y+299,"Quit to desktop?",23,Color.white,true);
             }
             var pointer=Mouse.current?.position.ReadValue()??Vector2.zero;
@@ -209,7 +220,7 @@ namespace Titanium.Harbor
             int selected=-1;
             for(int i=0;i<Count;i++)
             {
-                var r=new Rect(x,y+(Controls?575:confirm?364:312)+i*61,382,52);
+                var r=new Rect(x,y+(Controls?575:confirm?364:310)+i*55,400,48);
                 bool over=r.Contains(Event.current.mousePosition);
                 if(moved && over) Select(i);
                 bool on=i==Selection;

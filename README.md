@@ -8,6 +8,8 @@ We are using **Unity 6 and C#** to build a standalone game for **Windows 10 and 
 
 ## Play on Windows
 
+**Play together** on the same trusted Wi-Fi, LAN or Radmin VPN network. Use the same build. One person selects **Multiplayer → Host game**. The other selects **Multiplayer → Join** on the game that appears. **Play** still works offline. See [playtesting](PLAYTESTING.md) and [networking notes](NETWORKING.md).
+
 **[Download the 3D Windows prototype](https://github.com/Bin2hellnbak/Iron-Legacy/releases/latest)**. Under Assets, download the ZIP starting with `IronLegacy-Win64-`. Right-click the ZIP, choose **Extract All** and open **IronLegacy.exe** in the extracted folder. Keep all the files together. You can play without a GitHub account, Unity or Git.
 
 If the latest release predates the rename, use the ZIP and EXE listed in its release notes. [Playtesting](PLAYTESTING.md#update-without-losing-your-record) covers updating an existing copy and importing your settings.

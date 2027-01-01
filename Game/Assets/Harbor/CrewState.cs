@@ -1,0 +1,67 @@
+using Unity.Netcode;
+
+namespace Titanium.Harbor
+{
+    // One host-owned object for the whole session. Poses can be superseded,
+    // but requests, answers and releases must arrive reliably and in order.
+    public sealed class CrewState : NetworkBehaviour
+    {
+        internal const ulong Free = ulong.MaxValue;
+        internal readonly NetworkVariable<ulong> Owner = new(Free);
+        CrewSession session;
+
+        public override void OnNetworkSpawn()
+        {
+            session=FindAnyObjectByType<HarborWalk>().Crew;
+            session.Attach(this);
+        }
+
+        internal void Publish(PilotFrame pose)
+        {
+            if(IsServer) HostPoseRpc(pose);
+            else GuestPoseRpc(pose);
+        }
+
+        [Rpc(SendTo.NotServer, Delivery=RpcDelivery.Unreliable, InvokePermission=RpcInvokePermission.Server)]
+        void HostPoseRpc(PilotFrame pose) => session.Receive(pose,NetworkManager.ServerClientId);
+
+        [Rpc(SendTo.Server, Delivery=RpcDelivery.Unreliable)]
+        void GuestPoseRpc(PilotFrame pose,RpcParams rpc=default) =>
+            session.Receive(pose,rpc.Receive.SenderClientId);
+
+        internal void Claim(uint ticket)
+        {
+            if(IsServer) Decide(NetworkManager.ServerClientId,ticket);
+            else ClaimRpc(ticket);
+        }
+
+        [Rpc(SendTo.Server)]
+        void ClaimRpc(uint ticket,RpcParams rpc=default) => Decide(rpc.Receive.SenderClientId,ticket);
+
+        void Decide(ulong sender,uint ticket)
+        {
+            if(!session.Member(sender)) return;
+            bool accepted=Owner.Value==Free;
+            if(accepted) Owner.Value=sender;
+            if(sender==NetworkManager.ServerClientId) session.Answer(ticket,accepted);
+            else AnswerRpc(ticket,accepted);
+        }
+
+        [Rpc(SendTo.NotServer, InvokePermission=RpcInvokePermission.Server)]
+        void AnswerRpc(uint ticket,bool accepted) => session.Answer(ticket,accepted);
+
+        internal void Release()
+        {
+            if(IsServer) Depart(NetworkManager.ServerClientId);
+            else ReleaseRpc();
+        }
+
+        [Rpc(SendTo.Server)]
+        void ReleaseRpc(RpcParams rpc=default) => Depart(rpc.Receive.SenderClientId);
+
+        internal void Depart(ulong sender)
+        {
+            if(IsServer && Owner.Value==sender) Owner.Value=Free;
+        }
+    }
+}
