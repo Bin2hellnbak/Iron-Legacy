@@ -4,6 +4,8 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- [TM-038 · Armholes](https://github.com/Bin2hellnbak/Iron-Legacy/issues/75) lets the jacket sleeves and armour move independently of the ribs when the arms lift. The underarms have matching cloth or dark flexible seals.
+
 - [Iron Legacy on Windows](https://github.com/Bin2hellnbak/Iron-Legacy/issues/73) changes the app, launcher, ZIPs and update channel to match the project name. The game imports existing records, colours, voice files and display preferences on first launch.
 
 - [Fast forward flight](https://github.com/Bin2hellnbak/Iron-Legacy/issues/67) follows the direction you look up or down. Hover and cruise still allow free look.

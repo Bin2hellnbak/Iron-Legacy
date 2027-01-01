@@ -97,6 +97,8 @@ On builds with [TM-026](https://github.com/Bin2hellnbak/Iron-Legacy/issues/53), 
 
 In the original ZIP, use WASD, arrows or mouse clicks to reach gates **01 → 02 → 03** within 12 seconds. R resets and Q quits. The new executable can still launch that trial with the `-tmTrial` argument. It uses the same best-time record.
 
+22. Check [both armholes](https://github.com/Bin2hellnbak/Iron-Legacy/issues/75) from the front, back and below. Watch the arms lift at the gantry, spread in free fall and lower into hover. Look for daylight between each elbow and the ribs. The jacket stripes should stay on the sleeves, and the armour should reveal a dark flexible joint. Check the return to idle for gaps.
+
 ## Update without losing your record
 
 **v0.1.2 and later** check the latest stable GitHub release when you start the game. On v0.1.5 and later choose **Update & restart** from the main menu when offered. On older 3D versions pause and click **Update & restart** or select it with the D-pad and press A. In the original trial, click the notice. Keep the game open while it downloads and checks the files. It tries the small patch if your version matches, then the full game if needed. It starts the verified version in a new window. Check the version in the pause menu. There is no need to sign in or install Unity.

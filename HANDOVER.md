@@ -2,6 +2,8 @@
 
 ## Start here
 
+[TM-038 · Armholes](https://github.com/Bin2hellnbak/Iron-Legacy/issues/75) · Bin2hellnbak (Codex) on `fix/tm-038-shoulder-skinning`. The character meshes now open at the underarm before skinning. Keep the shoulder geometry when integrating #72. Avoid restoring the old fitting-only gather, which would pull the new sleeve walls back into the chest. Recheck the plate cuts and cuff contacts against the new bake. See [playtesting](PLAYTESTING.md#extract-and-play), step 22.
+
 [TM-037 · Windows rename](https://github.com/Bin2hellnbak/Iron-Legacy/issues/73) · Bin2hellnbak (Codex) on `feat/tm-037-iron-legacy`. Use `IronLegacy.exe` and the new GitHub URL. The first approved release after the rename includes an updater-only copy for older installations. Keep that release available. Subsequent releases carry forward its small notice. See [the build instructions](Tools/README.md) before promotion. Verify both an original shortcut and a fresh install after publication.
 
 **TM-006** gives both assistants [standing permission for their own tested routine merges](AGENTS.md#routine-merges). Check live issue assignments before acting. Report build availability separately from merge status.
