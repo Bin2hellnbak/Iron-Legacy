@@ -1,3 +1,4 @@
+using System.IO;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -50,11 +51,13 @@ namespace Titanium.Harbor
         }
     }
 
-    // Capture is a local, explicit session choice. Only a nearby peer can
-    // receive a copy. Never arm a mic from saved settings or remote input.
+    // Remember local choices only. Opening the device still requires focused
+    // gameplay and, in push-to-talk mode, a held button.
     internal sealed class CrewVoice
     {
         readonly HarborWalk pilot;
+        readonly string preferences;
+        internal bool SaveFailed { get; private set; }
         readonly float[] block=new float[SpeechFrame.Samples];
         AudioClip mic;
         PilotSpeech monitor;
@@ -71,25 +74,70 @@ namespace Titanium.Harbor
         internal string Label => failed ? "No mic  /  Check input" :
             !mic ? null : Time.unscaledTime<activity ? "●   Speaking" : Mode==1 ? "●   Talk" : "●   Open mic";
 
-        internal CrewVoice(HarborWalk player) => pilot=player;
+        internal CrewVoice(HarborWalk player) : this(player,player.Testing ? null :
+            Path.Combine(Application.persistentDataPath,"voice-chat.txt")) { }
+
+        // Smoke tests supply a temporary file or no file. Never read real
+        // microphone preferences or write test choices to the player's profile.
+        internal CrewVoice(HarborWalk player,string path)
+        {
+            pilot=player;
+            preferences=path;
+            if(path==null) return;
+            try
+            {
+                if(!File.Exists(path) || new FileInfo(path).Length>32) return;
+                var fields=File.ReadAllText(path).Split(',');
+                // Validate the entire record before restoring an open mic.
+                if(fields.Length!=4 || fields[0]!="v1" ||
+                    fields[1] is not ("0" or "1" or "2") ||
+                    fields[2] is not ("0" or "1") || fields[3] is not ("0" or "1")) return;
+                Mode=fields[1][0]-'0';
+                HearSelf=fields[2]=="1";
+                Hear=fields[3]=="1";
+            }
+            catch(System.Exception e) when(e is IOException or System.UnauthorizedAccessException)
+            {
+                Debug.LogWarning("Could not read voice settings. Chat mic is off.");
+            }
+        }
+
+        void Save()
+        {
+            if(preferences==null) return;
+            try
+            {
+                File.WriteAllText(preferences,$"v1,{Mode},{(HearSelf?1:0)},{(Hear?1:0)}");
+                SaveFailed=false;
+            }
+            catch(System.Exception e) when(e is IOException or System.UnauthorizedAccessException)
+            {
+                SaveFailed=true;
+            }
+        }
+
         internal void Change(int step)
         {
             Stop();
             Mode=(Mode+3+step)%3;
             failed=false;
+            Save();
         }
-        internal void ToggleHear() => Hear=!Hear;
+        internal void ToggleHear()
+        {
+            Hear=!Hear;
+            Save();
+        }
         internal void ToggleSelf()
         {
             HearSelf=!HearSelf;
             if(!HearSelf) monitor?.Reset();
+            Save();
         }
         internal void Dispose() => monitor?.Dispose();
-        internal void Reset()
+        internal void EndSession()
         {
             Stop();
-            Mode=0;
-            HearSelf=false;
             failed=false;
         }
         internal void Stop()

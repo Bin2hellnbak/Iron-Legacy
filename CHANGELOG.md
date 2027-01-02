@@ -4,6 +4,8 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- [TM-046 · Remember voice settings](https://github.com/Bin2hellnbak/Iron-Legacy/issues/94) keeps **Your mic**, **Hear myself** and **Hear friend** on this PC across restarts, updates and multiplayer sessions. Choose them once after upgrading. The chat mic stays off in menus.
+
 - [TM-045 · Local speech and Hear myself](https://github.com/Bin2hellnbak/Iron-Legacy/issues/92) fixes silent lips in solo play and while waiting for a second pilot. **Hear myself** plays your own voice through headphones, including the closed visor effect. Both options start off.
 
 - [TM-044 · Proximity voice and walk-up fitting](https://github.com/Bin2hellnbak/Iron-Legacy/issues/89) adds E at the bay, optional spatial voice, a closed-mask speaker effect and speech-driven lips and jaw. Hands-free Jarvis now waits for the wake word before opening a command prompt. Automated players run silently without changing the normal game volume.

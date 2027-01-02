@@ -172,7 +172,7 @@ namespace Titanium.Harbor
             if(id!=guest) return;
             if(crew && crew.IsSpawned) crew.Depart(id);
             guest=CrewState.Free;
-            Voice.Reset();
+            Voice.EndSession();
             other?.Hide();
             Tell("Your friend left. Still hosting.");
         }
@@ -181,7 +181,7 @@ namespace Titanium.Harbor
 
         internal void Leave()
         {
-            Voice.Reset();
+            Voice.EndSession();
             if(!Active && !Connecting) return;
             closing=true;
             if(Active) pilot.Gantry.Cancel();
