@@ -16,6 +16,7 @@ No unassigned milestones. Search Issues for available bugs.
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-046 · Remember voice settings](https://github.com/Bin2hellnbak/Iron-Legacy/issues/94) | Bin2hellnbak (Codex) | `fix/tm-046-remember-mic` · Keep voice settings across restarts. Check the saved choices in solo and multiplayer. |
 | [TM-045 · Local speech and Hear myself](https://github.com/Bin2hellnbak/Iron-Legacy/issues/92) | Bin2hellnbak (Codex) | `fix/tm-045-local-mic` · Retest local mouth motion and optional playback with a headset, solo and with a friend. |
 | [TM-044 · Proximity voice and walk-up fitting](https://github.com/Bin2hellnbak/Iron-Legacy/issues/89) | Bin2hellnbak (Codex) | `feat/tm-044-local-voice` · Verify wake word, headsets, lip timing, helmet tone and the nearby E prompt on two PCs. |
 | [TM-043 · Multiplayer motion and sound](https://github.com/Bin2hellnbak/Iron-Legacy/issues/87) | Bin2hellnbak (Codex) | `fix/tm-043-peer-sync` · Two-PC retest of idle, steps, landing, nearby score, late join and cancellation. |

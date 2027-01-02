@@ -12,7 +12,7 @@ English speech recognition runs on Windows. Commands work without the optional 1
 
 ## Voice in solo and multiplayer
 
-In **Settings → Display & chat**, choose **Your mic → Hold Z / R3** or **Open mic**. Your mic starts off each session. In third person with your face visible, your lips follow your voice even offline or while waiting for a friend. Turn on **Hear myself** with headphones to hear your voice as you play. Lower the visor to hear the helmet speaker. Turning this setting off leaves your lips and outgoing voice active.
+In **Settings → Display & chat**, choose **Your mic → Hold Z / R3** or **Open mic**. The first time you play, the mic and **Hear myself** are off. Iron Legacy remembers all three chat choices on this PC, including **Hear friend**. Set them once after upgrading from v0.1.24. Open mic resumes when you enter gameplay, including multiplayer. The title screen and pause menu keep the mic closed. In third person with your face visible, your lips follow your voice even offline or while waiting for a friend. Turn on **Hear myself** with headphones to hear your voice as you play. Lower the visor to hear the helmet speaker. Turning this setting off leaves your lips and outgoing voice active.
 
 In multiplayer, voice goes directly to the other player within 32 metres over the same trusted network. The game does not encrypt this link or save recordings. Anyone in the second slot could hear you. Use a headset. An open mic can pick up anything you say, including the wake word. Pause or switch windows to stop sending. **Hear friend** mutes incoming voice independently. Jarvis uses separate controls.
 

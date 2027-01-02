@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -7,6 +8,39 @@ namespace Titanium.Harbor
 {
     static class ChatCheck
     {
+        static void CheckPreferences(HarborWalk p,Action<bool,string> check)
+        {
+            string path=Path.Combine(Path.GetTempPath(),"iron-voice-"+Guid.NewGuid().ToString("N")+".txt");
+            try
+            {
+                var voice=new CrewVoice(p,path);
+                check(voice.Mode==0 && !voice.HearSelf && voice.Hear,"chat defaults");
+                voice.Change(-1);
+                voice.ToggleSelf();
+                voice.ToggleHear();
+                voice.EndSession();
+                check(voice.Mode==2 && voice.HearSelf && !voice.Hear,"leaving keeps choices");
+                voice=new CrewVoice(p,path);
+                check(voice.Mode==2 && voice.HearSelf && !voice.Hear && voice.Label==null,
+                    "open mic restored without opening device");
+                voice.Change(-1);
+                voice=new CrewVoice(p,path);
+                check(voice.Mode==1 && voice.HearSelf && !voice.Hear,"push to talk restored");
+                voice.Change(-1);
+                voice.ToggleSelf();
+                voice.ToggleHear();
+                voice=new CrewVoice(p,path);
+                check(voice.Mode==0 && !voice.HearSelf && voice.Hear,"turning off persists");
+                foreach(var invalid in new[]{"v1,2,1","v1,2,1,x","v1,3,1,1","v2,2,1,1"})
+                {
+                    File.WriteAllText(path,invalid);
+                    voice=new CrewVoice(p,path);
+                    check(voice.Mode==0 && !voice.HearSelf && voice.Hear,"invalid settings stay off");
+                }
+            }
+            finally { File.Delete(path); }
+        }
+
         internal static void Run(HarborWalk p,Action<bool,string> check)
         {
             check(p.Assistant.TestWakeWindow(),"standby, wake, one command and timeout");
@@ -31,8 +65,8 @@ namespace Titanium.Harbor
             p.Crew.Voice.ToggleSelf();
             check(p.Crew.Voice.HearSelf && p.Crew.Voice.Mode==0 && p.Crew.Voice.Hear,
                 "monitor cannot arm capture or mute a friend");
-            p.Crew.Voice.Reset();
-            check(!p.Crew.Voice.HearSelf,"monitor resets on exit");
+            p.Crew.Voice.ToggleSelf();
+            CheckPreferences(p,check);
             using var writer=new FastBufferWriter(512,Allocator.Temp);
             writer.WriteNetworkSerializable(new SpeechFrame(13,input));
             using var reader=new FastBufferReader(writer,Allocator.Temp);

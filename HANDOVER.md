@@ -2,6 +2,8 @@
 
 ## Start here
 
+[TM-046 · Remember voice settings](https://github.com/Bin2hellnbak/Iron-Legacy/issues/94) · Bin2hellnbak (Codex) on `fix/tm-046-remember-mic`. The director requested persistent chat settings. Keep stream teardown separate from preferences. **Open mic** can resume on entering gameplay. The smoke player uses temporary fixtures to check valid, incomplete and invalid settings and never reads the real chat profile. See [voice checks](PLAYTESTING.md#walk-up-and-voice-checks).
+
 [TM-045 · Local speech and Hear myself](https://github.com/Bin2hellnbak/Iron-Legacy/issues/92) · Bin2hellnbak (Codex) on `fix/tm-045-local-mic`. Keep local voice processing outside the peer gate. Only a nearby second player should receive audio. See [voice checks](PLAYTESTING.md#walk-up-and-voice-checks) for the headset retest. Automated tests use synthetic audio with the game listener muted. Keep real mics closed during automation.
 
 [TM-044 · Proximity voice and walk-up fitting](https://github.com/Bin2hellnbak/Iron-Legacy/issues/89) · Bin2hellnbak (Codex) on `feat/tm-044-local-voice`. Built on #90. Preserve TM-042’s push-to-talk, spoken preview and local answers. Both peers need the same version. Use a headset for the [two-PC checks](PLAYTESTING.md). Keep the mouth shapes after the glove shape on the suit. Clear them from the temporary fitting copy before generating the fitting layers.

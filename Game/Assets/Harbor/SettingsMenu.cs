@@ -108,10 +108,12 @@ namespace Titanium.Harbor
             Text(new(x,y+137,width,24),"DISPLAY",14,Gold,true);
             var voice=player.Crew.Voice;
             Text(new(x,y+300,width,24),"VOICE    /    SOLO + MULTIPLAYER",14,Gold,true);
-            string hint=voice.Mode==0 ? "Use Your mic to animate your lips. Use headphones for playback." :
-                voice.HearSelf ? "Use headphones to prevent echo. Nearby players can hear you." :
+            Text(new(x+333,y+300,201,24),voice.SaveFailed ? "UNSAVED" : "SAVED ON THIS PC",13,Soft,true,true);
+            string hint=voice.SaveFailed ? "Couldn’t save. Previous mic choices may return on restart." :
+                voice.Mode==0 ? "Use Your mic to animate your lips. Use headphones for playback." :
+                voice.HearSelf ? "Use headphones. Nearby players can hear you in multiplayer." :
                 "Voice is local in solo play and shared with nearby players.";
-            Text(new(x,y+469,width,26),hint,15,Soft);
+            Text(new(x,y+469,width,26),hint,15,voice.SaveFailed ? Gold : Soft);
 
             int clicked=-1, direction=1;
             for (int row=0;row<Rows;row++)
