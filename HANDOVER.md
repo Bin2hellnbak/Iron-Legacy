@@ -2,6 +2,8 @@
 
 ## Start here
 
+[TM-047 · Arc menus](https://github.com/Bin2hellnbak/Iron-Legacy/issues/96) · Bin2hellnbak (Codex) on `feat/tm-047-arc-menu`. `ArcMenu` draws the shared IMGUI buttons using a three-state atlas with fixed end caps. `ArcTitle` is a render of the supplied MK3. `ArcMusic` owns the local title loop from the original Sound instrumental **Arc Drive**. It follows title visibility, independent of the existing gantry and voice audio. Keep the helmet display separate. Check the [Arc menu tests](PLAYTESTING.md#arc-menus).
+
 [TM-046 · Remember voice settings](https://github.com/Bin2hellnbak/Iron-Legacy/issues/94) · Bin2hellnbak (Codex) on `fix/tm-046-remember-mic`. The director requested persistent chat settings. Keep stream teardown separate from preferences. **Open mic** can resume on entering gameplay. The smoke player uses temporary fixtures to check valid, incomplete and invalid settings and never reads the real chat profile. See [voice checks](PLAYTESTING.md#walk-up-and-voice-checks).
 
 [TM-045 · Local speech and Hear myself](https://github.com/Bin2hellnbak/Iron-Legacy/issues/92) · Bin2hellnbak (Codex) on `fix/tm-045-local-mic`. Keep local voice processing outside the peer gate. Only a nearby second player should receive audio. See [voice checks](PLAYTESTING.md#walk-up-and-voice-checks) for the headset retest. Automated tests use synthetic audio with the game listener muted. Keep real mics closed during automation.

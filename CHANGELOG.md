@@ -4,6 +4,8 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- [TM-047 · Arc](https://github.com/Bin2hellnbak/Iron-Legacy/issues/96) adds the MK3 holographic title, illuminated buttons across menus and an original instrumental rock loop. The in-suit HUD stays the same.
+
 - [TM-046 · Remember voice settings](https://github.com/Bin2hellnbak/Iron-Legacy/issues/94) keeps **Your mic**, **Hear myself** and **Hear friend** on this PC across restarts, updates and multiplayer sessions. Choose them once after upgrading. The chat mic stays off in menus.
 
 - [TM-045 · Local speech and Hear myself](https://github.com/Bin2hellnbak/Iron-Legacy/issues/92) fixes silent lips in solo play and while waiting for a second pilot. **Hear myself** plays your own voice through headphones, including the closed visor effect. Both options start off.

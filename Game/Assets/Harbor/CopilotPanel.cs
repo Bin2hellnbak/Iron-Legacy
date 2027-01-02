@@ -24,7 +24,7 @@ namespace Titanium.Harbor
 
         public void Settings(float w,float h)
         {
-            float x=w*.067f+620,y=(h-720)*.5f;
+            float x=(w-1280)*.5f+688,y=(h-720)*.5f;
             Bar(new(x-28,y+28,546,660),new Color(.026f,.061f,.086f,.96f));
             Bar(new(x-28,y+28,546,3),cyan);
             Line(new(x,y+48,470,28),"J A R V I S     /     C O P I L O T",15,cyan);
@@ -33,13 +33,11 @@ namespace Titanium.Harbor
             bool Option(float left,float top,float width,string name,bool on)
             {
                 var r=new Rect(x+left,y+top,width,44);
-                Bar(r,on ? cyan : new Color(1,1,1,r.Contains(Event.current.mousePosition)?.19f:.09f));
-                Line(new(r.x+10,r.y,width-10,44),name,16,on?Color.black:Color.white);
-                return GUI.Button(r,GUIContent.none,GUIStyle.none);
+                return ArcMenu.Button(r,name,ArcMenu.Icon.Settings,on,15);
             }
-            if(Option(0,182,90,"Off",mode==0)) SelectMode(0);
-            if(Option(100,182,190,"Hold B to talk",mode==1)) SelectMode(1);
-            if(Option(300,182,190,"Wake word",mode==2)) SelectMode(2);
+            if(Option(0,182,137,"Off",mode==0)) SelectMode(0);
+            if(Option(143,182,177,"Hold B",mode==1)) SelectMode(1);
+            if(Option(326,182,164,"Wake word",mode==2)) SelectMode(2);
             Line(new(x,y+232,490,54),mode==2?"Say “Jarvis”, then speak when Listening appears. Local wake detection uses your mic in play.":
                 mode==1?"Hold B, wait for Listening, speak and release.":"Press J in the city to type a command or question.",16,Color.white);
 

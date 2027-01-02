@@ -277,6 +277,8 @@ namespace Titanium.Harbor
             Expect(p.BuildId!="development" && p.View && p.Body,"startup");
             var title=p.Title;
             Expect(title.Visible && p.Paused && title.Selection==0,"start on Play");
+            Expect(AudioListener.volume==0 && ArcMenu.Ready,"silent Arc menu resources");
+            Expect(title.Music.Ready && title.Music.Requested,"title music configured");
             Vector3 atTitle=p.transform.position;
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.DownArrow,Key.T,Key.Space));
             yield return null;
@@ -301,7 +303,7 @@ namespace Titanium.Harbor
             yield return null; yield return null;
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.Enter));
             yield return null; yield return null;
-            Expect(settings.Visible && title.Visible && p.Paused,"title settings");
+            Expect(title.Music.Requested && settings.Visible && title.Visible && p.Paused,"title settings");
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.F11));
             yield return null; yield return null;
             Expect(!screen.Fullscreen,"F11 and menu share the same mode");
@@ -329,7 +331,7 @@ namespace Titanium.Harbor
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.South));
             yield return null;
             yield return null;
-            Expect(!title.Visible && !p.Paused && !p.Rig.Outfit.Equipped && (p.View.cullingMask&1)!=0,"controller play");
+            Expect(!title.Music.Requested && !title.Visible && !p.Paused && !p.Rig.Outfit.Equipped && (p.View.cullingMask&1)!=0,"controller play");
             InputSystem.QueueStateEvent(pad,new GamepadState());
             yield return null;
             var skin=p.GetComponentInChildren<SkinnedMeshRenderer>();
@@ -730,7 +732,7 @@ namespace Titanium.Harbor
             InputSystem.QueueStateEvent(pad,new GamepadState());
             yield return null;
             yield return null;
-            Expect(title.Visible && p.Paused && p.FirstPerson,"return to title");
+            Expect(title.Music.Requested && title.Visible && p.Paused && p.FirstPerson,"return to title");
             InputSystem.QueueStateEvent(keys,new KeyboardState());
             yield return null;
             yield return null;
