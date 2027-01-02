@@ -61,9 +61,11 @@ namespace Titanium.Harbor
         public bool Flying => flying;
         internal float MeasuredSpeed { get; private set; }
         public float Heading => heading;
-        bool sprinting, focused = true;
+        bool sprinting, focused = true, holdBoost;
         readonly LookCursor cursor=new();
         HarborMenu menu;
+        internal bool DisplayLive=>menu.Helmet.Powered;
+        internal float DisplayCharge=>menu.Helmet.Charge;
         HarborAudio sound;
         ThrusterAudio thrusters;
         const float Gravity = 18;
@@ -77,6 +79,8 @@ namespace Titanium.Harbor
             var version = File.Exists(file) ? File.ReadAllLines(file) : Array.Empty<string>();
             BuildId = version.Length > 0 ? version[0] : "development";
             if (Testing) Application.targetFrameRate = 120;
+            GameKeys.Load(Testing);
+            GameMix.Load(Testing);
             Display = new DisplayOptions(Testing);
             Settings = new SettingsMenu(this,Display);
             View = Camera.main;
@@ -136,6 +140,8 @@ namespace Titanium.Harbor
             thrusters?.Silence();
             Falls.Reset();
             Sinking=Swimming=Grazing=false;
+            RideOffset=0;
+            ContactType=0;
             scrapeTime=0;
             stroke=0;
             Body.enabled = false;
@@ -168,12 +174,13 @@ namespace Titanium.Harbor
 
         void OnDestroy()
         {
+            friction?.Release();
             Falls?.Wear.Release();
             rush?.Release();
             seabed?.Release();
             if(waterFilm) Destroy(waterFilm);
-            if(windFilm) Destroy(windFilm);
-            if(windMesh) Destroy(windMesh);
+            weather.Release();
+            windLens?.Release();
             if(waterMesh) Destroy(waterMesh);
             Workshop?.Release();
             Crew?.Dispose();
@@ -245,7 +252,7 @@ namespace Titanium.Harbor
 
         bool FittingMenu(Keyboard keys,Gamepad pad)
         {
-            bool call=keys?.qKey.wasPressedThisFrame==true || pad?.leftShoulder.wasPressedThisFrame==true;
+            bool call=GameKeys.Tap(keys,Key.Q)==true || pad?.leftShoulder.wasPressedThisFrame==true;
             if(!Choosing)
             {
                 if(!Workshop.OwnsSuit || !call || Paused || Fitting || Falls.Locked ||
@@ -310,6 +317,9 @@ namespace Titanium.Harbor
         {
             if (Fitting || !Rig.Outfit.Equipped || Falls.Locked) return;
             flying = !flying;
+            sprinting=false;
+            holdBoost=flying && (GameKeys.Held(Keyboard.current,Key.LeftShift) ||
+                Gamepad.current?.rightTrigger.isPressed==true);
             guidedVertical = false;
             Rig.Surge.Reset();
             if (flying)
@@ -334,9 +344,19 @@ namespace Titanium.Harbor
             }
         }
 
+        bool sealedForWater;
+        bool CheckSeal()
+        {
+            var face=Rig.Visor;
+            float line=face.Head.TransformPoint(0,.03f,.078f).y;
+            sealedForWater=Rig.Outfit.Equipped && line<Sea+(sealedForWater?.075f:0);
+            if(sealedForWater && face.Seal()) sound?.Servo(face);
+            return sealedForWater;
+        }
+
         public void ChangeVisor()
         {
-            if (Rig.Outfit.Equipped && Rig.Visor.Toggle()) sound?.Servo(Rig.Visor);
+            if (!CheckSeal() && Rig.Outfit.Equipped && Rig.Visor.Toggle()) sound?.Servo(Rig.Visor);
         }
 
         void Update()
@@ -351,7 +371,7 @@ namespace Titanium.Harbor
             var pad = Gamepad.current;
             float dt = Mathf.Clamp(Time.deltaTime, .0001f, .05f);
             Display.Refresh();
-            if (kb?.f11Key.wasPressedThisFrame==true) Display.ToggleWindow();
+            if (!Settings.Capturing && kb?.f11Key.wasPressedThisFrame==true) Display.ToggleWindow();
             Vector2 left = pad?.leftStick.ReadValue() ?? Vector2.zero;
             Vector2 right = pad?.rightStick.ReadValue() ?? Vector2.zero;
             Vector2 delta = mouse?.delta.ReadValue() ?? Vector2.zero;
@@ -371,31 +391,31 @@ namespace Titanium.Harbor
                 return;
             }
             var suit = Rig.Outfit;
-            if(CanRepair && ((kb?.eKey.wasPressedThisFrame==true && kb.leftShiftKey.isPressed) ||
+            if(CanRepair && ((GameKeys.Tap(kb,Key.E)==true && GameKeys.Held(kb,Key.LeftShift)) ||
                 (pad?.buttonWest.wasPressedThisFrame==true && pad.leftShoulder.isPressed)))
             {
                 RepairSuit();
                 return;
             }
-            if ((kb?.eKey.wasPressedThisFrame==true && (Gantry.WithinReach || suit.Equipped || Fitting)) ||
+            if ((GameKeys.Tap(kb,Key.E)==true && (Gantry.WithinReach || suit.Equipped || Fitting)) ||
                 pad?.buttonWest.wasPressedThisFrame == true)
                 ChangeOutfit();
             if (Fitting && !Paused)
             {
-                if (kb?.rKey.wasPressedThisFrame==true || pad?.selectButton.wasPressedThisFrame==true)
+                if (GameKeys.Tap(kb,Key.R)==true || pad?.selectButton.wasPressedThisFrame==true)
                 { Respawn(); return; }
                 if(!Crew.Active || Crew.Hosting) Clock.Advance(dt);
-                bool skip=kb?.spaceKey.wasPressedThisFrame==true || pad?.buttonSouth.wasPressedThisFrame==true;
+                bool skip=GameKeys.Tap(kb,Key.Space)==true || pad?.buttonSouth.wasPressedThisFrame==true;
                 if(Delivery.Active) Delivery.Step(dt,skip);
                 else Gantry.Step(dt,skip);
                 return;
             }
             if (suit.Equipped)
             {
-                if (kb?.hKey.wasPressedThisFrame == true || pad?.rightShoulder.wasPressedThisFrame == true)
+                if (GameKeys.Tap(kb,Key.H) == true || pad?.rightShoulder.wasPressedThisFrame == true)
                     ChangeVisor();
-                bool shell = kb?.cKey.wasPressedThisFrame == true || pad?.dpad.right.wasPressedThisFrame == true;
-                bool trim = kb?.gKey.wasPressedThisFrame == true || pad?.dpad.left.wasPressedThisFrame == true;
+                bool shell = GameKeys.Tap(kb,Key.C) == true || pad?.dpad.right.wasPressedThisFrame == true;
+                bool trim = GameKeys.Tap(kb,Key.G) == true || pad?.dpad.left.wasPressedThisFrame == true;
                 if (shell || trim)
                 {
                     suit.Paint(suit.Shell + (shell ? 1 : 0), suit.Trim + (trim ? 1 : 0));
@@ -405,30 +425,35 @@ namespace Titanium.Harbor
             if (Paused) { menu.Navigate(kb, pad); return; }
             if(!Crew.Active || Crew.Hosting) Clock.Advance(dt);
             if (FirstPerson && suit.Equipped && !Rig.Visor.Open &&
-                (kb?.f2Key.wasPressedThisFrame == true || pad?.dpad.down.wasPressedThisFrame == true))
+                (GameKeys.Tap(kb,Key.F2) == true || pad?.dpad.down.wasPressedThisFrame == true && !pad.leftShoulder.isPressed))
                 menu.Helmet.Toggle();
-            if (kb?.vKey.wasPressedThisFrame == true || pad?.buttonNorth.wasPressedThisFrame == true) ToggleView();
-            if (kb?.fKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true) { Assistant.Guide.Cancel(); ToggleFlight(); }
-            if (kb?.rKey.wasPressedThisFrame == true || pad?.selectButton.wasPressedThisFrame == true)
+            bool linkKey=suit.Equipped && pad?.leftShoulder.isPressed==true;
+            if (GameKeys.Tap(kb,Key.L) || linkKey && pad.dpad.up.wasPressedThisFrame) Crew.Call.Press();
+            if (kb?.backspaceKey.wasPressedThisFrame==true || linkKey && pad.dpad.down.wasPressedThisFrame) Crew.Call.Decline();
+            if (GameKeys.Tap(kb,Key.V) == true || pad?.buttonNorth.wasPressedThisFrame == true) ToggleView();
+            if (GameKeys.Tap(kb,Key.F) == true || pad?.buttonEast.wasPressedThisFrame == true) { Assistant.Guide.Cancel(); ToggleFlight(); }
+            if (GameKeys.Tap(kb,Key.R) == true || pad?.selectButton.wasPressedThisFrame == true)
             { Respawn(); return; }
-            if (kb?.f1Key.wasPressedThisFrame == true || pad?.dpad.up.wasPressedThisFrame == true) menu.Hints(true);
+            if (GameKeys.Tap(kb,Key.F1) == true || !linkKey && pad?.dpad.up.wasPressedThisFrame == true) menu.Hints(true);
             Vector2 keys = Vector2.zero;
             if (kb != null)
             {
-                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) keys.y++;
-                if (kb.sKey.isPressed || kb.downArrowKey.isPressed) keys.y--;
-                if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) keys.x--;
-                if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) keys.x++;
+                if (GameKeys.Held(kb,Key.W) || kb.upArrowKey.isPressed) keys.y++;
+                if (GameKeys.Held(kb,Key.S) || kb.downArrowKey.isPressed) keys.y--;
+                if (GameKeys.Held(kb,Key.A) || kb.leftArrowKey.isPressed) keys.x--;
+                if (GameKeys.Held(kb,Key.D) || kb.rightArrowKey.isPressed) keys.x++;
             }
             // Input System stick controls have a radial dead zone. Mouse deltas are per frame.
             if (left.magnitude < .08f) { left = Vector2.zero; sprinting = false; }
             if (pad?.leftStickButton.wasPressedThisFrame == true && left != Vector2.zero) sprinting = !sprinting;
             Vector2 look = delta * .096f + right * right.magnitude * (165 * dt);
             Look(look);
-            bool fast = kb?.shiftKey.isPressed == true || sprinting || pad?.rightTrigger.isPressed == true;
-            bool jump = kb?.spaceKey.wasPressedThisFrame == true || pad?.buttonSouth.wasPressedThisFrame == true;
-            bool thrust = kb?.spaceKey.isPressed == true || pad?.buttonSouth.isPressed == true;
-            bool descend = kb?.leftCtrlKey.isPressed == true || pad?.leftTrigger.isPressed == true;
+            bool held=GameKeys.Held(kb,Key.LeftShift) || pad?.rightTrigger.isPressed==true;
+            if(!held || !flying)holdBoost=false;
+            bool fast=sprinting || (held && !holdBoost);
+            bool jump = GameKeys.Tap(kb,Key.Space) == true || pad?.buttonSouth.wasPressedThisFrame == true;
+            bool thrust = GameKeys.Held(kb,Key.Space) == true || pad?.buttonSouth.isPressed == true;
+            bool descend = GameKeys.Held(kb,Key.LeftCtrl) == true || pad?.leftTrigger.isPressed == true;
             if(keys!=Vector2.zero || left!=Vector2.zero || thrust || descend || fast) Assistant.Guide.Cancel();
             Assistant.Guide.Plan(dt);
             if(Assistant.Guide.Active && Assistant.Guide.Desired.sqrMagnitude>4 && look.sqrMagnitude<.01f)
@@ -504,8 +529,12 @@ namespace Titanium.Harbor
 
         public void Simulate(Vector2 input, bool fast, bool jump, float dt, bool thrust = false, bool descend = false)
         {
+            CheckSeal();
             seabed.Follow(transform.position);
             Grazing=false;
+            ContactType=0;
+            if(!flying)RideOffset=0;
+            if(Rig.Outfit.Equipped)Falls.Wear.Weather(dt,transform.position.y<Immersion,flying?MeasuredSpeed:0);
             if(Swimming || Sinking) { WaterMove(input,fast,jump,dt); return; }
             if (Falls.Locked)
             {
@@ -566,8 +595,8 @@ namespace Titanium.Harbor
             Vector3 wish = level * new Vector3(input.x, 0, input.y);
             var surge = Rig.Surge;
             if(descend) arresting=false;
-            bool driving = fast && input.y > .42f && !descend && !arresting;
-            surge.Step(driving, Vector3.Dot(velocity,wish.normalized),dt);
+            bool driving = fast && input.sqrMagnitude>.08f && !descend && !arresting;
+            bool burst=surge.Step(driving,dt);
             // Keep freefall momentum out of the horizontal cruise limiter.
             Vector3 previous=flightVelocity;
             float incoming=flightVelocity.y;
@@ -580,10 +609,17 @@ namespace Titanium.Harbor
             float guide = 0;
             if (driving && aimedPitch && !thrust)
             {
-                guide = Mathf.SmoothStep(0,1,Mathf.InverseLerp(9,18,priorSpeed)) *
+                guide = Mathf.SmoothStep(0,1,Mathf.InverseLerp(9,18,burst?55:priorSpeed)) *
                     Mathf.SmoothStep(0,1,Mathf.InverseLerp(.42f,.82f,input.y));
                 float angle = Mathf.Abs(pitch) < 1.5f ? 0 : pitch * guide;
                 wish = Quaternion.Euler(angle,Yaw,0) * new Vector3(input.x,0,input.y);
+            }
+            if(burst)
+            {
+                // Start in the selected direction. Preserve vertical momentum
+                // during an explicit ascent and let the controller sweep the path.
+                flightVelocity=wish.normalized*55;
+                if(thrust)flightVelocity.y=incoming;
             }
             wish = Vector3.ClampMagnitude(wish, 1) * (fast ? 13.5f + surge.Limit : 8.2f);
             // Neutral jets balance gravity. Apply the old load only under
@@ -658,24 +694,29 @@ namespace Titanium.Harbor
             heading = Mathf.Repeat(heading + Mathf.Clamp(yawError, -150 * dt, 150 * dt), 360);
             turnRate = Mathf.Lerp(turnRate, Mathf.Clamp(yawError / Mathf.Max(dt, .001f), -300, 300), dt * 2);
             Rig.Animate(motion, false, flightVelocity.y, dt, heading, turnRate, 0, flightBank, flying);
+            FollowGround(dt,motion);
             bob = Mathf.Lerp(bob, 0, dt * 8);
         }
 
         void LateUpdate()
         {
+            CheckSeal();
             float airspeed=flying?flightVelocity.magnitude:Body.isGrounded?0:
                 Mathf.Sqrt(velocity.sqrMagnitude+vertical*vertical);
             rush?.Step(airspeed,Time.deltaTime,Paused || Title.Visible || Fitting || Swimming || Sinking || Falls.Locked);
             HelmetAudio.Listen(FirstPerson && !Title.Visible && !Paused,Rig.Outfit.Equipped,Rig.Visor.Travel);
+            if(ContactType!=0)friction??=new ScrapeFX();
+            friction?.Frame(Paused || !flying ? (byte)0:ContactType,RubPoint,flightVelocity);
             Crew.Present();
             if(!Testing) SyncCursor();
-            WindLens(flying && Rig.Outfit.Equipped && !Paused && !Title.Visible && !Fitting
-                ? Exposure(airspeed,Rig.Visor.Travel) : 0);
+            if(Title.Visible || Fitting) { weather.Stop(); WindLens(0); }
             if (Title.Visible) { Title.Frame(); return; }
             if (Delivery.Active) { Delivery.Frame(); return; }
             if (Gantry.OnPad) { Gantry.Frame(); return; }
             if (!Paused) { PlaceView(Time.deltaTime); }
             else PlaceView(0);
+            weather.Frame(this,airspeed);
+            WindLens(flying && Rig.Outfit.Equipped && !Paused && !Fitting ? Exposure(airspeed,Rig.Visor.Travel) : 0);
         }
 
         public void RestoreView() => PlaceView(0);
@@ -687,6 +728,7 @@ namespace Titanium.Harbor
             float widen = flying ? 7*surge.Flow + 4*surge.Pulse : 0;
             View.fieldOfView = FirstPerson ? 73 + .38f*widen : 59 + 7 * Rig.Cruise + widen;
             Vector3 focus = transform.position + Vector3.up * (FirstPerson ? 1.74f + bob : 1.36f - .47f * Rig.FlightBlend);
+            if(flying)focus.y+=RideOffset*(FirstPerson?.85f:.52f);
             if (Falls.Locked || Falls.Dive>0 || Falls.Brace>0)
             {
                 float head=Rig.Visor.Head.position.y-transform.position.y;
@@ -705,6 +747,8 @@ namespace Titanium.Harbor
             if(Swimming) focus.y=Mathf.Max(Sea+.18f,focus.y);
             if (flying && !Paused) rot *= Quaternion.Euler(surge.Rumble*(FirstPerson ? .28f : 1));
             if(rush!=null && !Paused) rot*=Quaternion.Euler(rush.Shake*(FirstPerson?.49f:1));
+            if(flying && ContactType!=0 && !Paused)
+                rot*=Quaternion.Euler(.22f*Mathf.Sin(Time.time*92),.11f*Mathf.Cos(Time.time*61),.33f*Mathf.Sin(Time.time*74));
             var kick=Falls.Rumble;
             if (kick.sqrMagnitude>0) rot*=Quaternion.Euler(kick*(FirstPerson ? .68f : 1));
             View.transform.SetPositionAndRotation(focus, rot);
@@ -712,7 +756,7 @@ namespace Titanium.Harbor
             Clock.WaterView(focus.y);
             WaterLens(focus.y);
             Clock.Illuminate(Rig);
-            if (!Paused) Rig.DrawThrust(View.transform);
+            if (!Paused) Rig.DrawThrust(View.transform,false,FirstPerson);
         }
     }
 }

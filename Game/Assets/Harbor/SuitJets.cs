@@ -21,10 +21,12 @@ namespace Titanium.Harbor
         readonly Vector3[] mouths=new Vector3[Count], axes=new Vector3[Count];
         readonly Transform[] bones;
         readonly Transform root;
+        readonly JetStreams streams;
 
-        public SuitJets(Transform parent, Transform[] joints, Material armour)
+        public SuitJets(Transform parent, Transform[] joints, Material armour,bool peer)
         {
             root = parent;
+            if(SystemInfo.graphicsDeviceType!=GraphicsDeviceType.Null)streams=new JetStreams(root,peer);
             bones = joints;
             finish = armour;
             var go = new GameObject("Suit exhaust");
@@ -73,6 +75,7 @@ namespace Titanium.Harbor
 
         public void Release()
         {
+            streams?.Release();
             Object.Destroy(mesh);
             Object.Destroy(material);
             Object.Destroy(noise);
@@ -80,6 +83,7 @@ namespace Titanium.Harbor
 
         public void Hide()
         {
+            streams?.Hide();
             renderer.enabled = false;
             finish.SetFloat("_JetPower",0);
         }
@@ -113,6 +117,13 @@ namespace Titanium.Harbor
                 var centre = root.InverseTransformPoint(nozzle);
                 var basis = Quaternion.Inverse(root.rotation)*frame;
                 mouths[i]=centre;
+                bool wet=nozzle.y<HarborWalk.Sea;
+                streams?.Submit(i,camera,nozzle,axis,length,surge.Power,strength,wet);
+                if(wet)
+                {
+                    lights[i].w=0;
+                    length=radius=0;
+                }
                 axes[i]=basis*Vector3.forward*length;
                 for (int j=0;j<8;j++)
                 {
@@ -185,7 +196,7 @@ namespace Titanium.Harbor
                         +edge*(port<2?.043f:.025f)*(.6f+.09f*(i%7));
                     trail=axis*(.053f+.009f*(i%6)+.068f*surge.Flow);
                     width=(port<2?.006f:.004f)*(1+.75f*surge.Flow);
-                    light=t*(1-t)*(.46f+1.14f*surge.Flow+1.25f*surge.Pulse);
+                    light=lights[port].w>0?t*(1-t)*(.46f+1.14f*surge.Flow+1.25f*surge.Pulse):0;
                 }
                 var across = Vector3.Cross(eye-centre,trail).normalized * width;
                 int v = Boxes+4*(first+i);

@@ -120,19 +120,59 @@ namespace Titanium.Harbor
             return best;
         }
 
+        // One physical centre for both normal and speed-blurred rendering.
+        internal Vector3 SiteCentre=>(Vector3)state+ServiceBay.Turn*new Vector3(0,2.33f,.4f);
+        TextMesh worldCaption;
+        Material captionInk;
+        bool defocused;
+        int captionStage=-1;
+        internal void Lens(float wind)
+        {
+            defocused=wind>.002f;
+            if(worldCaption)worldCaption.gameObject.SetActive(false);
+            if(!defocused || Stage==0 || Powered || placing)return;
+            var camera=p.View;
+            var anchor=SiteCentre;
+            var v=camera.WorldToViewportPoint(anchor);
+            if(v.z<.28f || v.z>18 || v.x<0 || v.x>1 || v.y<0 || v.y>1 ||
+                Physics.Linecast(camera.transform.position,anchor,1,QueryTriggerInteraction.Ignore))return;
+            if(!worldCaption)
+            {
+                worldCaption=new GameObject("Survey readout").AddComponent<TextMesh>();
+                worldCaption.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                captionInk=new Material(Resources.Load<Shader>("Harbor/Letter"));
+                captionInk.mainTexture=worldCaption.font.material.mainTexture;
+                worldCaption.GetComponent<MeshRenderer>().sharedMaterial=captionInk;
+                worldCaption.fontSize=60;
+                worldCaption.anchor=TextAnchor.MiddleCenter;
+                worldCaption.color=ArcMenu.Cyan;
+            }
+            if(captionStage!=Stage)
+            {
+                captionStage=Stage;
+                worldCaption.text="GANTRY\n"+(Stage==1?"Steel   0 / 12   12 remaining":"Steel   12 / 12   0 remaining")+
+                    "\nCircuits   0 / 4   4 remaining";
+            }
+            // Include the supply caption in the same colour pass as the gantry.
+            // Keep the normal interaction prompt in the menu at walking speed.
+            float unit=2*v.z*Mathf.Tan(camera.fieldOfView*Mathf.Deg2Rad*.5f)/720;
+            worldCaption.transform.SetPositionAndRotation(anchor,camera.transform.rotation);
+            worldCaption.characterSize=unit*3.2f;
+            worldCaption.gameObject.SetActive(true);
+        }
+
         void DrawSite(float w,float h,bool pad)
         {
+            if(defocused)return;
             int item=NearestDrop();
             if(item==0 && (Stage==0 || Powered)) return;
             Vector3 anchor=item!=0?(Vector3)drops[item]+Vector3.up*.59f:
-                (Vector3)state+ServiceBay.Turn*new Vector3(0,2.33f,-.27f);
+                SiteCentre;
             var v=p.View.WorldToViewportPoint(anchor);
             if(v.z<.28f || v.z>18 || v.x<0 || v.x>1 || v.y<0 || v.y>1 ||
                 Physics.Linecast(p.View.transform.position,anchor,1,QueryTriggerInteraction.Ignore)) return;
-            float x=w*v.x-163,y=h*(1-v.y)-24;
-            if(item==0 && Mathf.Abs(v.x-.5f)<.16f)
-                x=w*v.x+(v.x>=.5f?48:-374);
-            string action=pad?"X":"E";
+            float x=w*v.x-163,y=h*(1-v.y)-(item==0?56.5f:21.5f);
+            string action=pad?"X":GameKeys.Prompt("E");
             float height=item!=0?43:Near?143:113;
             Bar(new(x,y,326,height),new Color(.006f,.043f,.064f,.77f));
             Bar(new(x,y,326,2),ArcMenu.Cyan);

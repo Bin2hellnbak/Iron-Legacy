@@ -14,6 +14,8 @@ namespace Titanium.Harbor
         internal void Release()
         {
             if(thumbnail) Object.Destroy(thumbnail);
+            if(worldCaption)Object.Destroy(worldCaption.gameObject);
+            if(captionInk)Object.Destroy(captionInk);
             projection.Release();
             ReleaseStock();
         }
@@ -42,9 +44,9 @@ namespace Titanium.Harbor
             Bar(new(x,y,497,270),new Color(.012f,.059f,.091f,.91f));
             Bar(new(x,y,497,2),ArcMenu.Cyan);
             Text(x+23,y+19,"FIELD GUIDE",16,ArcMenu.Cyan);
-            Text(x+23,y+65,"I     Inventory",22,Color.white);
-            Text(x+23,y+111,"B    Blueprints",22,Color.white);
-            Text(x+23,y+157,"E    Interact or pick up",22,Color.white);
+            Text(x+23,y+65,GameKeys.Prompt("I     Inventory"),22,Color.white);
+            Text(x+23,y+111,GameKeys.Prompt("B    Blueprints"),22,Color.white);
+            Text(x+23,y+157,GameKeys.Prompt("E    Interact or pick up"),22,Color.white);
             Text(x+23,y+212,"Use the gantry pad to fit a suit",16,ArcMenu.Cyan);
         }
 
@@ -90,7 +92,7 @@ namespace Titanium.Harbor
                 Bar(new(centre-373,h-168,746,76),new Color(.012f,.048f,.081f,.91f));
                 Bar(new(centre-373,h-168,746,2),ArcMenu.Cyan);
                 Text(centre-349,h-162,pad?"LS   Move     RS   Look     LB / RB   Rotate     Triggers   Range":
-                    "WASD  Move     Mouse  Look     Q / E  Rotate     Scroll  Range",16,Color.white);
+                    GameKeys.Prompt("WASD  Move     Mouse  Look     Q / E  Rotate     Scroll  Range"),16,Color.white);
                 Text(centre-349,h-130,pad?"Hold L3   Inspect     A   Place     B   Cancel":
                     "Hold right click   Inspect     Click   Place     Esc   Cancel",15,ArcMenu.Cyan);
                 Text(centre+290,h-130,Mathf.RoundToInt(angle)+"°",15,Gold);

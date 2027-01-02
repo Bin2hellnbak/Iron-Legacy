@@ -304,6 +304,30 @@ namespace Titanium.Harbor
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.Enter));
             yield return null; yield return null;
             Expect(title.Music.Requested && settings.Visible && title.Visible && p.Paused,"title settings");
+            IEnumerator PressOption(Key key)
+            {
+                InputSystem.QueueStateEvent(keys,new KeyboardState(key));
+                yield return null; yield return null;
+                InputSystem.QueueStateEvent(keys,new KeyboardState());
+                yield return null;
+            }
+            yield return PressOption(Key.Tab);
+            yield return PressOption(Key.LeftArrow);
+            Expect(settings.Tab==1 && Mathf.Abs(GameMix.Music-.95f)<.001f && GameMix.Effects==1,"isolated music level");
+            GameMix.Adjust(true,1);
+            yield return PressOption(Key.Tab);
+            yield return PressOption(Key.Enter);
+            yield return PressOption(Key.S);
+            Expect(settings.Capturing && GameKeys.Get(Key.W)==Key.W,"binding conflict");
+            yield return PressOption(Key.P);
+            var savedKeys=GameKeys.Snapshot();
+            GameKeys.Reset(); GameKeys.Restore(savedKeys);
+            Expect(!settings.Capturing && GameKeys.Get(Key.W)==Key.P,"saved keymap round trip");
+            GameKeys.Reset();
+            yield return PressOption(Key.Tab);
+            Expect(settings.Tab==3,"Jarvis settings");
+            yield return PressOption(Key.Tab);
+            Expect(settings.Tab==0 && settings.Selection==0,"back to display");
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.F11));
             yield return null; yield return null;
             Expect(!screen.Fullscreen,"F11 and menu share the same mode");
@@ -1000,7 +1024,18 @@ namespace Titanium.Harbor
             Expect(stretch < .06f, "armour stretch in sprint and jump");
             var sky = p.Clock;
             sky.Advance(HarborClock.Period-sky.Seconds);
+            var storm=StormStrike.At(71);
+            Expect(storm!=null && StormStrike.At(70.99f)==null && storm.Light(71)>.99f &&
+                storm.Light(71.7f)<.02f && storm!=StormStrike.At(88) &&
+                StormStrike.Arrival(343)==1 && StormStrike.Arrival(1029)==3 &&
+                StormStrike.Gain(65)>StormStrike.Gain(790)*2 &&
+                StormStrike.Cutoff(80)>StormStrike.Cutoff(840)*4,"shared flash and directional thunder range");
             float afternoon = RenderSettings.sun.intensity;
+            var firstPhase=Shader.GetGlobalVector("_MoonPhase");
+            sky.Advance(HarborClock.Period*4);
+            Expect(Vector4.Dot(firstPhase,Shader.GetGlobalVector("_MoonPhase"))<-.99f,"lunar phase advances");
+            sky.Advance(HarborClock.Period*4);
+            Expect(Vector4.Dot(firstPhase,Shader.GetGlobalVector("_MoonPhase"))>.99f,"lunar cycle wraps");
             Expect(sky.Night==0 && afternoon>2, "late afternoon start");
             sky.Advance(39);
             Expect(sky.Night>0 && sky.Night<1, "gradual sunset");
@@ -1031,7 +1066,7 @@ namespace Titanium.Harbor
                 Expect(skin.GetBlendShapeWeight(0)>99 && suit.Finish.GetFloat("_JetPower") is >.39f and <.69f, "open hands and restrained climb power");
                 CheckDirection(true);
                 for (int frame=0;frame<hz;frame++)
-                    p.Simulate(hz==60 ? Vector2.left : Vector2.right,true,false,1f/hz);
+                    p.Simulate(hz==60 ? Vector2.left : Vector2.right,false,false,1f/hz);
                 p.RestoreView();
                 CheckDirection(false);
                 p.ToggleFlight();
@@ -1082,7 +1117,8 @@ namespace Titanium.Harbor
             p.ToggleView();
             p.RestoreView();
             Vector3 bankStart = p.transform.position;
-            for (int i=0;i<45;i++) p.Simulate(Vector2.right,true,false,1/60f,false,false);
+            // Bank at cruise speed so touchdown stays on the quay. FlightCheck exercises full-speed turns in open air.
+            for (int i=0;i<45;i++) p.Simulate(Vector2.right,false,false,1/60f,false,false);
             Expect(p.Flying && p.transform.position.x > bankStart.x + .25f, "lateral flight steering");
             Expect(Mathf.DeltaAngle(0, joints[0].localRotation.eulerAngles.z) < -5, "right turn banks suit");
             for (int i=0;i<120;i++) p.Simulate(Vector2.zero,false,false,1/60f,false,false);

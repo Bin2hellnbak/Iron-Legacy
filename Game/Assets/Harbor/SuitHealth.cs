@@ -26,6 +26,13 @@ namespace Titanium.Harbor
             for(int i=0;i<integrity.Length;i++)integrity[i]=Mathf.Clamp(saved[i],0,100);
         }
 
+        // Only for the remote display. The owning pilot keeps the actual values.
+        internal void ReadIndicators(ulong levels)
+        {
+            for(int i=0;i<integrity.Length;i++)
+                integrity[i]=(int)((levels>>(i*2))&3) switch { 1=>68,2=>23,_=>100 };
+        }
+
         internal void Hit(Plate part,int damage)
         {
             if(damage<=0) return;

@@ -8,7 +8,7 @@ namespace Titanium.Harbor
     // They can be absent from the deferred camera depth texture.
     internal sealed class TerrainPulse
     {
-        const float Period=16, First=.54f, Trail=.76f;
+        const float First=.54f, End=1.84f+.76f;
         internal const float Range=340;
         static readonly int Sweep=Shader.PropertyToID("_Sweep");
         static readonly int RangeId=Shader.PropertyToID("_Range");
@@ -16,22 +16,28 @@ namespace Titanium.Harbor
         readonly Plane[] planes=new Plane[6];
         Material scan;
         Vector3 origin;
-        float age=-First;
+        float age=End;
         bool started;
         internal bool Active { get; private set; }
         internal float Radius => age*(54+72*age);
 
+        internal void Begin()
+        {
+            age=-First;
+            started=Active=false;
+        }
+
         internal void Advance(bool online,float dt)
         {
-            if(!online)
+            if(!online || age>=End)
             {
-                Active=started=false;
-                age=-First;
+                if(started)surfaces.Clear();
+                started=Active=false;
+                age=End;
                 return;
             }
             age+=dt;
-            if(age>=Period) { age%=Period; started=false; }
-            Active=age>=0 && age<1.84f+Trail;
+            Active=age>=0 && age<End;
         }
 
         internal void Draw(HarborWalk player,bool visible=true)

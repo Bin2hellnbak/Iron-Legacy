@@ -18,6 +18,7 @@ For visible changes, follow [the shared visual standard](https://github.com/Bin2
 ## Handover
 
 - [ ] Checked current branches and assignments for overlap.
+- [ ] Linked queued feedback to Issues, recorded remaining checks and left a next step either assistant can follow.
 - [ ] Reviewed the diff for secrets, generated builds and unintended edits.
 - [ ] Updated shared documents and recorded any outstanding decisions.
 - [ ] Confirmed ownership, reviewed the final diff and checked for pending reviews or failed checks before merging.

@@ -70,7 +70,7 @@ namespace Titanium.Harbor
                 HelmetAudio.Route(score);
                 score.playOnAwake=false;
                 score.clip=Resources.Load<AudioClip>("Harbor/ColdSteel");
-                score.volume=.62f;
+                GameMix.Level(score,.62f,true);
                 score.priority=32;
                 score.dopplerLevel=0;
                 score.rolloffMode=AudioRolloffMode.Linear;
@@ -92,7 +92,7 @@ namespace Titanium.Harbor
                 source.playOnAwake=false;
                 source.spatialBlend=.68f;
                 source.minDistance=3;
-                source.volume=.24f;
+                GameMix.Level(source,.24f);
                 return source;
             }
 
@@ -142,7 +142,7 @@ namespace Titanium.Harbor
         {
             if(started || !score || !score.clip) return;
             score.spatialBlend=0;
-            score.volume=.62f;
+            GameMix.Level(score,.62f,true);
             score.timeSamples=0;
             score.Play();
             started=true;
@@ -158,7 +158,7 @@ namespace Titanium.Harbor
             {
                 observing=true;
                 score.spatialBlend=1;
-                score.volume=.52f;
+                GameMix.Level(score,.52f,true);
                 drive.spatialBlend=latch.spatialBlend=1;
                 drive.dopplerLevel=latch.dopplerLevel=0;
                 drive.rolloffMode=latch.rolloffMode=AudioRolloffMode.Linear;

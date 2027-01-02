@@ -96,7 +96,7 @@ namespace Titanium.Harbor
             if(damage<=0 || !mouth) return;
             int choices=takes.Count-(previous<0 ? 0 : 1);
             previous=Choose(takes.Count,previous,random.Next(Math.Max(1,choices)));
-            mouth.volume=Mathf.Lerp(.91f,1,damage/75f);
+            GameMix.Level(mouth,Mathf.Lerp(.91f,1,damage/75f));
             mouth.pitch=previous<0 ? .94f+.10f*(float)random.NextDouble() : 1;
             mouth.clip=previous<0 ? fallback : takes[previous];
             mouth.Play();

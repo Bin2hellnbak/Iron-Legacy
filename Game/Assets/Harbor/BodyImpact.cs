@@ -65,7 +65,7 @@ namespace Titanium.Harbor
         {
             if(!contact) return;
             contact.transform.position=point;
-            contact.volume=Mathf.Lerp(.64f,.94f,Mathf.InverseLerp(11,27,speed));
+            GameMix.Level(contact,Mathf.Lerp(.64f,.94f,Mathf.InverseLerp(11,27,speed)));
             contact.pitch=Mathf.Lerp(1.07f,.89f,Mathf.InverseLerp(11,30,speed));
             contact.clip=clips[next];
             next=(next+1)%clips.Length;

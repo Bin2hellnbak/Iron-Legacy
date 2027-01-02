@@ -2,17 +2,27 @@
 
 Iron Legacy is a standalone Windows x64 game in development. Two developers and their AI assistants share this repository. The game director sets the creative direction and approves major technical choices.
 
+## Helmet calls
+
+Equip a suit. **L** or **LB + D-pad up** invites a second suited player, answers an invite or hangs up. In solo play it starts a test call using your own pilot. **Backspace** or **LB + D-pad down** declines. Lower your visor to see the invite. See [playtesting](PLAYTESTING.md) for mask and audio checks.
+
+## Settings and the Mark III
+
+Open **Settings** at the title or from **Esc** during play. Switch categories with Tab or the controller bumpers. **Display** includes resolution, fullscreen, VSync and updates. **Audio** separates music, effects and voice chat. **Key bindings** saves keyboard changes. Select an action and press its new key. Esc cancels capture. **Restore keys** returns to the defaults below. **Jarvis** has its own page.
+
+While flying, move and press Shift or click the left stick to burst in that direction. Keep moving to accelerate. The faceplate shuts underwater and stays locked until the helmet clears the surface. Press F for powered ascent. In rain, try looking up through the sealed first-person visor, looking down and boosting. The battery beside the armour diagram shows charge. The ordinary health heart appears on foot without armour.
+
 ## Jarvis
 
-Use **Settings → Voice & navigation → Test voice** with Fish Audio on to hear the selected voice without opening the microphone. In the city, hold B, wait for Listening, say “Jarvis, voice check” and release B. The blue meter shows input level. Text appears first while the voice loads.
+Use **Settings → Jarvis → Test voice** with Fish Audio on to hear the selected voice without opening the microphone. In the city, hold K, wait for Listening, say “Jarvis, voice check” and release K. The blue meter shows input level. Text appears first while the voice loads.
 
-Press **J** in The City, type a question or command and press Enter. In **Settings → Voice & navigation**, choose Off, hold **K** or **Wake word**. Say “Jarvis” and wait for Listening, then speak one command or question within six seconds. You can also say “Jarvis” and a supported command together. Standby uses the local mic during play to detect that word. It disables free dictation and hides the meter. Try “Jarvis, fly me to the nearest player”, “mark here”, “fly to my waypoint”, “land” or “stop”. Movement controls take over. Finish a suit call before flying.
+Press **J** in The City, type a question or command and press Enter. In **Settings → Jarvis**, choose Off, hold **K** or **Wake word**. Say “Jarvis” and wait for Listening, then speak one command or question within six seconds. You can also say “Jarvis” and a supported command together. Standby uses the local mic during play to detect that word. It disables free dictation and hides the meter. Try “Jarvis, fly me to the nearest player”, “mark here”, “fly to my waypoint”, “land” or “stop”. Movement controls take over. Finish a suit call before flying.
 
 English speech recognition runs on Windows. Commands work without the optional 1.15 GB local download. For spoken replies, set your own Windows user environment variable `FISH_API_KEY`, restart the game and enable Fish Audio. This sends reply text to Fish Audio and may use credits. Leave it off for text only. Keep keys private. See [setup](Tools/README.md#copilot).
 
 ## Voice in solo and multiplayer
 
-In **Settings → Display & chat**, choose **Your mic → Hold Z / R3** or **Open mic**. The first time you play, the mic and **Hear myself** are off. Iron Legacy remembers all three chat choices on this PC, including **Hear friend**. Set them once after upgrading from v0.1.24. Open mic resumes when you enter gameplay, including multiplayer. The title screen and pause menu keep the mic closed. In third person with your face visible, your lips follow your voice even offline or while waiting for a friend. Turn on **Hear myself** with headphones to hear your voice as you play. Lower the visor to hear the helmet speaker. Turning this setting off leaves your lips and outgoing voice active.
+In **Settings → Audio**, choose **Your mic → Hold Z / R3** or **Open mic**. The first time you play, the mic and **Hear myself** are off. Iron Legacy remembers all three chat choices on this PC, including **Hear friend**. Set them once after upgrading from v0.1.24. Open mic resumes when you enter gameplay, including multiplayer. The title screen and pause menu keep the mic closed. In third person with your face visible, your lips follow your voice even offline or while waiting for a friend. Turn on **Hear myself** with headphones to hear your voice as you play. Lower the visor to hear the helmet speaker. Turning this setting off leaves your lips and outgoing voice active.
 
 In multiplayer, voice goes directly to the other player within 32 metres over the same trusted network. The game does not encrypt this link or save recordings. Anyone in the second slot could hear you. Use a headset. An open mic can pick up anything you say, including the wake word. Pause or switch windows to stop sending. **Hear friend** mutes incoming voice independently. Jarvis uses separate controls.
 

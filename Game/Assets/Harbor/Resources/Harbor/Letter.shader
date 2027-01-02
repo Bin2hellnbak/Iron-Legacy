@@ -1,9 +1,9 @@
 Shader "Iron Legacy/Letter" {
 Properties { _MainTex ("Text", 2D) = "white" {} }
 SubShader {
- Tags { "Queue"="Transparent" "RenderPipeline"="UniversalPipeline" }
+ Tags { "Queue"="AlphaTest" "RenderType"="TransparentCutout" "RenderPipeline"="UniversalPipeline" }
  Blend SrcAlpha OneMinusSrcAlpha
- Cull Back ZTest LEqual ZWrite Off
+ Cull Back ZTest LEqual ZWrite On
  Pass {
  HLSLPROGRAM
  #pragma vertex vert
@@ -15,7 +15,10 @@ SubShader {
     V o; o.pos=TransformObjectToHClip(p);o.uv=uv;o.color=c;return o;
  }
  half4 frag(V i):SV_Target {
-    return half4(i.color.rgb, i.color.a*SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).a);
+    // Resolve street lettering after its opaque backing and before the camera colour copy.
+    half coverage=i.color.a*SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).a;
+    clip(coverage-.012);
+    return half4(i.color.rgb,coverage);
  }
  ENDHLSL
  }

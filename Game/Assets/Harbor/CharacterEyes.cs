@@ -15,6 +15,8 @@ namespace Titanium.Harbor
         MeshRenderer eyes;
         Material finish;
         Mesh surface;
+        internal bool Portrait;
+        internal Vector2 PortraitOffset;
         float lastYaw;
         int gazeId;
 
@@ -43,8 +45,9 @@ namespace Titanium.Harbor
             lastYaw = yaw;
             motion.Step(dt, speed);
             eyes.enabled = body.enabled && body.shadowCastingMode != ShadowCastingMode.ShadowsOnly;
+            if (Portrait) finish.SetFloat("_OnLink",1);
             if (eyes.enabled)
-                finish.SetVector(gazeId, new Vector4(motion.Gaze.x, motion.Gaze.y, motion.Lid, Radius));
+                finish.SetVector(gazeId, new Vector4(motion.Gaze.x+PortraitOffset.x, motion.Gaze.y+PortraitOffset.y, motion.Lid, Radius));
         }
 
         void OnDestroy()

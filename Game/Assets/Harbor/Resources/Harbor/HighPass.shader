@@ -16,7 +16,7 @@ Shader "Iron Legacy/High Pass" {
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
     TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
     TEXTURE2D(_Sand); SAMPLER(sampler_Sand);
-    float4 _Wicks[25];
+    float4 _Wicks[25], _QuayCycle;
     float3 surfaceNormal(float3 n) { return n*rsqrt(max(dot(n,n),1.e-16)); }
     struct V {float4 pos:SV_POSITION; float3 p:TEXCOORD0; float3 n:TEXCOORD1; float2 track:TEXCOORD2; float fog:TEXCOORD3;};
     V vert(float3 p:POSITION,float3 n:NORMAL,float2 uv:TEXCOORD0) {
@@ -112,6 +112,11 @@ Shader "Iron Legacy/High Pass" {
         float3 ambient=SampleSH(n);
         float3 sun=ambient+key.color*(.16+.84*key.shadowAttenuation)*saturate(dot(n,key.direction));
         float d=distance(world,_WorldSpaceCameraPos);
+        float soak=_QuayCycle.w*saturate(.35+.65*n.y)*(1-snow);
+        c*=1.-soak*.32;
+        float3 reflection=reflect(normalize(world-_WorldSpaceCameraPos),n);
+        float sheen=pow(saturate(dot(reflection,key.direction)),51.)*key.shadowAttenuation;
+        c+=soak*(.018+.22*sheen)*saturate(gravel+.28);
         float3 outdoor=MixFog(lerp(c*sun,unity_FogColor.rgb,.54*smoothstep(30.,270.,d)),i.fog);
         if(p.z<1. && p.z>-320. && abs(p.x)<58.)
         {

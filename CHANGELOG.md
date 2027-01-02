@@ -4,6 +4,17 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- Calls use the pilot model, existing voice preferences and mirrored visor instruments. Both players must opt in. Solo players can preview the link. Open faceplates interrupt video. Incoming callers ring quietly when the mask is up.
+- Takeoff clears sprint, the terrain survey fires once per fitting, and powered low passes stay in the flight pose. Contrails retain their original path and drift after cutoff.
+- Glancing contact lowers the armour to the surface and adds local abrasion, debris and a grinding sound. Speed dislodges sand. Water gradually washes sand and mud away while the gantry repairs physical damage.
+- Added moon phases, deepened the bank beneath the desert bridge and anchored the construction readout to the blueprint across mask states.
+
+- [TM-051 · Settings and Mark III OS](https://github.com/Bin2hellnbak/Iron-Legacy/issues/103) adds four settings categories, saved keyboard controls, separate music and effects levels and a suit-specific startup and battery meter.
+- Weather changes between clear, rain and storms. World-space rain, drops on sealed glass, forked lightning, directional thunder delayed by distance and close rain on plating follow local conditions. The flight burst begins immediately. Nearby strikes briefly soften the rain beneath a stronger thunderclap. Water wash responds to speed and height. Motor pitch is lower. Harbour water has uneven wind chop and a muted tint. The visor starts once per fitting and shows plate condition by colour alone. Water entry animates the seal and the underwater view loses its repeating bands. Exposed flight now blurs weather, exhaust and holograms with the rest of the world.
+- [TM-052 · Flight trails](https://github.com/Bin2hellnbak/Iron-Legacy/issues/104) and [TM-053 · Underwater flight](https://github.com/Bin2hellnbak/Iron-Legacy/issues/105) add curving jet histories, an automatic underwater seal, separate submerged outlets and a helmet-mounted breathing sound.
+
+## v0.1.27
+
 - [TM-050 · Underwater detail](https://github.com/Bin2hellnbak/Iron-Legacy/issues/101) adds solid outcrops, smaller cobbles, moving kelp, seagrass and moving light across the seabed.
 - Fast water entry produces a splash and a wave. Low flight trails spray. Shallow scrapes leave marks and part damage until servicing at a completed gantry. Cut thrust at altitude to enter a dive. Airflow and camera motion follow speed even without armour.
 - Open-mask flight progressively blurs the world. The visor projects its survey across the connected terrain and keeps its timing when changing views. External audio transitions more gently.

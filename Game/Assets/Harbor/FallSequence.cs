@@ -104,9 +104,9 @@ namespace Titanium.Harbor
                out var floor,18,1,QueryTriggerInteraction.Ignore))
                 seconds=Mathf.Max(0,floor.distance-.2f)/-vertical;
             float drop=Health.Drop;
-            float prepare=armour ? Ease(2.6f,5,drop)*Ease(7,11,-vertical)*(1-Ease(.07f,.44f,seconds)) : 0;
-            // Powered dives follow thrust. Keep the landing brace and impact
-            // checks live, but reserve the freefall pose for unpowered drops.
+            float prepare=armour && !player.Flying ? Ease(2.6f,5,drop)*Ease(7,11,-vertical)*(1-Ease(.07f,.44f,seconds)) : 0;
+            // Stay aerodynamic on powered approaches. A direct impact still
+            // braces on contact, and unpowered falls retain their anticipation.
             float dive=player.Flying ? 0 : Ease(3.6f,8,drop)*Ease(9,15,-vertical);
             if(grounded || player.Flying) released=false;
             if(released)

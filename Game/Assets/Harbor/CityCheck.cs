@@ -83,8 +83,26 @@ namespace Titanium.Harbor
                     Mathf.Abs(entry.z+53)<.1f && Mathf.Abs(entry.y+3.335f)<.13f &&
                     player.transform.position.z>entry.z+5,"swim without teleport "+hz);
                 player.Rig.Outfit.Toggle();
-                for(int n=0;n<4*hz;n++) player.Simulate(Vector2.zero,false,false,1f/hz);
+                player.Rig.Visor.Follow(true,.71f);
+                var visor=player.Rig.Visor;
+                bool closing=false;
+                for(int n=0;n<4*hz;n++)
+                {
+                    visor.Advance(1f/hz);
+                    player.Simulate(Vector2.zero,false,false,1f/hz);
+                    if(!closing && !visor.Open && visor.Moving)
+                    {
+                        closing=true;
+                        float progress=visor.Travel;
+                        player.ChangeVisor();
+                        expect(!visor.Open && visor.Travel==progress,"locked during seal "+hz);
+                    }
+                }
+                expect(closing,"continuous immersion stroke "+hz);
                 var bottom=player.transform.position;
+                expect(!visor.Open && visor.Travel==0,"seal on immersion "+hz);
+                player.ChangeVisor();
+                expect(!visor.Open && !visor.Moving,"underwater interlock "+hz);
                 Physics.SyncTransforms();
                 var bedHits=Physics.OverlapSphere(bottom,16,1,QueryTriggerInteraction.Ignore);
                 expect(System.Array.Exists(bedHits,h=>h is MeshCollider mc && mc.sharedMesh &&
@@ -98,6 +116,9 @@ namespace Titanium.Harbor
                 player.ToggleFlight();
                 for(int n=0;n<2*hz;n++) player.Simulate(Vector2.zero,false,false,1f/hz);
                 expect(player.Flying && player.transform.position.y>HarborWalk.Sea,"powered ascent "+hz);
+                player.ChangeVisor();
+                expect(visor.Open,"mask releases after ascent "+hz);
+                visor.Reset();
                 player.Respawn();
             }
             int street=Cadence(false), suit=Cadence(true);

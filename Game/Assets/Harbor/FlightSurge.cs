@@ -2,12 +2,10 @@ using UnityEngine;
 
 namespace Titanium.Harbor
 {
-    // One stroke per sustained press. Gather first, then open the speed
-    // limit with the arm drive. Don't store an impulse behind an obstacle.
+    // One burst at the start of directional boost, then a short run-up.
     sealed class FlightSurge
     {
         public const float TopSpeed=81;
-        const float BreakSpeed=45;
         float age, cooldown, weight, pulseTime;
         bool crossed;
         internal bool Driving=>driving;
@@ -18,8 +16,7 @@ namespace Titanium.Harbor
         public float Pulse { get; private set; }
         public float Wave => crossed ? Ease(0,.43f,pulseTime) : 0;
         public Vector3 Rumble { get; private set; }
-        public float Limit => driving ? 7*Ease(.22f,.66f,age)
-            +(TopSpeed-26)*Ease(.7f,6.3f,age) : 0;
+        public float Limit => driving ? 36+(TopSpeed-55)*Ease(0,2.45f,age) : 0;
         public float Arm => Fold(0);
         public float Elbow => Fold(.042f);
         public float Hip => Fold(.065f);
@@ -40,17 +37,21 @@ namespace Titanium.Harbor
             driving = false;
         }
 
-        public void Step(bool forward, float approach, float dt)
+        public bool Step(bool intent,float dt)
         {
-            cooldown = Mathf.Max(0,cooldown-dt);
-            if (!forward || approach < 4) driving = false;
-            if (!driving && forward && approach >= 8 && cooldown <= 0 && age <= 0)
+            cooldown=Mathf.Max(0,cooldown-dt);
+            bool burst=intent && !driving && cooldown<=0;
+            if(burst)
             {
-                driving = true;
-                cooldown = 1.05f;
+                cooldown=.66f;
+                age=weight=pulseTime=0;
+                crossed=true;
+                ShockId++;
             }
-            weight = Mathf.MoveTowards(weight,driving ? 1 : 0,dt*8);
-            age = weight > 0 ? Mathf.Min(7,age+dt) : 0;
+            driving=intent && (driving || burst);
+            weight=Mathf.MoveTowards(weight,driving ? 1 : 0,dt*8);
+            age=weight>0 ? Mathf.Min(3,age+dt) : 0;
+            return burst;
         }
 
         public void Measure(Vector3 motion, float dt, float time)
@@ -59,16 +60,11 @@ namespace Titanium.Harbor
             float lag=1-Mathf.Exp(-10*dt);
             Flow=Mathf.Lerp(Flow,Ease(17,25,speed),lag);
             Power=Mathf.Lerp(Power,Mathf.Clamp01(speed/TopSpeed),lag);
-            // A stylised pressure break at gameplay speed, once per pass.
-            // Rearm below cruise to prevent chatter at the threshold.
-            if(speed<23) crossed=false;
-            if(!crossed && driving && speed>=BreakSpeed)
+            if(crossed)
             {
-                crossed=true;
-                pulseTime=0;
-                ShockId++;
+                pulseTime+=dt;
+                if(pulseTime>.48f)crossed=false;
             }
-            if(crossed) pulseTime+=dt;
             Pulse=crossed ? Ease(0,.083f,pulseTime)*(1-Ease(.09f,.44f,pulseTime)) : 0;
             // Band-limited angular vibration. No noise accumulates in player aim.
             Rumble = new Vector3(.49f*Mathf.Sin(time*61)+.19f*Mathf.Sin(time*38),

@@ -9,7 +9,16 @@ namespace Titanium.Harbor
     {
         public const float Period = 480;
         public float Seconds { get; private set; }
+        internal const int Month=8;
+        int nightIndex;
+        internal float SharedTime=>nightIndex*Period+Seconds;
         public float Night { get; private set; }
+        // Both players already share this clock, including on late join.
+        public float Rain {get;private set;}
+        public float Storm {get;private set;}
+        public float Lightning {get;private set;}
+        static float Window(float t,float a,float b)=>Smooth(a,a+10,t)*(1-Smooth(b-12,b,t));
+        internal StormStrike Strike {get;private set;}
         readonly Light key;
         readonly CoastalCity city;
         readonly Light[] lamps = new Light[7];
@@ -65,9 +74,15 @@ namespace Titanium.Harbor
 
         public void Advance(float dt)
         {
-            Seconds = Mathf.Repeat(Seconds + dt, Period);
+            float next=Seconds+dt;
+            int crossed=Mathf.FloorToInt(next/Period);
+            nightIndex=((nightIndex+crossed)%Month+Month)%Month;
+            Seconds=Mathf.Repeat(next,Period);
             // A 30 Hz lighting update is sufficient even at the horizon.
-            if (Mathf.Abs(Seconds-last) < 1f/30) return;
+            if (crossed==0 && Mathf.Abs(Seconds-last) < 1f/30) return;
+            // Advance the terminator continuously, including across midnight.
+            float lunar=(.21f+SharedTime/(Month*Period))*2*Mathf.PI;
+            Shader.SetGlobalVector("_MoonPhase",new Vector4(Mathf.Sin(lunar),-Mathf.Cos(lunar),0,0));
             last = Seconds;
             float angle = 29 - 360 * Seconds / Period;
             var orbit = Quaternion.Euler(angle,137,0);
@@ -75,7 +90,13 @@ namespace Titanium.Harbor
             float day = Smooth(-.18f,.35f,sun.y);
             float dusk = 1 - Smooth(0,.36f,Mathf.Abs(sun.y));
             Night = 1 - Smooth(-.25f,.10f,sun.y);
-            Shader.SetGlobalVector("_QuayCycle",new Vector4(1-day,dusk,Night,0));
+            Storm=Window(Seconds,55,98)+Window(Seconds,326,399);
+            Rain=.63f*(Window(Seconds,10,136)+Window(Seconds,306,434))+.37f*Storm;
+            Strike=StormStrike.At(Seconds);
+            Lightning=Strike==null ? 0 : Storm*Strike.Light(Seconds);
+            if (Lightning>0)Shader.SetGlobalVector("_StormCloud",Strike.Cloud);
+            Shader.SetGlobalVector("_QuayCycle",new Vector4(1-day,dusk,Night,Rain));
+            Shader.SetGlobalVector("_StormLight",new Vector4(Storm,Lightning,0,0));
             Shader.SetGlobalVector("_QuaySun",sun);
 
             // Swap the shadow caster at the horizon while its intensity is zero.
@@ -89,6 +110,10 @@ namespace Titanium.Harbor
             RenderSettings.ambientEquatorColor = Sky(new Color(.54f,.61f,.67f),new Color(.062f,.092f,.16f),new Color(.54f,.27f,.18f));
             RenderSettings.ambientGroundColor = Color.Lerp(new Color(.046f,.055f,.082f),new Color(.39f,.365f,.34f),day);
 
+            key.intensity=key.intensity*(1-.79f*Rain)+Lightning*(.65f+Night*.48f);
+            air=Color.Lerp(air,new Color(.43f,.51f,.58f)*(1-.8f*Night),Rain)+Color.white*(Lightning*.12f);
+            RenderSettings.fogColor=air;
+            RenderSettings.ambientSkyColor=Color.Lerp(RenderSettings.ambientSkyColor,air,Rain*.82f)+new Color(.19f,.24f,.36f,0)*Lightning;
             foreach (var light in lamps)
             {
                 light.enabled = Night>.01f;
@@ -112,7 +137,7 @@ namespace Titanium.Harbor
         public void WaterView(float height)
         {
             float blend=Mathf.SmoothStep(0,1,Mathf.InverseLerp(HarborWalk.Sea+.05f,HarborWalk.Sea-.48f,height));
-            RenderSettings.fogDensity=Mathf.Lerp(.00265f,.086f,blend);
+            RenderSettings.fogDensity=Mathf.Lerp(.00265f+.0035f*Rain+.002f*Storm,.086f,blend);
             RenderSettings.fogColor=Color.Lerp(air,new Color(.055f,.326f,.386f)*(1-.75f*Night),blend);
         }
 
@@ -136,6 +161,8 @@ namespace Titanium.Harbor
         {
             Shader.SetGlobalVector("_QuayCycle",Vector4.zero);
             Shader.SetGlobalVector("_QuaySun",Vector4.zero);
+            Shader.SetGlobalVector("_MoonPhase",Vector4.zero);
+            Shader.SetGlobalVector("_StormLight",Vector4.zero);
             if (bloom)
             {
                 bloom.intensity.value = dayBloom;

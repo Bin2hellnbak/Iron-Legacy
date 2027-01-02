@@ -49,6 +49,19 @@ namespace Titanium.Harbor
         void GuestPoseRpc(PilotFrame pose,RpcParams rpc=default) =>
             session.Receive(pose,rpc.Receive.SenderClientId);
 
+        internal void Signal(byte message)
+        {
+            if(IsServer) HostLinkRpc(message);
+            else GuestLinkRpc(message);
+        }
+
+        [Rpc(SendTo.NotServer, InvokePermission=RpcInvokePermission.Server)]
+        void HostLinkRpc(byte message) => session.Call.Receive(message,NetworkManager.ServerClientId);
+
+        [Rpc(SendTo.Server)]
+        void GuestLinkRpc(byte message,RpcParams rpc=default) =>
+            session.Call.Receive(message,rpc.Receive.SenderClientId);
+
         internal void Talk(SpeechFrame frame)
         {
             if(IsServer) HostVoiceRpc(frame);

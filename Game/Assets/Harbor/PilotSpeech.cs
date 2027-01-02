@@ -112,6 +112,16 @@ namespace Titanium.Harbor
             mouth.clip=buffer=AudioClip.Create(mouth.name,Slots*Size,1,SpeechFrame.Rate,false);
         }
 
+        // One decoder for both paths. Avoid doubled speech within earshot.
+        internal void Link(bool linked)
+        {
+            float blend=linked?0:1;
+            if(mouth.spatialBlend==blend) return;
+            mouth.spatialBlend=blend;
+            mouth.bypassReverbZones=linked;
+            mouth.volume=linked?.87f:1;
+        }
+
         internal void Push(in SpeechFrame frame)
         {
             if(received && unchecked((int)(frame.Number-last))<=0) return;

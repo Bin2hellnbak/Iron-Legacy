@@ -43,7 +43,8 @@ namespace Titanium.Harbor
             }
         }
 
-        Material windFilm;
+        readonly Rainfall weather=new();
+        WindLensPass windLens;
         UniversalAdditionalCameraData lensCamera;
         CameraOverrideOption dryColor;
         bool colorRequested;
@@ -57,35 +58,17 @@ namespace Titanium.Harbor
         internal void WindLens(float amount)
         {
             bool blur=amount>.002f && View.transform.position.y>=Sea;
-            if(blur!=colorRequested)
+            Workshop?.Lens(blur?amount:0);
+            bool request=weather.OnGlass;
+            if(request!=colorRequested)
             {
                 if(!lensCamera) lensCamera=View.GetUniversalAdditionalCameraData();
-                if(blur) dryColor=lensCamera.requiresColorOption;
-                lensCamera.requiresColorOption=blur?CameraOverrideOption.On:dryColor;
-                colorRequested=blur;
+                if(request) dryColor=lensCamera.requiresColorOption;
+                lensCamera.requiresColorOption=request?CameraOverrideOption.On:dryColor;
+                colorRequested=request;
             }
-            if(!blur)return;
-            if(!windFilm) windFilm=new Material(Resources.Load<Shader>("Harbor/WindBlur"));
-            windFilm.SetFloat("_Wind",amount);
-            Film(windFilm);
-        }
-
-        // One procedural triangle per active pass. UI remains readable above it.
-        Mesh windMesh;
-        void Film(Material material)
-        {
-            if(!windMesh)
-            {
-                windMesh=new Mesh {name="Pilot lens"};
-                windMesh.vertices=new[]{Vector3.zero,Vector3.right,Vector3.up};
-                windMesh.triangles=new[]{0,1,2};
-                windMesh.bounds=new Bounds(Vector3.zero,Vector3.one*4);
-            }
-            var pass=new RenderParams(material) {
-                camera=View,shadowCastingMode=ShadowCastingMode.Off,
-                receiveShadows=false,lightProbeUsage=LightProbeUsage.Off
-            };
-            Graphics.RenderMesh(pass,windMesh,0,Matrix4x4.Translate(View.transform.position+View.transform.forward));
+            if(blur && windLens==null) windLens=new WindLensPass(View);
+            windLens?.Set(blur?amount:0);
         }
     }
 }

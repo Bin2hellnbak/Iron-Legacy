@@ -28,7 +28,7 @@ namespace Titanium.Harbor
             float Gust(float seed)=>Mathf.PerlinNoise(seed,phase)*2-1;
             float flutter=Gust(51.4f);
             Shake=new Vector3(Gust(21.1f),Gust(73.6f),.62f*flutter)*(.42f*pressure);
-            source.volume=pressure*(.65f+.10f*flutter);
+            source.volume=GameMix.Effects*pressure*(.65f+.10f*flutter);
             source.pitch=.73f+.39f*pressure+.025f*flutter;
             if(pressure>.003f && !source.isPlaying) source.Play();
             if(pressure<=.003f && source.isPlaying) source.Stop();

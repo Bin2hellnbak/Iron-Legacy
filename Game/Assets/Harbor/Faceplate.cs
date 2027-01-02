@@ -31,6 +31,15 @@ namespace Titanium.Harbor
             return true;
         }
 
+        // Water may interrupt an opening stroke. Reverse it from its current
+        // pose and let Advance finish the same stroke as a manual closure.
+        internal bool Seal()
+        {
+            if (!Open) return false;
+            Open=false;
+            return travel>0;
+        }
+
         public void Reset()
         {
             Open = false;

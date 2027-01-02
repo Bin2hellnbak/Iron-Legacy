@@ -70,7 +70,7 @@ namespace Titanium.Harbor
         internal int Mode { get; private set; }
         internal bool Hear { get; private set; }=true;
         internal bool HearSelf { get; private set; }
-        internal string Choice => Mode==0 ? "Off" : Mode==1 ? "Hold Z / R3" : "Open mic";
+        internal string Choice => Mode==0 ? "Off" : Mode==1 ? GameKeys.Prompt("Hold Z / R3") : "Open mic";
         internal string Label => failed ? "No mic  /  Check input" :
             !mic ? null : Time.unscaledTime<activity ? "●   Speaking" : Mode==1 ? "●   Talk" : "●   Open mic";
 
@@ -162,7 +162,7 @@ namespace Titanium.Harbor
         internal void Tick(CrewState recipient)
         {
             if(pilot.Testing) return;
-            bool held=Keyboard.current?.zKey.isPressed==true || Gamepad.current?.rightStickButton.isPressed==true;
+            bool held=GameKeys.Held(Keyboard.current,Key.Z)==true || Gamepad.current?.rightStickButton.isPressed==true;
             if(failed || !Wants(Mode,held,Application.isFocused && !pilot.Paused && !pilot.Title.Visible &&
                 !pilot.Settings.Visible && pilot.enabled,pilot.Assistant.PrivateCommand))
             {

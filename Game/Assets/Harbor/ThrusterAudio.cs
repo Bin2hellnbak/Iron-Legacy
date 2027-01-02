@@ -29,7 +29,7 @@ namespace Titanium.Harbor
             shock=Source(rig.Bones[2].gameObject,false);
             HelmetAudio.Route(shock);
             shock.clip=PressureBreak.Clip();
-            shock.volume=.71f;
+            GameMix.Level(shock,.71f);
             shock.minDistance=6;
             shock.maxDistance=145;
             shock.priority=66;
@@ -107,7 +107,7 @@ namespace Titanium.Harbor
             {
                 var burner = burners[i];
                 float weight = i<2 ? 1 : .81f;
-                burner.volume = gain * weight;
+                GameMix.Level(burner,gain * weight);
                 if (powered == burning) continue;
 
                 var valve = valves[i];
@@ -115,7 +115,7 @@ namespace Titanium.Harbor
                 valve.clip = powered ? ignition : cut;
                 // Keep the short transients aligned. Millisecond delays
                 // between copies would colour the pressure release.
-                valve.volume = .17f * weight;
+                GameMix.Level(valve,.17f * weight);
                 valve.Play();
                 if (powered)
                 {

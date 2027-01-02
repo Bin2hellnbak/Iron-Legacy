@@ -7,9 +7,9 @@ namespace Titanium.Harbor
     internal sealed class LimbDrives : MonoBehaviour
     {
         // The gantry sample is close to the player's ears at twelve joints.
-        // Transpose the whole speed curve -4 semitones and trim by 7 dB.
+        // Transpose the whole speed curve -7 semitones and trim by 7 dB.
         internal const float Trim=.446684f;
-        const float Ratio=.7937005f;
+        const float Ratio=.6674199f; // Seven semitones below the gantry recording.
         static readonly int[] joints={6,7,8,9,10,11,14,15,16,17,18,19};
         static readonly float[] gearing={1.02f,1.05f,1.09f,.9f,.93f,.97f};
         static readonly float[] level={.043f,.029f,.013f,.078f,.065f,.025f};
@@ -84,7 +84,7 @@ namespace Titanium.Harbor
                 // Let each stroke breathe. A rolling joint winds down between
                 // loads instead of holding a constant note through the stride.
                 float drive=Mathf.SmoothStep(0,1,Mathf.InverseLerp(8,256,speed[i]));
-                float gain=Trim*level[type]*(.58f*Mathf.Sqrt(drive)+.42f*drive);
+                float gain=GameMix.Effects*Trim*level[type]*(.58f*Mathf.Sqrt(drive)+.42f*drive);
                 source.volume=Mathf.Lerp(source.volume,gain,1-Mathf.Exp(-dt*42));
                 if(source.volume<.00045f && gain<.00045f)
                 {
