@@ -11,6 +11,14 @@ namespace Titanium.Harbor
         readonly MetalImpact impact;
         readonly BodyImpact body;
         float landingSpeed;
+        bool released;
+
+        internal void CutThrust()
+        {
+            var at=player.transform.position;
+            released=at.y>HarborWalk.Sea+4.25f &&
+                !Physics.Raycast(at+Vector3.up*.2f,Vector3.down,4.45f,1,QueryTriggerInteraction.Ignore);
+        }
         internal byte StrikeId { get; private set; }
         internal Vector3 StrikePoint { get; private set; }
         internal float StrikeSpeed { get; private set; }
@@ -18,6 +26,7 @@ namespace Titanium.Harbor
         internal int BodyHits { get; private set; }
         internal readonly LandingHealth Health=new();
         internal readonly SuitHealth Suit=new();
+        internal readonly PlateWear Wear;
         float shock;
 
         // Damped suspension kick. Apply to the lens only, never to aiming or the camera boom.
@@ -41,6 +50,7 @@ namespace Titanium.Harbor
         internal FallSequence(HarborWalk owner)
         {
             player=owner;
+            Wear=new PlateWear(owner.Rig,Suit,!owner.Testing);
             pose=new FallPose(owner.Rig.Bones);
             ragdoll=new LandingRagdoll(owner.Rig.Bones);
             if(!owner.Testing)
@@ -53,17 +63,26 @@ namespace Titanium.Harbor
 
         internal void Reset()
         {
+            released=false;
             ragdoll.Release();
             Health.Reset();
-            Suit.Reset();
+            if(player.Testing) Suit.Reset();
             shock=landingSpeed=0;
             BodyHits=0;
             elapsed=airTime=Dive=Brace=0;
             Locked=false;
         }
 
+        internal void Glance()
+        {
+            Health.Move(0,0,0,false,true);
+            Dive=Brace=airTime=0;
+            released=false;
+        }
+
         internal void Float()
         {
+            released=false;
             ragdoll.Release();
             Health.Move(0,0,0,false,false);
             Locked=false;
@@ -89,7 +108,15 @@ namespace Titanium.Harbor
             // Powered dives follow thrust. Keep the landing brace and impact
             // checks live, but reserve the freefall pose for unpowered drops.
             float dive=player.Flying ? 0 : Ease(3.6f,8,drop)*Ease(9,15,-vertical);
-            Dive=Mathf.MoveTowards(Dive,dive,dt*3.8f);
+            if(grounded || player.Flying) released=false;
+            if(released)
+            {
+                float clearance=pos.y-HarborWalk.Sea;
+                if(Physics.Raycast(pos+Vector3.up*.2f,Vector3.down,out var landing,6,1,QueryTriggerInteraction.Ignore))
+                    clearance=Mathf.Min(clearance,landing.distance-.2f);
+                dive=Mathf.Max(dive,Ease(1.35f,4.15f,clearance));
+            }
+            Dive=Mathf.MoveTowards(Dive,dive,dt*(released?5.3f:3.8f));
             Brace=Mathf.MoveTowards(Brace,prepare,dt*6);
             pose.Dive(Dive,airTime);
             pose.Brace(Brace,.22f);
@@ -106,6 +133,7 @@ namespace Titanium.Harbor
                     float force=Mathf.InverseLerp(10,28,-vertical);
                     shock=Mathf.Lerp(.42f,1,force);
                     Suit.Land(-vertical);
+                    Wear.Changed();
                     StrikePoint=pos;
                     StrikeId++;
                     impact?.Strike(pos,force);

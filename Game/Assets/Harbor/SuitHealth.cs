@@ -19,6 +19,13 @@ namespace Titanium.Harbor
         internal SuitHealth() => Reset();
         internal void Reset() => Array.Fill(integrity,100);
 
+        internal bool Damaged=>Array.Exists(integrity,v=>v<100);
+        internal int[] Copy()=>(int[])integrity.Clone();
+        internal void Restore(int[] saved)
+        {
+            for(int i=0;i<integrity.Length;i++)integrity[i]=Mathf.Clamp(saved[i],0,100);
+        }
+
         internal void Hit(Plate part,int damage)
         {
             if(damage<=0) return;

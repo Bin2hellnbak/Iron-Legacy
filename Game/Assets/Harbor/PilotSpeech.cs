@@ -39,14 +39,15 @@ namespace Titanium.Harbor
         readonly float lower,upper,resonance,step;
         int index;
         internal bool Clear=>weight<=0;
-        internal HelmetSpeaker(int rate=SpeechFrame.Rate)
+        internal HelmetSpeaker(int rate=SpeechFrame.Rate,bool external=false)
         {
             float ratio=(float)SpeechFrame.Rate/Max(8000,rate);
             reflection=new float[Max(1,RoundToInt(74/ratio))];
             lower=1-Pow(1-.105f,ratio);
             upper=1-Pow(1-.75f,ratio);
             resonance=1-Pow(1-.31f,ratio);
-            step=.0015f*ratio;
+            // Ease the world through the visor without a sudden resonant step on camera changes.
+            step=external ? 1f/(.24f*Max(8000,rate)) : .0015f*ratio;
         }
 
         internal void Filter(float[] block,float seal,int channel=0,int stride=1)

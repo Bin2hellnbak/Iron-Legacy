@@ -10,6 +10,7 @@ namespace Titanium.Harbor
         readonly HarborWalk local;
         readonly GameObject root=new("Second pilot");
         readonly WalkerRig rig;
+        readonly PlateWear wear;
         readonly FallPose fall;
         readonly ThrusterAudio engines;
         readonly HarborAudio sound;
@@ -42,6 +43,7 @@ namespace Titanium.Harbor
         {
             local=pilot;
             rig=new WalkerRig(root.transform,true);
+            wear=new PlateWear(rig,new SuitHealth(),false);
             street=rig.Skin.sharedMesh;
             clothes=rig.Skin.sharedMaterial;
             fall=new FallPose(rig.Bones);
@@ -60,6 +62,7 @@ namespace Titanium.Harbor
         internal bool Accept(PilotFrame value)
         {
             if(visible && unchecked((int)(value.Number-target.Number))<=0) return false;
+            wear.Follow(value.WearRevision,value.Stamp);
             bool snap=!visible || (value.Position-target.Position).sqrMagnitude>64;
             if(snap)
             {
@@ -167,7 +170,7 @@ namespace Titanium.Harbor
             }
             strike=target.Strike;
             if(held || bay || target.Landing || target.Air>=0) foot=target.Foot;
-            rig.DrawThrust(local.View.transform);
+            rig.DrawThrust(local.View.transform,true);
             joints.UpdateMotors(dt,suit.Equipped && !held);
             engines.Mix(dt,target.Flying && suit.Equipped,held,motion.magnitude);
         }
@@ -201,6 +204,7 @@ namespace Titanium.Harbor
         {
             Hide();
             speech?.Dispose();
+            wear.Release();
             rig.ReleaseThrust();
             Object.Destroy(root);
             Object.Destroy(street);

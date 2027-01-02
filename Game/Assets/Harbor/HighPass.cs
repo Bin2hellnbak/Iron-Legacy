@@ -138,8 +138,9 @@ namespace Titanium.Harbor
             return Sign(i)*(.38f*d+.000149f*d*d*d);
         }
 
-        public HighPass()
+        public HighPass(Transform world)
         {
+            root.SetParent(world,false);
             root.position=Origin;
             stone.mainTexture=Resources.Load<Texture2D>("Harbor/aerial_rocks_04_diff_1k");
             stone.SetTexture("_Sand",Resources.Load<Texture2D>("Harbor/concrete_floor_02_diff_1k"));
@@ -243,8 +244,8 @@ namespace Titanium.Harbor
             Chamber();
             Physics.SyncTransforms();
             Scatter();
-            CaveOutpost.Build(stone);
-            HighlandPines.Build();
+            CaveOutpost.Build(stone,world);
+            HighlandPines.Build(world);
         }
 
         // Small, dry clumps in the broken ground beside the track. Sampling

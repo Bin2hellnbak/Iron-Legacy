@@ -4,6 +4,10 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- [TM-050 · Underwater detail](https://github.com/Bin2hellnbak/Iron-Legacy/issues/101) adds solid outcrops, smaller cobbles, moving kelp, seagrass and moving light across the seabed.
+- Fast water entry produces a splash and a wave. Low flight trails spray. Shallow scrapes leave marks and part damage until servicing at a completed gantry. Cut thrust at altitude to enter a dive. Airflow and camera motion follow speed even without armour.
+- Open-mask flight progressively blurs the world. The visor projects its survey across the connected terrain and keeps its timing when changing views. External audio transitions more gently.
+
 - [TM-048 · Connected world](https://github.com/Bin2hellnbak/Iron-Legacy/issues/98) starts Play deep in a lit cave. Follow desert tracks into snowy highlands or across the bridge into the City. Added regional labels, factory clearings, pines and revised water, roads, bridge and city detailing.
 - Use I to manage starter supplies and B to place the gantry. Rotate with Q / E, supply materials and use the pad with E. The warehouse is closed. Host and guest share construction. Jarvis push to talk moved to K. Camera switching stays on V and Y / Triangle.
 - Revised shoulder fitting, downhill recovery and visor transitions. Added surface swimming, armoured descent and walking on the seabed. Flight builds to 81 m/s, with a timed pressure wave. Revised jet loops, joint motors and outside audio behind the visor.

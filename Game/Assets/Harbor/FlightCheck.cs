@@ -23,6 +23,7 @@ namespace Titanium.Harbor
                 CheckTakeoff(player,hz,expect);
                 CheckPitch(player,hz,expect);
                 CheckRecovery(player,hz,expect);
+                CheckSkim(player,hz,expect);
                 // Ground contact from the last drop can change the launch
                 // impulse. Give the boost test clear air above the crane.
                 player.Respawn();
@@ -153,6 +154,43 @@ namespace Titanium.Harbor
                     expect(count>=3 && error<.001f,"jet perpendicular to baked pad "+port+" error "+error);
                 }
             }
+        }
+
+        static void CheckSkim(HarborWalk p,int hz,Action<bool,string> expect)
+        {
+            p.Restart(false);
+            if(!p.Rig.Outfit.Equipped)p.Rig.Outfit.Toggle();
+            float dt=1f/hz;
+            var slab=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            slab.transform.position=new Vector3(0,131.5f,0);
+            slab.transform.localScale=new Vector3(32,1,120);
+            Physics.SyncTransforms();
+            p.Body.enabled=false;
+            p.transform.position=new Vector3(0,132.05f,-33);
+            p.Body.enabled=true;
+            for(int i=0;i<10;i++)p.Simulate(Vector2.zero,false,false,dt);
+            p.ToggleFlight();
+            for(int i=0;i<hz;i++)p.Simulate(Vector2.up,true,false,dt);
+            bool skim=false;
+            for(int i=0;i<hz*.82f;i++)
+            {
+                p.Simulate(Vector2.up,true,false,dt,false,true);
+                skim|=p.Grazing;
+            }
+            Debug.Log($"SKIM {hz} graze {skim} flying {p.Flying} marks {p.Falls.Wear.Count}");
+            expect(skim && p.Flying && !p.Falls.Locked && p.Falls.Wear.Count>0 &&
+                p.Falls.Suit.Damaged,"shallow flight scrape "+hz);
+            for(int i=0;i<hz*2;i++)p.Simulate(Vector2.zero,false,false,dt,true);
+            p.ToggleFlight();
+            for(int i=0;i<hz/4;i++)p.Simulate(Vector2.zero,false,false,dt);
+            expect(!p.Flying && p.Falls.Dive>.82f && p.Rig.Vertical>0,"cut thrust into a rising dive "+hz);
+            expect(!HarborWalk.Skims(new Vector3(0,-30,4),Vector3.up) &&
+                SurfaceWake.Entry(28,12,true)>SurfaceWake.Entry(5,12,false) &&
+                SurfaceWake.Skim(.5f,45)>.8f && SurfaceWake.Skim(5,65)==0 &&
+                AirRush.Strength(0)==0 && AirRush.Strength(25)<AirRush.Strength(76),"entry and airflow curves");
+            p.Falls.Wear.Repair();
+            slab.SetActive(false);
+            UnityEngine.Object.Destroy(slab);
         }
 
         static void CheckRecovery(HarborWalk p,int hz,Action<bool,string> expect)

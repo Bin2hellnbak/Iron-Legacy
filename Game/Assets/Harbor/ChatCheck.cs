@@ -84,6 +84,11 @@ namespace Titanium.Harbor
             check(HelmetAudio.Outside==1,"first-person external speaker");
             HelmetAudio.Listen(true,true,1);
             check(HelmetAudio.Outside==0,"open visor hearing");
+            var exterior=new HelmetSpeaker(48000,external:true);
+            var quiet=new float[512];
+            for(int i=0;i<27;i++)exterior.Filter(quiet,1);
+            for(int i=0;i<27;i++)exterior.Filter(quiet,0);
+            check(exterior.Clear && System.Array.TrueForAll(quiet,x=>x==0),"silent camera changes add no signal");
             var filter=new HelmetSpeaker();
             filter.Filter(decoded,0);
             check(Mathf.Abs(decoded[9]-input[9])<.007f,"raised visor leaves voice natural");

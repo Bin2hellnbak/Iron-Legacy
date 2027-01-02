@@ -253,6 +253,12 @@ namespace Titanium.Harbor
             }
             if (!player.Paused)
             {
+                if(player.CanRepair)
+                {
+                    float mid=w*.5f-190,top=h-202;
+                    Fill(new(mid,top,380,46),ink);
+                    Type(new(mid+18,top,350,46),pad?"LB + X    Repair armour":"Shift + E    Repair armour",18,amber,true);
+                }
                 if(player.Gantry.WithinReach)
                 {
                     float mid=w*.5f-151;

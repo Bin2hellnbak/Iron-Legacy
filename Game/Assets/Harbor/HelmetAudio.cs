@@ -26,7 +26,7 @@ namespace Titanium.Harbor
         {
             int rate=AudioSettings.outputSampleRate;
             var filters=new HelmetSpeaker[8];
-            for(int i=0;i<filters.Length;i++) filters[i]=new HelmetSpeaker(rate);
+            for(int i=0;i<filters.Length;i++) filters[i]=new HelmetSpeaker(rate,external:true);
             channels=filters;
         }
         void OnAudioFilterRead(float[] data,int count)
@@ -36,6 +36,7 @@ namespace Titanium.Harbor
             if(filters==null || count<1 || count>filters.Length || (dry && amount==0))return;
             for(int c=0;c<count;c++)filters[c].Filter(data,amount,c,count);
             dry=amount==0 && filters[0].Clear;
+            if(dry) for(int c=0;c<filters.Length;c++)filters[c].Reset();
         }
     }
 }

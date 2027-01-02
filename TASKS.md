@@ -16,6 +16,7 @@
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-050 · Underwater detail](https://github.com/Bin2hellnbak/Iron-Legacy/issues/101) | Bin2hellnbak (Codex) | `feat/tm-050-seabed` · Retest the seabed, water hits, glancing flight, persistent repair, survey coverage, open-visor blur and camera sound in solo and co-op. |
 | [TM-048 · Connected world and first build](https://github.com/Bin2hellnbak/Iron-Legacy/issues/98) | Bin2hellnbak (Codex) | `feat/tm-048-desert-start` · Retest the cave exit, bridge, cargo, gantry, piloting, arm pose and underwater transitions with both players. |
 | [TM-047 · Arc menus and title music](https://github.com/Bin2hellnbak/Iron-Legacy/issues/96) | Bin2hellnbak (Codex) | `feat/tm-047-arc-menu` · Retest keyboard, gamepad, menu music level and transition into play. |
 | [TM-046 · Remember voice settings](https://github.com/Bin2hellnbak/Iron-Legacy/issues/94) | Bin2hellnbak (Codex) | `fix/tm-046-remember-mic` · Keep voice settings across restarts. Check the saved choices in solo and multiplayer. |

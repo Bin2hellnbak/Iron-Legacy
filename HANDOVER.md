@@ -2,12 +2,18 @@
 
 ## Start here
 
+[TM-050 · Underwater detail](https://github.com/Bin2hellnbak/Iron-Legacy/issues/101) · Bin2hellnbak. TidalGarden supplies fixed rock collision and vertex-animated planting. The garden follows the local pilot in a repeating 112 m field, shifting only outside the underwater sight range. Reproduce in the marina channel near the piers. Enter without flight, walk along the bottom, then power out. Test steep approaches at the edges of land as well as open water. Rocks and plants are scenery, with no harvest or inventory effects.
+
+- Water entries, low passes and each pilot's spray use SurfaceWake. FlightContact projects glances along the hit plane. PlateWear stores suit integrity and UV marks separately from workshop state. Shift + E or LB + X services the suit at an existing completed pad. Future projectile code can provide a triangle and barycentric coordinates to Impact. There is no weapon system in this pass.
+- Keep terrain and static scenery under the same world root for TerrainPulse. The survey runs while powered and only draws in first person. Camera changes must leave it on the same clock. Open-mask flight defocuses the world as speed increases. External audio now blends over a quarter second. Confirm the reported camera-switch sound with headphones. Automated silent checks cannot judge it.
+- Both clients need matching builds for the new wear fields. Retest repair and late join on independent machines. The local inspection shortcut remains excluded from release builds.
+
 [TM-048 · Connected sandbox](https://github.com/Bin2hellnbak/Iron-Legacy/issues/98) · Bin2hellnbak on `feat/tm-048-desert-start`. This supersedes previous starts, old warehouse instructions, free fitting keys and **B** for Jarvis. Use matching builds. The local solo inspection shortcut T is absent from shared players.
 
 - **World** — HighPass, CaveOutpost and HighlandPines create the continuous starting area. Keep tyre marks, an unobstructed city bridge and open industrial clearings. Compare daylight, night, close and moving flight views across all regions using the shared visual rules.
 - **Build** — B opens blueprints. I opens inventory. E interacts. K handles Jarvis push to talk. Workshop owns a single saved site, two starter bundles, drops and the grid. CrewState replicates the host site. Start on dry level land with enough access on the control side. Inspect the finished pad and gantry hologram from the same position. Gantry arms must stay parked when the projection is captured.
 - **Motion and sound** — Run the Windows city and trial checks, including the route, downhill recovery, swimming, suit ascent, arm lift, visor change and pressure break. Check close audio with a headset separately. Jarvis uses the clear path. Filter external sources individually. Verify guest and host using separate PCs before treating LAN observations as independent hardware results.
-- **Limits** — The first build loop has one gantry per world and fixed material bundles. The new shallow sea floor needs art and collision passes beyond the test channel. The rock entrance, distant lights, trees and raised sleeves need continued human review. The quality goal is not a certification.
+- **Limits** — The first build loop has one gantry per world and fixed material bundles. Check the detailed sea floor beyond the test channel for any conflicts with foundations. The rock entrance, distant lights, trees and raised sleeves need continued human review. The quality goal is not a certification.
 - **Next** — [Sandbox backlog](ROADMAP.md#sandbox-backlog) and [modular bases](https://github.com/Bin2hellnbak/Iron-Legacy/issues/99) record the director's latest decisions. No manual wiring. Keep the current gantry size.
 
 ## Earlier work

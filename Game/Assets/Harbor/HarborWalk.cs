@@ -44,6 +44,8 @@ namespace Titanium.Harbor
         public MainMenu Title { get; private set; }
         public bool Testing { get; private set; }
 
+        TidalGarden seabed;
+        AirRush rush;
         Vector3 velocity;
         internal DisplayOptions Display { get; private set; }
         internal SettingsMenu Settings { get; private set; }
@@ -86,7 +88,8 @@ namespace Titanium.Harbor
             View.farClipPlane = 1450;
             Quay=HarborMap.Create(out var clock);
             Clock=clock;
-            _=new HighPass();
+            seabed=new TidalGarden(Quay);
+            _=new HighPass(Quay);
             gameObject.layer = 2;
             Body = gameObject.AddComponent<CharacterController>();
             Body.height = 1.91f;
@@ -112,6 +115,7 @@ namespace Titanium.Harbor
             if (Testing) gameObject.AddComponent<HarborCheck>();
             else
             {
+                rush=new AirRush(transform);
                 sound = gameObject.AddComponent<HarborAudio>();
                 gameObject.AddComponent<LimbDrives>();
                 Updater = new UpdateNotice(message => Notice = message);
@@ -131,7 +135,8 @@ namespace Titanium.Harbor
             Gantry?.Cancel();
             thrusters?.Silence();
             Falls.Reset();
-            Sinking=Swimming=false;
+            Sinking=Swimming=Grazing=false;
+            scrapeTime=0;
             stroke=0;
             Body.enabled = false;
             MeasuredSpeed = 0;
@@ -163,7 +168,12 @@ namespace Titanium.Harbor
 
         void OnDestroy()
         {
+            Falls?.Wear.Release();
+            rush?.Release();
+            seabed?.Release();
             if(waterFilm) Destroy(waterFilm);
+            if(windFilm) Destroy(windFilm);
+            if(windMesh) Destroy(windMesh);
             if(waterMesh) Destroy(waterMesh);
             Workshop?.Release();
             Crew?.Dispose();
@@ -215,7 +225,7 @@ namespace Titanium.Harbor
             if (Delivery.Active) { Delivery.Cancel(); return; }
             if (Gantry.Active) { Gantry.Cancel(); return; }
             if (!Rig.Outfit.Equipped) { if(Gantry.WithinReach) Crew.Request(); return; }
-            if(flying) vertical=flightVelocity.y;
+            if(flying) {vertical=flightVelocity.y; Falls.CutThrust();}
             Rig.Outfit.Toggle();
             Rig.Surge.Reset();
             Rig.HideThrust();
@@ -317,6 +327,7 @@ namespace Titanium.Harbor
             else
             {
                 vertical = flightVelocity.y;
+                Falls.CutThrust();
                 arresting=false;
                 flightVelocity = Vector3.zero;
                 flightBank = 0;
@@ -331,6 +342,7 @@ namespace Titanium.Harbor
         void Update()
         {
             Crew.Tick();
+            Falls.Wear.Save();
             Rig.Outfit.FinishCapture();
             Rig.Visor.Advance(Time.deltaTime);
             if (!Testing && !focused) return;
@@ -359,6 +371,12 @@ namespace Titanium.Harbor
                 return;
             }
             var suit = Rig.Outfit;
+            if(CanRepair && ((kb?.eKey.wasPressedThisFrame==true && kb.leftShiftKey.isPressed) ||
+                (pad?.buttonWest.wasPressedThisFrame==true && pad.leftShoulder.isPressed)))
+            {
+                RepairSuit();
+                return;
+            }
             if ((kb?.eKey.wasPressedThisFrame==true && (Gantry.WithinReach || suit.Equipped || Fitting)) ||
                 pad?.buttonWest.wasPressedThisFrame == true)
                 ChangeOutfit();
@@ -486,6 +504,8 @@ namespace Titanium.Harbor
 
         public void Simulate(Vector2 input, bool fast, bool jump, float dt, bool thrust = false, bool descend = false)
         {
+            seabed.Follow(transform.position);
+            Grazing=false;
             if(Swimming || Sinking) { WaterMove(input,fast,jump,dt); return; }
             if (Falls.Locked)
             {
@@ -499,7 +519,7 @@ namespace Titanium.Harbor
                 Vector3 start=transform.position;
                 float descent=flightVelocity.y;
                 SimulateFlight(input, fast, thrust || (start.y<=Sea && !descend), descend, dt);
-                if(!Swimming && !Sinking) Falls.Track(start,descent,dt);
+                if(!Grazing && !Swimming && !Sinking) Falls.Track(start,descent,dt);
                 return;
             }
             bool landed = Body.isGrounded;
@@ -609,7 +629,13 @@ namespace Titanium.Harbor
             // Sweep in bounded increments even at the new speed ceiling.
             int slices=Mathf.Clamp(Mathf.CeilToInt(travel.magnitude*dt/.85f),1,12);
             CollisionFlags hit=CollisionFlags.None;
+            contactAxis=Vector3.zero;
+            approach=travel;
+            strongest=-.08f;
+            sampling=true;
             for(int n=0;n<slices;n++) hit|=Body.Move(travel*(dt/slices));
+            sampling=false;
+            bool scrape=Slide(travel,hit,dt);
             if ((hit & CollisionFlags.Sides) != 0)
             {
                 var actual = (transform.position - before)/dt;
@@ -617,7 +643,7 @@ namespace Titanium.Harbor
                 flightVelocity.z = actual.z;
             }
             if ((hit & CollisionFlags.Above) != 0) flightVelocity.y = Mathf.Min(0, flightVelocity.y);
-            if ((hit & CollisionFlags.Below) != 0)
+            if (!scrape && (hit & CollisionFlags.Below) != 0)
             {
                 arresting=false;
                 flightVelocity.y = Mathf.Max(0, flightVelocity.y);
@@ -637,9 +663,14 @@ namespace Titanium.Harbor
 
         void LateUpdate()
         {
+            float airspeed=flying?flightVelocity.magnitude:Body.isGrounded?0:
+                Mathf.Sqrt(velocity.sqrMagnitude+vertical*vertical);
+            rush?.Step(airspeed,Time.deltaTime,Paused || Title.Visible || Fitting || Swimming || Sinking || Falls.Locked);
             HelmetAudio.Listen(FirstPerson && !Title.Visible && !Paused,Rig.Outfit.Equipped,Rig.Visor.Travel);
             Crew.Present();
             if(!Testing) SyncCursor();
+            WindLens(flying && Rig.Outfit.Equipped && !Paused && !Title.Visible && !Fitting
+                ? Exposure(airspeed,Rig.Visor.Travel) : 0);
             if (Title.Visible) { Title.Frame(); return; }
             if (Delivery.Active) { Delivery.Frame(); return; }
             if (Gantry.OnPad) { Gantry.Frame(); return; }
@@ -673,9 +704,11 @@ namespace Titanium.Harbor
             }
             if(Swimming) focus.y=Mathf.Max(Sea+.18f,focus.y);
             if (flying && !Paused) rot *= Quaternion.Euler(surge.Rumble*(FirstPerson ? .28f : 1));
+            if(rush!=null && !Paused) rot*=Quaternion.Euler(rush.Shake*(FirstPerson?.49f:1));
             var kick=Falls.Rumble;
             if (kick.sqrMagnitude>0) rot*=Quaternion.Euler(kick*(FirstPerson ? .68f : 1));
             View.transform.SetPositionAndRotation(focus, rot);
+            seabed.Follow(transform.position);
             Clock.WaterView(focus.y);
             WaterLens(focus.y);
             Clock.Illuminate(Rig);

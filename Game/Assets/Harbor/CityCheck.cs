@@ -85,6 +85,10 @@ namespace Titanium.Harbor
                 player.Rig.Outfit.Toggle();
                 for(int n=0;n<4*hz;n++) player.Simulate(Vector2.zero,false,false,1f/hz);
                 var bottom=player.transform.position;
+                Physics.SyncTransforms();
+                var bedHits=Physics.OverlapSphere(bottom,16,1,QueryTriggerInteraction.Ignore);
+                expect(System.Array.Exists(bedHits,h=>h is MeshCollider mc && mc.sharedMesh &&
+                    mc.sharedMesh.name=="Reef contact"),"solid formations beside water lane "+hz);
                 expect(player.Sinking && player.Body.isGrounded && !player.Swimming &&
                     !player.Falls.Locked && Mathf.Abs(bottom.y+12.25f)<.16f,"armoured seabed "+hz);
                 for(int n=0;n<2*hz;n++) player.Simulate(Vector2.up,true,true,1f/hz);
