@@ -84,7 +84,7 @@ namespace Titanium.Harbor
             key.color = moon ? new Color(.5f,.69f,1) :
                 Color.Lerp(new Color(1,.87f,.72f),new Color(1,.45f,.17f),dusk);
             key.intensity = (moon ? .36f : 2.45f)*Smooth(0,.42f,Mathf.Abs(sun.y));
-            RenderSettings.fogColor = Sky(new Color(.76f,.835f,.88f),new Color(.09f,.14f,.235f),new Color(1,.43f,.22f));
+            RenderSettings.fogColor = air = Sky(new Color(.76f,.835f,.88f),new Color(.09f,.14f,.235f),new Color(1,.43f,.22f));
             RenderSettings.ambientSkyColor = Sky(new Color(.69f,.79f,.94f),new Color(.13f,.21f,.37f),new Color(.55f,.38f,.53f));
             RenderSettings.ambientEquatorColor = Sky(new Color(.54f,.61f,.67f),new Color(.062f,.092f,.16f),new Color(.54f,.27f,.18f));
             RenderSettings.ambientGroundColor = Color.Lerp(new Color(.046f,.055f,.082f),new Color(.39f,.365f,.34f),day);
@@ -106,6 +106,14 @@ namespace Titanium.Harbor
 
             Color Sky(Color noon, Color midnight, Color horizon) =>
                 Color.Lerp(Color.Lerp(midnight,noon,day),horizon,dusk*.75f);
+        }
+
+        Color air;
+        public void WaterView(float height)
+        {
+            float blend=Mathf.SmoothStep(0,1,Mathf.InverseLerp(HarborWalk.Sea+.05f,HarborWalk.Sea-.48f,height));
+            RenderSettings.fogDensity=Mathf.Lerp(.00265f,.086f,blend);
+            RenderSettings.fogColor=Color.Lerp(air,new Color(.055f,.326f,.386f)*(1-.75f*Night),blend);
         }
 
         public void Illuminate(WalkerRig rig)

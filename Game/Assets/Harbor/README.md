@@ -1,6 +1,6 @@
-# The City
+# Iron Legacy world
 
-This is a temporary movement test. The director requested a realistic 3D map, a choice of first or third person, and gamepad support on Windows. The creative brief remains with [TM-002](https://github.com/Bin2hellnbak/Iron-Legacy/issues/3).
+Play begins in HighPass at the rear of The Cave. Follow the road to The City or The Highlands. Workshop manages the portable gantry, shared supplies and holographic preview. The waterfront notes below describe the older district. Current decisions and controls are in [Game design](../../../GAME_DESIGN.md) and [Playtesting](../../../PLAYTESTING.md).
 
 ## Waterfront loop
 

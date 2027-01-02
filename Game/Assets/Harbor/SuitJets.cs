@@ -88,7 +88,7 @@ namespace Titanium.Harbor
         {
             renderer.enabled = true;
             var viewer = root.InverseTransformPoint(camera.position);
-            float strength = weight * (.65f + .35f*load + .38f*surge.Pulse + .1f*surge.Flow);
+            float strength = weight * (.27f + .14f*load + .75f*surge.Power + .36f*surge.Pulse);
             for (int i=0;i<Count;i++)
             {
                 bool boot = i < 2;
@@ -102,9 +102,9 @@ namespace Titanium.Harbor
                 // differential to arrest it as the shoulders settle.
                 float trim = Mathf.Clamp(-s * correction,-1,1);
                 float pulse = 1 + (boot ? .11f : .19f)*trim + .035f*Mathf.Sin(time*31+i*2.7f) + .021f*Mathf.Sin(time*53+i);
-                float length = (.7f + .55f*load + .27f*speed) * (boot ? 1 : .61f) * weight * pulse;
+                float length = (.33f + .29f*load + .21f*speed + .88f*surge.Power) * (boot ? 1 : .61f) * weight * pulse;
                 length *= 1 + .36f*surge.Flow + .52f*(boot ? surge.Kick : surge.Push);
-                float radius = (boot ? .075f : .046f) * (.88f+.12f*load+.25f*surge.Pulse) * Mathf.Sqrt(weight);
+                float radius = (boot ? .075f : .046f) * (.68f+.10f*load+.31f*surge.Power+.19f*surge.Pulse) * Mathf.Sqrt(weight);
                 Vector3 eye = Quaternion.Inverse(frame) * (camera.position - nozzle);
                 var view = new Vector4(eye.x/radius, eye.y/radius, eye.z/length, i);
                 var light = nozzle + axis * (.052f * weight);

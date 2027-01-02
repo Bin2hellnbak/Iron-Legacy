@@ -42,6 +42,7 @@ namespace Titanium.Harbor
             material=new Material(Resources.Load<Shader>("Harbor/ImpactDust"));
             renderer.sharedMaterial=material;
             hit=node.AddComponent<AudioSource>();
+            HelmetAudio.Route(hit);
             hit.playOnAwake=false;
             hit.spatialBlend=GetComponent<HarborWalk>() ? .89f : 1;
             hit.minDistance=4.8f;

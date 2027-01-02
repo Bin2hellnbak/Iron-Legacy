@@ -171,9 +171,9 @@ namespace Titanium.Harbor
             for(int s=-1;s<=1;s+=2)
             {
                 y.Box(iron,x+s*(w/2-.11f),h+.23f,z,.28f,.46f,d);
-                y.Box(iron,x,h+.23f,z+s*(d/2-.11f),w,.46f,.28f);
+                y.Box(iron,x,h+.23f,z+s*(d/2-.11f),w-.5f,.46f,.28f);
                 y.Box(zinc,x+s*(w/2-.11f),h+.49f,z,.33f,.065f,d+.1f);
-                y.Box(zinc,x,h+.49f,z+s*(d/2-.11f),w+.1f,.065f,.33f);
+                y.Box(zinc,x,h+.49f,z+s*(d/2-.11f),w-.55f,.065f,.33f);
                 y.Box(shutter,x+s*1.64f,h+1.6f,z-3.05f,2.25f,1.72f,.14f);
                 for(int j=0;j<8;j++)y.Box(iron,x+s*1.64f,h+.79f+j*.21f,z-3.18f,2.18f,.081f,.21f);
                 float u=x+s*4.42f;
@@ -187,11 +187,13 @@ namespace Titanium.Harbor
 
         void LandingPad(float x,float z,float h)
         {
-            y.Box(road,x,h+.12f,z,23,.24f,23,true,0,Surface.Steel);
+            // Cap the tower completely, covering the flush glass and fascia
+            // tops. Paint the marking with a single strip without overlapping joints.
+            y.Box(road,x,h+.12f,z,25.98f,.24f,25.98f,true,0,Surface.Steel);
             for(int s=-1;s<=1;s+=2)
             {
                 y.Box(zinc,x+s*11.64f,h+.12f,z,.22f,.23f,23.52f);
-                y.Box(zinc,x,h+.12f,z+s*11.64f,23.5f,.23f,.22f);
+                y.Box(zinc,x,h+.12f,z+s*11.64f,23.06f,.23f,.22f);
                 for(int j=-5;j<=5;j++)
                 {
                     y.Box(iron,x+s*11.92f,h+.15f,z+2*j,.33f,.28f,1.95f);
@@ -200,10 +202,16 @@ namespace Titanium.Harbor
                     y.Box(zinc,x+2*j,h+.30f,z+s*11.92f,.091f,.03f,.22f);
                 }
             }
+            Vector3 On(float r,int k) => new(x+r*Sin(k*PI/32),h+.264f,z+r*Cos(k*PI/32));
+            var ring=new Vector3[128];
+            var indices=new int[384];
             for(int i=0;i<64;i++)
             {
-                Vector3 On(float r,int k) => new(x+r*Sin(k*PI/32),h+.255f,z+r*Cos(k*PI/32));
-                y.Beam(paint,On(8,i),On(8,i+1),.14f);
+                int v=i*2,b=i*6,next=(v+2)%128;
+                ring[v]=On(7.9f,i);
+                ring[v+1]=On(8.1f,i);
+                indices[b]=v;indices[b+1]=v+1;indices[b+2]=next;
+                indices[b+3]=next;indices[b+4]=v+1;indices[b+5]=next+1;
                 if(i%2==0) y.Beam(trim,On(9.7f,i),On(9.7f,i+1),.07f);
                 if(i%4==0){var p=On(10.63f,i);y.Box(iron,p.x,h+.28f,p.z,.49f,.094f,.49f);y.Box(lamp,p.x,h+.34f,p.z,.23f,.06f,.23f);}
             }
@@ -213,7 +221,10 @@ namespace Titanium.Harbor
                 y.Box(lamp,x+12.83f*s,h-.88f,z,.18f,.42f,21);
                 y.Box(lamp,x,h-.88f,z+12.83f*s,21,.42f,.18f);
             }
-            y.Box(trim,x,h+.26f,z,4,.03f,1.23f);
+            var marking=new Mesh {name="Landing circle",vertices=ring,triangles=indices};
+            marking.RecalculateNormals();
+            y.Batch(marking,paint);
+            y.Box(trim,x,h+.26f,z,2.7f,.03f,1.23f);
         }
     }
 }

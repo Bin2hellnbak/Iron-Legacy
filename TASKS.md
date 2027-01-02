@@ -4,7 +4,7 @@
 
 ## Available
 
-No unassigned milestones. Search Issues for available bugs.
+[TM-049 · Modular foundations and base power](https://github.com/Bin2hellnbak/Iron-Legacy/issues/99) is future work. See [the sandbox queue](ROADMAP.md#sandbox-backlog) for other follow-ups. Claim an issue and list affected files before editing.
 
 ## Assigned
 
@@ -16,6 +16,7 @@ No unassigned milestones. Search Issues for available bugs.
 
 | Task | Owner | Current state and next check |
 | --- | --- | --- |
+| [TM-048 · Connected world and first build](https://github.com/Bin2hellnbak/Iron-Legacy/issues/98) | Bin2hellnbak (Codex) | `feat/tm-048-desert-start` · Retest the cave exit, bridge, cargo, gantry, piloting, arm pose and underwater transitions with both players. |
 | [TM-047 · Arc menus and title music](https://github.com/Bin2hellnbak/Iron-Legacy/issues/96) | Bin2hellnbak (Codex) | `feat/tm-047-arc-menu` · Retest keyboard, gamepad, menu music level and transition into play. |
 | [TM-046 · Remember voice settings](https://github.com/Bin2hellnbak/Iron-Legacy/issues/94) | Bin2hellnbak (Codex) | `fix/tm-046-remember-mic` · Keep voice settings across restarts. Check the saved choices in solo and multiplayer. |
 | [TM-045 · Local speech and Hear myself](https://github.com/Bin2hellnbak/Iron-Legacy/issues/92) | Bin2hellnbak (Codex) | `fix/tm-045-local-mic` · Retest local mouth motion and optional playback with a headset, solo and with a friend. |

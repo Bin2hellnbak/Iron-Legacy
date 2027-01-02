@@ -33,6 +33,11 @@ namespace Titanium.Harbor
             p+=thumb*new Vector3(-.011f,.003f,.008f);
             Bend(ref p,ref basis,wrist,11*palm);
             Bend(ref p,ref basis,new(.21f,1.47f,0),(side>0?5.75f:6.67f)*Ease(.21f,.41f,x));
+            // Blend the sleeve centre line towards the line between
+            // shoulder and cuff. Preserve the ends for the glove fixtures.
+            float elbow=Ease(.244f,.474f,p.x)*(1-Ease(.474f,.735f,p.x));
+            p.z+=.044f*elbow;
+            p.y-=.008f*elbow;
             p.x*=side;
             basis.y*=side;
             basis.z*=side;
@@ -107,6 +112,11 @@ namespace Titanium.Harbor
             Bend(ref p,ref basis,new(.829f+dx,1.435f+dy,0),43*fingers);
             Bend(ref p,ref basis,new(.781f+dx,1.415f+dy,0),(side>0?25:44)*thumb*amount);
             p+=thumb*amount*new Vector3(side>0?.004f:.014f,side>0?.007f:-.01f,-.012f);
+            // Blend the sleeve centre line towards the line between
+            // shoulder and cuff. Preserve the ends for the glove fixtures.
+            float elbow=Ease(.244f,.474f,p.x)*(1-Ease(.474f,.735f,p.x));
+            p.z+=.044f*elbow;
+            p.y-=.008f*elbow;
             p.x*=side;
             basis.z*=side;
             return p;

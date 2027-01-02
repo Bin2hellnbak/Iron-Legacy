@@ -40,6 +40,7 @@ namespace Titanium.Harbor
                 motor.clip=Resources.Load<AudioClip>("Harbor/VisorOpen");
                 catchSound=Resources.Load<AudioClip>("Harbor/VisorClose");
                 if(!remote) return;
+                HelmetAudio.Route(motor);
                 motor.spatialBlend=1;
                 motor.rolloffMode=AudioRolloffMode.Linear;
                 motor.minDistance=3;
@@ -76,7 +77,7 @@ namespace Titanium.Harbor
 
         public void Begin()
         {
-            if(Active || player.Gantry.Active || player.Rig.Outfit.Equipped ||
+            if(!player.Workshop.OwnsSuit || Active || player.Gantry.Active || player.Rig.Outfit.Equipped ||
                 !player.Body.isGrounded || player.Falls.Locked) return;
             player.Gantry.Cancel();
             player.BeginApproach();

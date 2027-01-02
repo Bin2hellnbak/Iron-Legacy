@@ -21,6 +21,7 @@ namespace Titanium.Harbor
             for(int i=0;i<voices.Length;i++)
             {
                 var source = voices[i] = new GameObject("Shoe contact " + i).AddComponent<AudioSource>();
+                HelmetAudio.Route(source);
                 source.playOnAwake = false;
                 source.spatialBlend = 1;
                 source.dopplerLevel = 0;
@@ -36,7 +37,9 @@ namespace Titanium.Harbor
             // A peer needs independent contact cooldowns and a visor motor,
             // but the shoreline ambience belongs to the listener.
             if(remote) return;
-            AudioSource surf=gameObject.AddComponent<AudioSource>();
+            var surf=new GameObject("Outside wind").AddComponent<AudioSource>();
+            surf.transform.SetParent(transform,false);
+            HelmetAudio.Route(surf);
             surf.clip=Wind(9);
             surf.volume=.17f;
             surf.loop=true;
@@ -84,6 +87,7 @@ namespace Titanium.Harbor
                 motor=new GameObject("Visor drive").AddComponent<AudioSource>();
                 motor.transform.SetParent(visor.Head,false);
                 motor.transform.localPosition=new Vector3(0,.106f,.053f);
+                if(remote) HelmetAudio.Route(motor);
                 motor.playOnAwake=false;
                 motor.spatialBlend=remote?1:.8f;
                 motor.dopplerLevel=0;

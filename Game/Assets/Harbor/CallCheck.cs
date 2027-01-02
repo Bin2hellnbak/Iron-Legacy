@@ -18,14 +18,9 @@ namespace Titanium.Harbor
             var air=p.Delivery;
             p.Respawn();
             yield return null; yield return null;
-            KeyEvent(Key.Q);
-            yield return null; yield return null;
-            expect(p.Choosing && p.Paused && p.CanWalk,"Q offers both fittings");
-            KeyEvent(Key.Digit1);
-            yield return null; yield return null;
-            expect(!p.Paused && p.Gantry.Active && !air.Active,"walk option");
             KeyEvent(Key.T);
             yield return null; yield return null;
+            expect(!p.Gantry.Active && !p.Choosing,"T stays unbound even with a built gantry");
             KeyEvent();
             p.Respawn();
             p.Body.enabled=false;
@@ -37,7 +32,7 @@ namespace Titanium.Harbor
             var original=p.Rig.Skin.sharedMesh;
             KeyEvent(Key.Q);
             yield return null; yield return null;
-            expect(p.Choosing && !p.CanWalk && p.Method==1,"rooftop offers delivery");
+            expect(p.Choosing && p.Paused,"rooftop offers delivery");
             KeyEvent(Key.Digit2);
             yield return null; yield return null;
             KeyEvent();

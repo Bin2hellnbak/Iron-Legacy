@@ -41,6 +41,7 @@ namespace Titanium.Harbor
         {
             fallback=Exertion();
             mouth=new GameObject("Landing reaction").AddComponent<AudioSource>();
+            if(!GetComponent<HarborWalk>()) HelmetAudio.Route(mouth);
             mouth.transform.SetParent(head,false);
             mouth.transform.localPosition=new Vector3(0,.01f,.092f);
             mouth.playOnAwake=false;

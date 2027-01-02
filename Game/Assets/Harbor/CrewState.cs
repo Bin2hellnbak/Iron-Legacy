@@ -1,4 +1,5 @@
 using Unity.Netcode;
+using UnityEngine;
 
 namespace Titanium.Harbor
 {
@@ -8,7 +9,26 @@ namespace Titanium.Harbor
     {
         internal const ulong Free = ulong.MaxValue;
         internal readonly NetworkVariable<ulong> Owner = new(Free);
+        internal struct SitePlan : INetworkSerializeByMemcpy, System.IEquatable<SitePlan>
+        {
+            public Vector4 State;
+            public float Angle;
+            public Vector4 Steel, Circuits;
+            public bool Equals(SitePlan other)=>State.Equals(other.State) && Angle.Equals(other.Angle) &&
+                Steel.Equals(other.Steel) && Circuits.Equals(other.Circuits);
+        }
+        internal readonly NetworkVariable<SitePlan> Site=new();
         CrewSession session;
+
+        internal void Build(int stage,Vector3 point,float yaw)
+        {
+            if(IsServer) session.BuildAt(NetworkManager.ServerClientId,stage,point,yaw);
+            else BuildRpc(stage,point,yaw);
+        }
+
+        [Rpc(SendTo.Server, Delivery=RpcDelivery.Reliable)]
+        void BuildRpc(int stage,Vector3 point,float yaw,RpcParams rpc=default) =>
+            session.BuildAt(rpc.Receive.SenderClientId,stage,point,yaw);
 
         public override void OnNetworkSpawn()
         {

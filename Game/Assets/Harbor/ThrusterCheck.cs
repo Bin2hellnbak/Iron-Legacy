@@ -20,19 +20,29 @@ namespace Titanium.Harbor
             {
                 var joint = player.Rig.Bones[joints[i]];
                 var emitter = joint.Find("Ember " + joint.name);
-                var voices = emitter.GetComponents<AudioSource>();
+                var voices = emitter.GetComponentsInChildren<AudioSource>();
                 expect(voices.Length==2,"one loop and one valve per jet "+i);
                 foreach (var source in voices)
                 {
+                    expect(source.GetComponents<AudioSource>().Length==1 && source.GetComponent<HelmetAudio>() &&
+                        (source.transform.position-emitter.position).sqrMagnitude<.00001f,"isolated jet filter "+i);
                     expect(source.spatialBlend==1 && source.dopplerLevel==0 && source.clip &&
                         source.clip.channels==1,"spatial mono jet "+i);
                     if (source.loop) burners[i]=source;
                     else valves[i]=source;
                 }
-                expect(burners[i].clip.name=="EmberBurn" && valves[i].clip.name=="EmberIgnite",
+                expect(burners[i].clip.name=="EmberBurn sustained" && valves[i].clip.name=="EmberIgnite",
                     "Ember launch "+i);
             }
 
+            var burn=burners[0].clip;
+            var samples=new float[burn.samples];
+            expect(burn.length>15 && burn.GetData(samples,0),"long decoded jet loop");
+            float energy=0;
+            for(int i=0;i<2400;i++) energy+=samples[i]*samples[i]+samples[^(i+1)]*samples[^(i+1)];
+            expect(Mathf.Abs(samples[0]-samples[^1])<.03f && energy>1,"continuous pressure through loop boundary");
+            var shock=player.Rig.Bones[2].GetComponent<AudioSource>();
+            expect(shock && shock.clip && shock.clip.name=="Pressure break" && shock.spatialBlend==1,"pressure boom at chest");
             float climb = burners[0].volume;
             Fly(135,false,false);
             var hover = System.Array.ConvertAll(burners, source => source.volume);

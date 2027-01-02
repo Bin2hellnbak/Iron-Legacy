@@ -71,6 +71,31 @@ namespace Titanium.Harbor
                 expect(alternating && count>=19 && count<=24,"alternating footfalls "+armour);
                 return count;
             }
+            foreach(int hz in new[]{30,60,120})
+            {
+                if(player.Rig.Outfit.Equipped) player.Rig.Outfit.Toggle();
+                Place(new Vector3(126,3,-53));
+                for(int n=0;n<2*hz;n++) player.Simulate(Vector2.zero,false,false,1f/hz);
+                var entry=player.transform.position;
+                for(int n=0;n<2*hz;n++) player.Simulate(Vector2.up,true,false,1f/hz);
+                Debug.Log($"SWIM {hz} entry {entry} end {player.transform.position} swimming {player.Swimming}");
+                expect(player.Swimming && !player.Falls.Locked && Mathf.Abs(entry.x-126)<.1f &&
+                    Mathf.Abs(entry.z+53)<.1f && Mathf.Abs(entry.y+3.335f)<.13f &&
+                    player.transform.position.z>entry.z+5,"swim without teleport "+hz);
+                player.Rig.Outfit.Toggle();
+                for(int n=0;n<4*hz;n++) player.Simulate(Vector2.zero,false,false,1f/hz);
+                var bottom=player.transform.position;
+                expect(player.Sinking && player.Body.isGrounded && !player.Swimming &&
+                    !player.Falls.Locked && Mathf.Abs(bottom.y+12.25f)<.16f,"armoured seabed "+hz);
+                for(int n=0;n<2*hz;n++) player.Simulate(Vector2.up,true,true,1f/hz);
+                var steps=player.transform.position-bottom;
+                Debug.Log($"SEABED {hz} floor {bottom} walking {steps}");
+                expect(steps.z>2 && steps.z<3.2f && Mathf.Abs(steps.y)<.1f,"weighted seabed walk "+hz);
+                player.ToggleFlight();
+                for(int n=0;n<2*hz;n++) player.Simulate(Vector2.zero,false,false,1f/hz);
+                expect(player.Flying && player.transform.position.y>HarborWalk.Sea,"powered ascent "+hz);
+                player.Respawn();
+            }
             int street=Cadence(false), suit=Cadence(true);
             expect(street>suit,"heavier MK3 cadence");
             Debug.Log($"CITY 3 crossings, street loop, 3 piers, 12 boats, 4 roofs. Steps in ten seconds {street} / {suit}");

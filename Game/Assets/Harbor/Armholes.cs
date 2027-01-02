@@ -41,7 +41,7 @@ namespace Titanium.Harbor
             int count = armour ? firstHead : indices.Length;
             for (int i=0; i<p.Length; i++)
             {
-                if (p[i].y < m.start-.035f || p[i].y > 1.56f || Abs(p[i].x)<.088f) continue;
+                if (p[i].y < m.start-.035f || p[i].y > (armour?1.56f:1.596f) || Abs(p[i].x)<.088f) continue;
                 bool arm = m.Distance(p[i]) > 0;
                 m.bones[i] = m.Skin(p[i],arm,w[i]);
                 m.normals[i] = m.Round(p[i],arm,n[i]);
@@ -77,12 +77,23 @@ namespace Titanium.Harbor
             float reach=Lerp(arm?1:0,lateral,Fade(fold,join,y));
             float crown=Fade(1.49f,1.617f,y);
             float lift=4*lateral*(1-lateral)*(metal?.15f:.27f)*Fade(1.355f,1.478f,y)+.5f*reach*crown;
+            if(!metal)
+            {
+                // Let the clavicle carry the jacket crown instead of folding
+                // it inward around the upper arm pivot. Transfer the sleeve
+                // below the seam as one piece, retaining the biceps volume.
+                float cap=Fade(1.454f,1.565f,y)*Fade(.135f,.217f,Abs(p.x));
+                lift=Lerp(lift,.94f,cap);
+                float cuff=Fade(.169f,.22f,Abs(p.x))*(1-Fade(1.36f,1.46f,y));
+                reach=Lerp(reach,1,cuff);
+                lift*=1-cuff*.92f;
+            }
             float sleeve=reach*(1-.78f*crown)*(1-lift);
             float trunk=1-lift-sleeve;
             float elbow=1-Fade(metal?1.17f:1.184f,metal?1.293f:1.303f,y);
             float waist=1-Fade(metal?1.14f:1.18f,fold,y);
             float t=source.weight0==0 ? 1 : Fade(start-.035f,start-.012f,y)*
-                (1-Fade(1.50f,1.56f,y))*Fade(.088f,.13f,Abs(p.x));
+                (1-Fade(metal?1.50f:1.545f,metal?1.56f:1.596f,y))*Fade(.088f,.13f,Abs(p.x));
 
             // Merge repeated influences at the falloff and keep the four
             // largest in descending order, as required by Unity skinning.

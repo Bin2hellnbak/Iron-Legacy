@@ -78,6 +78,43 @@ namespace Titanium.Harbor
             return Mathf.Abs(remaining-(100-(height-4)*8))<=2 && player.Health.Value==remaining;
         }
 
+        internal static bool Downhill(HarborWalk player)
+        {
+            if(player.Rig.Outfit.Equipped) player.Rig.Outfit.Toggle();
+            var bank=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            bank.name="Recovery slope fixture";
+            bank.transform.SetPositionAndRotation(new Vector3(12,94,12),Quaternion.Euler(27,0,0));
+            bank.transform.localScale=new Vector3(8,.4f,12);
+            Physics.SyncTransforms();
+            player.Respawn();
+            player.Body.enabled=false;
+            player.transform.position=new Vector3(12,102,12);
+            player.Body.enabled=true;
+            Vector3 impact=default, low=default;
+            bool struck=false, downhill=true;
+            for(int k=0;k<540;k++)
+            {
+                player.Simulate(k<70 ? Vector2.up : Vector2.zero,false,false,1f/60);
+                Vector3 at=player.transform.position;
+                if(player.Falls.Locked)
+                {
+                    if(!struck) impact=low=at;
+                    struck=true;
+                    if(at.z>low.z) low=at;
+                    downhill &= at.z>=low.z-.16f;
+                }
+                else if(struck) break;
+            }
+            var end=player.transform.position;
+            bank.SetActive(false);
+            UnityEngine.Object.Destroy(bank);
+            Debug.Log("SLOPE "+impact+" to "+end+" locked "+player.Falls.Locked);
+            bool ok=struck && downhill && !player.Falls.Locked && end.z>=low.z-.16f &&
+                end.z>impact.z+.12f && end.y<impact.y-.06f;
+            player.Respawn();
+            return ok;
+        }
+
         internal static bool Gauge()
         {
             if(HealthHeart.Distance(new Vector2(128,40))<=0 ||
@@ -135,14 +172,16 @@ namespace Titanium.Harbor
         {
             if(ImpactVoice.Choose(0,-1,0)!=-1 || ImpactVoice.Choose(1,0,0)!=0) return false;
             var breath=ImpactVoice.Exertion();
-            bool sound=breath.length>.3f && LimbDrives.Pitch(40)<LimbDrives.Pitch(380);
+            bool sound=breath.length>.3f && LimbDrives.Pitch(40)<LimbDrives.Pitch(380) &&
+                LimbDrives.Pitch(690)<.90f && LimbDrives.Pitch(0)>.55f &&
+                Mathf.Abs(20*Mathf.Log10(LimbDrives.Trim)+7)<.1f;
             Object.Destroy(breath);
             for(int i=0;i<3;i++)
             {
                 var rotor=LimbDrives.Rotor(i);
                 var hit=BodyImpact.Bake(i);
                 var data=new float[rotor.samples];
-                sound &= rotor.channels==1 && rotor.GetData(data,0) && hit.length>.35f;
+                sound &= rotor.name=="VisorOpen sustained" && rotor.channels==1 && rotor.GetData(data,0) && hit.length>.35f;
                 // Include the wrap point. Limit discontinuities and harsh treble.
                 float peak=0,diff=0;
                 for(int j=0;j<data.Length;j++)
@@ -150,6 +189,7 @@ namespace Titanium.Harbor
                     peak=Mathf.Max(peak,Mathf.Abs(data[j]));
                     diff=Mathf.Max(diff,Mathf.Abs(data[j]-data[(j+1)%data.Length]));
                 }
+                Debug.Log($"Motor {i} peak {peak:F3} largest step {diff:F3}");
                 sound &= peak>.2f && peak<1 && diff<.08f;
                 Object.Destroy(rotor);
                 Object.Destroy(hit);

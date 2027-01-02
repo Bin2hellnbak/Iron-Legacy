@@ -7,8 +7,12 @@ namespace Titanium.Harbor
     {
         void Crossing(float start,float end,float line,bool north,int style)
         {
-            y.Section(style==0?"Meridian Gate":style==1?"Tideway arches":"Channel bridge");
+            y.Section(style==0?"Meridian Gate":style==1?"Tideway arches":style==3?"High Pass bridge":"Channel bridge");
             float length=end-start,mid=(start+end)/2;
+            var brushed=y.Tiled("A6B7C0",2.2f,"Slab",.44f,.51f);
+            var pier=y.Tiled("CBC4B8",2.8f,"Slab",.21f);
+            var plate=y.Tiled("405060",1.65f,"Slab",.42f,.55f);
+            var footway=y.Tiled("CECCBE",2.2f,"Slab",.21f);
             Vector3 P(float u,float h,float v)=>north ? new(line+u,h,v) : new(v,h,line+u);
             void Box(Material m,float u,float h,float v,float w,float height,float d,bool solid=false)
             {
@@ -21,7 +25,18 @@ namespace Titanium.Harbor
                 y.Block((a+b)*.5f,new(width,(b-a).magnitude,width),
                     Quaternion.FromToRotation(Vector3.up,b-a),Surface.Steel);
             }
-            Box(iron,0,-.52f,mid,14,.91f,length);
+            if(style==3)
+            {
+                Box(pier,0,-2.13f,start+.26f,15.35f,3.86f,.52f,true);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Box(pier,side*7.3f,-2.14f,start-5.44f,.68f,5.18f,10.88f,true);
+                    Box(plate,side*7.3f,.49f,start-5.44f,.79f,.086f,10.95f);
+                    for(int i=0;i<5;i++)
+                        Box(pier,side*7.75f,-1.82f,start-.39f-2.47f*i,.49f,3.69f,.7f);
+                }
+            }
+            Box(plate,0,-.52f,mid,14,.91f,length);
             Box(road,0,-.056f,mid,10,.112f,length);
             y.Block(P(0,-.5f,mid),new(north?14:length,1,north?length:14),Quaternion.identity,Surface.Steel);
             int stripes=RoundToInt(length/4);
@@ -30,7 +45,7 @@ namespace Titanium.Harbor
             for(int side=-1;side<=1;side+=2)
             {
                 float u=6.82f*side;
-                Box(stone,6*side,-.051f,mid,2,.102f,length);
+                Box(footway,6*side,-.051f,mid,2,.102f,length);
                 Box(trim,4.72f*side,.009f,mid,.12f,.015f,length);
                 Box(zinc,side*5.05f,.033f,mid,.16f,.079f,length);
                 Box(rubber,side*5.24f,.009f,mid,.11f,.018f,length);
@@ -53,7 +68,7 @@ namespace Titanium.Harbor
                     }
                 }
                 Box(iron,u,.18f,mid,.29f,.36f,length);
-                Box(iron,u,1.03f,mid,.15f,.13f,length);
+                y.Beam(brushed,P(u,1.035f,start),P(u,1.035f,end),.153f,true);
                 Box(zinc,u,1.11f,mid,.102f,.038f,length);
                 Box(copper,u,-.42f,mid,.42f,.17f,length);
                 y.Block(P(u,.55f,mid),new(north?.32f:length,1.1f,north?length:.32f),Quaternion.identity,Surface.Steel);
@@ -68,7 +83,7 @@ namespace Titanium.Harbor
                     }
                     Box(lamp,u*.62f,31.65f,mid,.84f,.26f,.86f);
                     Box(fender,u,-1.36f,mid,2.52f,.56f,3.43f);
-                    Box(stone,u,-1.6f,mid,2.3f,3.4f,3.2f,true);
+                    Box(stone,u,-6.2f,mid,2.3f,12.6f,3.2f,true);
                     for(int s=-1;s<=1;s+=2)
                     for(int j=0;j<6;j++)
                     {
@@ -76,30 +91,47 @@ namespace Titanium.Harbor
                         y.Beam(trim,P(u*(1-.38f*(h+2)/33),h,mid),P(u,.55f,mid+s*(24-j*3.55f)),.094f,true);
                     }
                 }
-                else if(style==1)
+                else if(style==1 || style==3)
                 {
                     // Two continuous bowstrings with vertical hangers.
                     for(int span=0;span<2;span++)
                     {
                         float z=start+span*length/2;
-                        Vector3 Arch(int j)=>P(u,1+14*Sin(j*PI/18),z+j*length/36);
-                        for(int j=0;j<18;j++)
+                        Vector3 Arch(int j)=>P(u,1+14*Sin(j*PI/54),z+j*length/108);
+                        for(int j=0;j<54;j++)
                         {
-                            Girder(Arch(j),Arch(j+1),.63f);
+                            var p=Arch(j);
+                            var q=Arch(j+1);
+                            var tangent=(q-p).normalized;
+                            y.Beam(brushed,p-.035f*tangent,q+.035f*tangent,.71f,true);
+                            y.Beam(plate,p-Vector3.up*.315f,q-Vector3.up*.315f,.22f,true);
+                            if(j%3!=0) continue;
+                            y.Block((p+Arch(j+3))*.5f,new(.71f,(Arch(j+3)-p).magnitude,.71f),
+                                Quaternion.FromToRotation(Vector3.up,Arch(j+3)-p),Surface.Steel);
+                            y.Beam(plate,p-.12f*tangent,p+.12f*tangent,.79f,true);
                             if(j==0) continue;
-                            Vector3 p=Arch(j);
-                            y.Beam(iron,p,P(u,.5f,p.x),.094f);
-                            Box(zinc,u,p.y-.4f,p.x,.26f,.91f,.23f);
-                            Box(iron,u,1.04f,p.x,.23f,.94f,.3f);
-                            if(j%3==0)
+                            y.Beam(iron,p,P(u,.5f,north?p.z:p.x),.094f);
+                            Box(zinc,u,p.y-.4f,north?p.z:p.x,.26f,.91f,.23f);
+                            Box(iron,u,1.04f,north?p.z:p.x,.23f,.94f,.3f);
+                            if(j%9==0)
                             {
-                                y.Beam(zinc,Arch(j),Arch(j+1),.77f);
-                                Box(copper,u,p.y+.41f,p.x,.51f,.14f,.52f);
+                                Box(copper,u,p.y+.41f,north?p.z:p.x,.51f,.14f,.52f);
                             }
-                            if(j%3==0) Box(lamp,u,p.y+.53f,p.x,.34f,.14f,.35f);
+                            if(j%9==0) Box(lamp,u,p.y+.53f,north?p.z:p.x,.34f,.14f,.35f);
                         }
                     }
-                    Box(stone,u,-1,mid,2.3f,3,3,true);
+                    Box(pier,u,-6,mid,2.3f,13,3,true);
+                    Box(plate,u,.66f,mid,2.45f,.32f,3.22f);
+                    Box(brushed,u,.91f,mid,1.46f,.18f,2.5f);
+                    for(int j=0;j<8;j++)
+                        Box(rubber,u,-1.5f+.205f*j,mid,2.47f,.105f,3.13f);
+                    for(int j=0;j<6;j++)
+                    {
+                        float v=start+(j+.5f)*length/6;
+                        Box(pier,u,-6.39f,v,1.42f,12.2f,1.62f,true);
+                        Box(plate,u,-.67f,v,1.79f,.44f,2.09f);
+                        y.Beam(brushed,P(u,-1.47f,v),P(side*3.5f,-.94f,v),.36f);
+                    }
                 }
                 else
                 {

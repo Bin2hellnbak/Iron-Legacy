@@ -162,10 +162,14 @@ namespace Titanium.Harbor
             ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
 
         public void HideThrust() => jets?.Hide();
-        public void ReleaseThrust() => jets?.Release();
+        HelmetBubbles bubbles;
+        public void ReleaseThrust() { jets?.Release(); bubbles?.Release(); }
 
         public void DrawThrust(Transform camera)
         {
+            bool vent=Outfit.Equipped && bone[4].position.y<HarborWalk.Sea-.11f;
+            if(vent && bubbles==null && SystemInfo.graphicsDeviceType!=GraphicsDeviceType.Null) bubbles=new HelmetBubbles();
+            bubbles?.Draw(camera,bone[4],vent,Mathf.Min(.05f,Time.deltaTime));
             // Leave the jets dark until the outlets have unfolded clear of the legs.
             float plume = Mathf.InverseLerp(.57f,1,FlightBlend);
             if (plume < .01f || !Outfit.Equipped || renderer.shadowCastingMode == ShadowCastingMode.ShadowsOnly)
@@ -192,6 +196,7 @@ namespace Titanium.Harbor
         internal Vector3 Motion { get; private set; }
         internal float Vertical { get; private set; }
         internal float Cycle => cycle;
+        internal float PaddlePhase=>elapsed*4.45f;
         public void Animate(Vector3 move, bool grounded, float vertical, float dt,
             float heading, float yawRate, float braking, float flightBank = 0, bool flying = false, float? phaseOverride = null)
         {

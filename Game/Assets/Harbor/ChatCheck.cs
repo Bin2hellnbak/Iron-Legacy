@@ -78,6 +78,12 @@ namespace Titanium.Harbor
             check(frame.Number==13 && writer.Length==324 && error<.007f,"companded voice packet");
             var shape=SpeechShape.Measure(decoded);
             check(shape.x>.35f && shape.z>0,"vowel detected");
+            HelmetAudio.Listen(false,true,0);
+            check(HelmetAudio.Outside==0,"third-person hearing");
+            HelmetAudio.Listen(true,true,0);
+            check(HelmetAudio.Outside==1,"first-person external speaker");
+            HelmetAudio.Listen(true,true,1);
+            check(HelmetAudio.Outside==0,"open visor hearing");
             var filter=new HelmetSpeaker();
             filter.Filter(decoded,0);
             check(Mathf.Abs(decoded[9]-input[9])<.007f,"raised visor leaves voice natural");

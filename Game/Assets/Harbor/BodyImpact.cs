@@ -13,6 +13,7 @@ namespace Titanium.Harbor
         void Awake()
         {
             contact=new GameObject("Body contact").AddComponent<AudioSource>();
+            HelmetAudio.Route(contact);
             contact.playOnAwake=false;
             contact.spatialBlend=GetComponent<HarborWalk>() ? .92f : 1;
             contact.dopplerLevel=0;

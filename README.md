@@ -6,7 +6,7 @@ Iron Legacy is a standalone Windows x64 game in development. Two developers and 
 
 Use **Settings → Voice & navigation → Test voice** with Fish Audio on to hear the selected voice without opening the microphone. In the city, hold B, wait for Listening, say “Jarvis, voice check” and release B. The blue meter shows input level. Text appears first while the voice loads.
 
-Press **J** in The City, type a question or command and press Enter. In **Settings → Voice & navigation**, choose Off, hold **B** or **Wake word**. Say “Jarvis” and wait for Listening, then speak one command or question within six seconds. You can also say “Jarvis” and a supported command together. Standby uses the local mic during play to detect that word. It disables free dictation and hides the meter. Try “Jarvis, fly me to the nearest player”, “mark here”, “fly to my waypoint”, “land” or “stop”. Movement controls take over. Finish a suit call before flying.
+Press **J** in The City, type a question or command and press Enter. In **Settings → Voice & navigation**, choose Off, hold **K** or **Wake word**. Say “Jarvis” and wait for Listening, then speak one command or question within six seconds. You can also say “Jarvis” and a supported command together. Standby uses the local mic during play to detect that word. It disables free dictation and hides the meter. Try “Jarvis, fly me to the nearest player”, “mark here”, “fly to my waypoint”, “land” or “stop”. Movement controls take over. Finish a suit call before flying.
 
 English speech recognition runs on Windows. Commands work without the optional 1.15 GB local download. For spoken replies, set your own Windows user environment variable `FISH_API_KEY`, restart the game and enable Fish Audio. This sends reply text to Fish Audio and may use credits. Leave it off for text only. Keep keys private. See [setup](Tools/README.md#copilot).
 
@@ -16,11 +16,11 @@ In **Settings → Display & chat**, choose **Your mic → Hold Z / R3** or **Ope
 
 In multiplayer, voice goes directly to the other player within 32 metres over the same trusted network. The game does not encrypt this link or save recordings. Anyone in the second slot could hear you. Use a headset. An open mic can pick up anything you say, including the wake word. Pause or switch windows to stop sending. **Hear friend** mutes incoming voice independently. Jarvis uses separate controls.
 
-Walk onto the west warehouse platform and press **E** or **X / Square** at the prompt. The first pilot gets the bay. The original fitting shortcuts still work.
+Walk to a completed gantry and press **E** or **X / Square**. Only one player can start a fitting at a time.
 
 ## Current state
 
-We are using **Unity 6 and C#** to build a standalone game for **Windows 10 and 11 x64**. Explore **The City**. Start at North Quay and cross the bay to Meridian and Tideway. Three bridges connect the waterfront, and four rooftops have marked landing pads. Switch between first and third person while exploring on foot or in flight. The setting is temporary and the final genre and gameplay are open.
+Iron Legacy is a **Unity 6 / C# survival sandbox** for Windows 10 and 11 x64. Start in a mountain hideout. Walk through the lit chambers into the Desert. Follow the dirt tracks to open land for a base, cross the bridge to the City or climb into the Highlands. Your character starts in street clothes. The MK3 is the first suit you can build.
 
 ## Play on Windows
 
@@ -30,13 +30,17 @@ We are using **Unity 6 and C#** to build a standalone game for **Windows 10 and 
 
 If the latest release predates the rename, use the ZIP and EXE listed in its release notes. [Playtesting](PLAYTESTING.md#update-without-losing-your-record) covers updating an existing copy and importing your settings.
 
-Select **Play** with the mouse, Enter or A / Cross. The **Controls** page lists both input schemes. Walk with **WASD** or the **left stick**. Look with the mouse or right stick. Press **V** or **Y / Triangle** to change camera. While standing without armour, press **Q** or **LB / L1** to choose a gantry walk or call the plates to your position. Press **T** or **X / Square** on the quay to walk to the MK3 gantry inside the west warehouse. Press it again to cancel or remove the suit. Once on the pad, **Space** or **A / Cross** skips the fitting. Pause after fitting to choose colours. Use **H** or **RB / R1** to raise the faceplate. With the suit on, tap **F** or **B / Circle** to rise into a low hover. Hold **Space** or **A / Cross** to climb, or **left Ctrl** or **LT / L2** to descend and land. **F11** toggles fullscreen. Open **Settings** from the title or pause menu to change window mode, resolution or VSync. Choices save automatically. The same page lets you check for updates. Hold forward and **Shift** or **RT / R2** in flight to boost. Compare the build ID on the title screen with the first line of `VERSION.txt`. See [Playtesting](PLAYTESTING.md) for controls, smaller updates, the previous trial and bug reports.
+Select **Play**. Move with **WASD** or the left stick. Look with the mouse or right stick. **V** or **Y / Triangle** changes the camera. Use **I** to open inventory. **B** or D-pad down without armour opens blueprints. Pick the gantry, aim at flat ground, hold **Q / E** to rotate and click to place. Approach the projection and press **E** twice to supply the two stacks. Step up to the pad and press **E** to use it. **Space** skips the fitting. **E** cancels or removes the suit. After your first successful fit, **Q** then **Enter** calls the armour.
+
+With the suit on, **H** or **RB / R1** moves the faceplate. Tap **F** or **B / Circle** to lift off, hold **Space** or **A / Cross** to climb and left Ctrl or **LT / L2** to descend. Hold forward and **Shift** or **RT / R2** to accelerate. Swim in street clothes. Armour sinks and walks on the bottom. Use **F** to surface.
+
+**F11** toggles fullscreen. The title and pause menus share **Settings**. Compare the title screen build ID with the first line of `VERSION.txt`. See [Playtesting](PLAYTESTING.md) for controls, updates and bug reports.
 
 On v0.1.5 or later, choose **Update & restart** on the main menu. On v0.1.2 through v0.1.4, pause and choose **Update & restart** when a newer release is available. Older builds need [one last manual update](PLAYTESTING.md#update-without-losing-your-record).
 
 ## Live devlog
 
-**MK3 assembly** — The south shutter on the west warehouse is open. Follow the floor lights to the platform or call for the suit from the quay. The 40-second fitting starts on the pad to an original rock instrumental, *Cold Steel*. The platform clamps the boots, then the tools fit the legs, waist and chest. The pilot raises both arms for the gauntlets before the helmet closes. [Share gantry feedback](https://github.com/Bin2hellnbak/Iron-Legacy/issues/55)
+**The connected world** — Find your own site for a gantry. North Quay’s old workshop is closed. The cave, desert, city and highlands share a continuous map.
 
 **31 December 2026 · v0.1.10** — Bank left and right over North Quay. Hold forward and sprint to pull in the arms and legs, then drive the jets back. A pressure wave follows the suit as it picks up speed. [Share flight feedback](https://github.com/Bin2hellnbak/Iron-Legacy/issues/50)
 

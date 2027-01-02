@@ -21,6 +21,7 @@ namespace Titanium.Harbor
         internal bool Ground => (flags&4)!=0;
         internal bool Flying => (flags&8)!=0;
         internal bool Landing => (flags&16)!=0;
+        internal bool Swimming => (flags&128)!=0;
         internal bool Boost => (flags&32)!=0;
 
         internal PilotFrame(HarborWalk p,uint number)
@@ -45,7 +46,7 @@ namespace Titanium.Harbor
             Shell=(byte)suit.Shell;
             Trim=(byte)suit.Trim;
             flags=(byte)((suit.Equipped?1:0)|(p.Rig.Visor.Open?2:0)|(p.Body.isGrounded?4:0)|
-                (p.Flying?8:0)|(p.Falls.Locked?16:0)|(p.Rig.Surge.Wave>0?32:0)|(p.Paused?64:0));
+                (p.Flying?8:0)|(p.Falls.Locked?16:0)|(p.Rig.Surge.Driving?32:0)|(p.Paused?64:0)|(p.Swimming?128:0));
         }
 
         internal bool Valid => Position.sqrMagnitude<1e10f && Motion.sqrMagnitude<1e8f &&
