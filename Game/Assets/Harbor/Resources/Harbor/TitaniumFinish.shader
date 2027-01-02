@@ -1,5 +1,6 @@
 Shader "Iron Legacy/Armour" {
 Properties {
+    _Scars ("Wear", 2D) = "black" {}
     _Plate ("Panel mask", 2D) = "white" {}
     _Relief ("Tangent normal", 2D) = "bump" {}
     _Alloy ("Occlusion, roughness, metal", 2D) = "white" {}
@@ -21,6 +22,7 @@ SubShader {
         #pragma multi_compile_fragment _ _SHADOWS_SOFT
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        TEXTURE2D(_Scars); SAMPLER(sampler_Scars);
         TEXTURE2D(_Plate); SAMPLER(sampler_Plate);
         TEXTURE2D(_Relief); SAMPLER(sampler_Relief);
         TEXTURE2D(_Alloy); SAMPLER(sampler_Alloy);
@@ -304,6 +306,9 @@ SubShader {
                 colour = max(colour-.024,0)*1.1 + 1.7*glow;
             }
             colour = machined(mm,colour,sky,min(pixel,3),mask,fixedCap);
+            half2 scratches=SAMPLE_TEXTURE2D(_Scars,sampler_Scars,uv).rg;
+            colour=lerp(colour,half3(.017,.025,.033)+sky*.037,scratches.r*.96);
+            colour+=scratches.g*(half3(.18,.22,.23)+sky*.42);
             // Hot spill from the moving nozzles on nearby gauntlets and greaves.
             if (_JetPower > 0 && _Portrait < .5 && _EyeView.w < .5) {
                 half spill = 0;

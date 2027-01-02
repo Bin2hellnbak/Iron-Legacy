@@ -163,10 +163,13 @@ namespace Titanium.Harbor
 
         public void HideThrust() => jets?.Hide();
         HelmetBubbles bubbles;
-        public void ReleaseThrust() { jets?.Release(); bubbles?.Release(); }
+        SurfaceWake wake;
+        public void ReleaseThrust() { jets?.Release(); bubbles?.Release(); wake?.Release(); }
 
-        public void DrawThrust(Transform camera)
+        public void DrawThrust(Transform camera,bool peer=false)
         {
+            wake??=new SurfaceWake(peer);
+            wake.Step(root.parent.position,Outfit.Equipped,FlightBlend>.36f,Mathf.Min(.05f,Time.deltaTime));
             bool vent=Outfit.Equipped && bone[4].position.y<HarborWalk.Sea-.11f;
             if(vent && bubbles==null && SystemInfo.graphicsDeviceType!=GraphicsDeviceType.Null) bubbles=new HelmetBubbles();
             bubbles?.Draw(camera,bone[4],vent,Mathf.Min(.05f,Time.deltaTime));

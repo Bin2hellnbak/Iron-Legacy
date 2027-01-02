@@ -413,6 +413,18 @@ namespace Titanium.Harbor
                 for(int i=0;i<15;i++) p.Simulate(Vector2.zero,false,false,1f/60);
             }
             NearPad();
+            var savedSite=site.Snapshot;
+            site.Apply(savedSite.State,false,savedSite.Angle);
+            NearPad();
+            if(!p.Rig.Outfit.Equipped)p.Rig.Outfit.Toggle();
+            var wear=p.Falls.Wear;
+            Expect(wear.Impact(p.Rig.Outfit.Plates,0,new Vector3(.3f,.3f,.4f),Plate.Chest,6),"surface hit");
+            int stamp=wear.Next(0);
+            p.Rig.Outfit.Toggle();
+            p.Rig.Outfit.Toggle();
+            Expect(wear.Next(0)==stamp && p.Falls.Suit[Plate.Chest]==94 && p.RepairSuit() &&
+                wear.Count==0 && !p.Falls.Suit.Damaged && site.Snapshot.Equals(savedSite),"service at restored pad");
+            p.Rig.Outfit.Toggle();
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.E));
             yield return null;
             yield return null;
@@ -698,6 +710,11 @@ namespace Titanium.Harbor
             Expect(VisorCheck.Battery(),"battery discharge, reserve, pause and recharge");
             Expect(VisorCheck.Lining(suit.Plates),"original moving faceplate, tags and bind coordinates");
             Expect(skin.sharedMaterial==suit.Finish && skin.sharedMesh==suit.Plates,"same visor mesh and material");
+            var wind=Resources.Load<Shader>("Harbor/WindBlur");
+            Expect(wind && (!graphics || wind.isSupported),"wind exposure shader");
+            var ranges=p.Quay.Find("High Pass");
+            Expect(ranges && ranges.Find("Folded ranges") && p.Quay.Find("Underground supply line") &&
+                p.Quay.Find("Highlands treeline"),"scan covers the connected world");
             var sweep=Resources.Load<Shader>("Harbor/TerrainPulse");
             Expect(sweep && (!graphics || sweep.isSupported) && VisorCheck.Terrain(),"terrain scan and 18-plate projection");
             var glass=Resources.Load<Shader>("Harbor/VisorGlass");

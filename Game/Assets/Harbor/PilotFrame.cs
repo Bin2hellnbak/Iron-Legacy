@@ -8,6 +8,7 @@ namespace Titanium.Harbor
     internal struct PilotFrame : INetworkSerializable
     {
         internal uint Number;
+        internal int WearRevision,Stamp;
         internal Vector3 Position, Motion;
         internal float Heading, Bank, Day, Bay, Air, Dive, Brace;
         internal byte Shell, Trim;
@@ -27,6 +28,8 @@ namespace Titanium.Harbor
         internal PilotFrame(HarborWalk p,uint number)
         {
             Number=number;
+            WearRevision=p.Falls.Wear.Revision;
+            Stamp=p.Falls.Wear.Next(number);
             Position=p.transform.position;
             Motion=p.Paused?Vector3.zero:p.Rig.Motion;
             Vertical=p.Rig.Vertical;
@@ -58,6 +61,8 @@ namespace Titanium.Harbor
         public void NetworkSerialize<T>(BufferSerializer<T> s) where T:IReaderWriter
         {
             s.SerializeValue(ref Number);
+            s.SerializeValue(ref WearRevision);
+            s.SerializeValue(ref Stamp);
             s.SerializeValue(ref Position);
             s.SerializeValue(ref Motion);
             s.SerializeValue(ref Heading);

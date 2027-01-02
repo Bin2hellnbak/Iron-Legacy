@@ -84,9 +84,9 @@ namespace Titanium.Harbor
 
         internal void Pose(HarborWalk player)
         {
-            bool ready=Visible && Powered && Clock>=Duration;
-            pulse.Advance(ready,Time.deltaTime);
-            pulse.Draw(player);
+            // A view change hides the projection but does not re-arm its sweep.
+            pulse.Advance(Powered && Clock>=Duration,player.Paused?0:Time.deltaTime);
+            pulse.Draw(player,Visible && !player.Paused);
             // During shutdown the real surface is uncovered under the failing image.
             float inView=1-Ramp(.66f,.98f,player.Rig.Visor.Travel);
             interior.Pose(player,inside,Powered ? Clock : 0,inView*(Shutdown>0 ? 1-Opacity : 1));

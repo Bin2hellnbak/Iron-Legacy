@@ -6,6 +6,8 @@ The director chose automatic LAN discovery on Radmin VPN or the same local netwo
 
 Use identical build IDs. Both players start in the cave. The host is authoritative for one world site and its material bundles. Reliable requests cover placement, supplying a bundle, dropping it and picking it up. The host rechecks occupancy, range, footprint and availability, then replicates the resulting site and drop positions. A guest’s saved solo site and cargo are restored when leaving. Local slot order, suit unlocks and camera settings stay personal. The existing exclusive pad lock still applies.
 
+Each pilot owns local suit wear. An absolute surface mark and repair revision travel in each pose update. Repeated marks are ignored and repairs clear the remote display. Late joiners receive existing marks over successive updates. Confirm both observers see the wake and the repaired suit.
+
 Verify guest placement and rotation, guest drop, host recovery, one delivery from each side, simultaneous pad use and disconnect. Compare swimming, armoured seabed motion and flight with equal builds. A two-process loopback check does not cover real Wi-Fi, Radmin, microphones or remote latency.
 
 ## Decision and package check

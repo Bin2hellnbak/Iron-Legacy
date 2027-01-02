@@ -8,12 +8,13 @@ namespace Titanium.Harbor
     // snow vary from tree to tree. Only trunks are solid.
     internal static class HighlandPines
     {
-        internal static void Build()
+        internal static void Build(Transform world)
         {
             var seed=new System.Random(13291);
             float Pick(float a,float b)=>Lerp(a,b,(float)seed.NextDouble());
             var y=new Yard();
-            y.Root.name="Highlands / treeline";
+            y.Root.SetParent(world,false);
+            y.Root.name="Highlands treeline";
             var timber=y.Tiled("665044",.91f,"aerial_rocks_04_diff_1k");
             var leaf=new Material(Resources.Load<Shader>("Harbor/Pine")){mainTexture=Needles()};
             var normals=new List<Vector3>();

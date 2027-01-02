@@ -6,9 +6,10 @@ namespace Titanium.Harbor
     // short-range, shadowless spill for the actor and nearby equipment only.
     internal static class CaveOutpost
     {
-        internal static void Build(Material stone)
+        internal static void Build(Material stone,Transform world)
         {
             var y=new Yard();
+            y.Root.SetParent(world,false);
             y.Root.name="Underground supply line";
             var oak=y.Tiled("8B6847",1.7f,"aerial_rocks_04_diff_1k",.17f);
             var pine=y.Tiled("BB9A71",1.3f,"concrete_floor_02_diff_1k",.21f);

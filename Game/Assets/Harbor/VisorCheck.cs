@@ -4,6 +4,9 @@ namespace Titanium.Harbor
     {
         internal static bool Terrain()
         {
+            if(HarborWalk.Exposure(81,0)!=0 || HarborWalk.Exposure(15,1)!=0 ||
+                HarborWalk.Exposure(81,1)<.99f || HarborWalk.Exposure(70,1)<=HarborWalk.Exposure(45,1) ||
+                HarborWalk.Exposure(60,.35f)>=HarborWalk.Exposure(60,1))return false;
             var pulse=new TerrainPulse();
             pulse.Advance(true,.5f);
             if(pulse.Active) return false;

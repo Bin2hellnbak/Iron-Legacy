@@ -4,14 +4,16 @@ using UnityEngine.Rendering;
 namespace Titanium.Harbor
 {
     // Hold the origin at emission. A flyer can move independently of the sweep.
-    // The map batches already include the sea, buildings and two outer ridges.
+    // Use the visible geometry, including forward-only rock, sea and ridge shaders.
+    // They can be absent from the deferred camera depth texture.
     internal sealed class TerrainPulse
     {
         const float Period=16, First=.54f, Trail=.76f;
         internal const float Range=340;
         static readonly int Sweep=Shader.PropertyToID("_Sweep");
         static readonly int RangeId=Shader.PropertyToID("_Range");
-        MeshFilter[] surfaces;
+        readonly System.Collections.Generic.List<MeshFilter> surfaces=new();
+        readonly Plane[] planes=new Plane[6];
         Material scan;
         Vector3 origin;
         float age=-First;
@@ -32,16 +34,22 @@ namespace Titanium.Harbor
             Active=age>=0 && age<1.84f+Trail;
         }
 
-        internal void Draw(HarborWalk player)
+        internal void Draw(HarborWalk player,bool visible=true)
         {
             if(!Active) return;
-            if(!started) { origin=player.transform.position+Vector3.up*1.65f; started=true; }
+            if(!started)
+            {
+                origin=player.transform.position+Vector3.up*1.65f;
+                started=true;
+                surfaces.Clear();
+            }
+            if(!visible)return;
+            if(surfaces.Count==0) player.Quay.GetComponentsInChildren(true,surfaces);
             if(!scan)
             {
                 var shader=Resources.Load<Shader>("Harbor/TerrainPulse");
                 if(!shader || !shader.isSupported) return;
                 scan=new Material(shader);
-                surfaces=player.Quay.GetComponentsInChildren<MeshFilter>();
                 scan.SetFloat(RangeId,Range);
             }
             scan.SetVector(Sweep,new Vector4(origin.x,origin.y,origin.z,age));
@@ -49,12 +57,17 @@ namespace Titanium.Harbor
                 camera=player.View,shadowCastingMode=ShadowCastingMode.Off,
                 receiveShadows=false,lightProbeUsage=LightProbeUsage.Off
             };
+            GeometryUtility.CalculateFrustumPlanes(player.View,planes);
+            float limit=Mathf.Min(Range,Radius+3);
             foreach(var surface in surfaces)
             {
                 if(!surface || !surface.gameObject.activeInHierarchy) continue;
                 var mesh=surface.sharedMesh;
-                if(!mesh) continue;
-                Graphics.RenderMesh(pass,mesh,0,surface.transform.localToWorldMatrix);
+                if(!mesh || !surface.TryGetComponent<MeshRenderer>(out var renderer) || !renderer.enabled)continue;
+                var bounds=renderer.bounds;
+                if(bounds.SqrDistance(origin)>limit*limit || !GeometryUtility.TestPlanesAABB(planes,bounds))continue;
+                for(int i=0;i<mesh.subMeshCount;i++)
+                    Graphics.RenderMesh(pass,mesh,i,surface.transform.localToWorldMatrix);
             }
         }
 

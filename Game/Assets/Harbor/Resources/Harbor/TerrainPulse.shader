@@ -5,7 +5,7 @@ Shader "Iron Legacy/TerrainPulse"
         Tags { "Queue"="Transparent+24" "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline" }
         Pass
         {
-            Cull Back ZWrite Off ZTest LEqual Offset -1, -1
+            Cull Off ZWrite Off ZTest LEqual Offset -1, -1
             Blend SrcAlpha OneMinusSrcAlpha
             HLSLPROGRAM
             #pragma target 3.5
@@ -50,7 +50,7 @@ Shader "Iron Legacy/TerrainPulse"
                 float contour=contourLine((p.y+.19)/5,.95);
                 float ink=lerp(.49*nearGrid+.32*farGrid,.58*fine+.84*contour+.13*farGrid,terrain);
                 float trace=1-smoothstep(.0,.08,abs(lag-.115));
-                float alpha=front*.86+spread*.31+tail*(.082+.83*ink)+.06*trace;
+                float alpha=front*.96+spread*.39+tail*(.16+.94*ink)+.06*trace;
                 alpha*=1-smoothstep(_Range-36,_Range,dist);
                 clip(alpha-.004);
                 float3 glow=lerp(float3(.018,.24,.39),float3(.09,.69,.95),saturate(ink+spread));
