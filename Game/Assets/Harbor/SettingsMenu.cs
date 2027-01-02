@@ -15,8 +15,7 @@ namespace Titanium.Harbor
         float nextStick;
         Vector2 pointer;
         GUIStyle label;
-        static readonly Color Gold = new Color32(255,188,64,255);
-        static readonly Color Ink = new Color32(9,19,26,255);
+        static readonly Color Gold = ArcMenu.Cyan;
         static readonly Color Soft = new Color32(192,209,220,255);
         static readonly string[] Names = {"Window mode","Resolution","VSync","Your mic","Hear friend","Hear myself"};
 
@@ -94,26 +93,25 @@ namespace Titanium.Harbor
         public void Draw(float w,float h)
         {
             label ??=new GUIStyle(GUI.skin.label){padding=new RectOffset(),wordWrap=false};
-            float x=w*.067f, y=(h-720)*.5f;
+            float x=(w-1280)*.5f+68, y=(h-720)*.5f;
             const float width=534;
             var update=player.Updater;
             bool pending=update?.Busy==true || update?.Checking==true;
             var mouse=Mouse.current?.position.ReadValue() ?? Vector2.zero;
             bool moved=(mouse-pointer).sqrMagnitude>1;
             pointer=mouse;
-            Fill(new(0,0,w,h),new Color(.012f,.027f,.045f,.39f));
-            Fill(new(0,0,x+width+48,h),new Color(.026f,.061f,.086f,.956f));
+            ArcMenu.Background(w,h);
             Text(new(x,y+48,width,28),"I R O N    L E G A C Y      /      S E T T I N G S",14,Gold,true);
-            Text(new(x-2,y+77,width,58),"Display & chat",42,Color.white,true);
+            Text(new(x-2,y+97,width,40),"Display & chat",33,Color.white,true);
             Text(new(x,y+137,width,24),"DISPLAY",14,Gold,true);
             var voice=player.Crew.Voice;
             Text(new(x,y+300,width,24),"VOICE    /    SOLO + MULTIPLAYER",14,Gold,true);
             Text(new(x+333,y+300,201,24),voice.SaveFailed ? "UNSAVED" : "SAVED ON THIS PC",13,Soft,true,true);
             string hint=voice.SaveFailed ? "Couldn’t save. Previous mic choices may return on restart." :
-                voice.Mode==0 ? "Use Your mic to animate your lips. Use headphones for playback." :
+                voice.Mode==0 ? "Enable your mic for lip sync. Use headphones for playback." :
                 voice.HearSelf ? "Use headphones. Nearby players can hear you in multiplayer." :
                 "Voice is local in solo play and shared with nearby players.";
-            Text(new(x,y+469,width,26),hint,15,voice.SaveFailed ? Gold : Soft);
+            Text(new(x,y+469,width,26),hint,14,voice.SaveFailed ? Gold : Soft);
 
             int clicked=-1, direction=1;
             for (int row=0;row<Rows;row++)
@@ -123,24 +121,24 @@ namespace Titanium.Harbor
                 bool over=r.Contains(Event.current.mousePosition);
                 if (over && moved) Selection=row;
                 bool selected=row==Selection, disabled=row==6 && pending;
-                bool press=over && !disabled && Mouse.current?.leftButton.isPressed==true;
-                Color ink=disabled ? Soft : selected ? Ink : Color.white;
-                Fill(r,press ? Color.white : selected && !disabled ? Gold : new Color(1,1,1,over?.14f:.075f));
-                Fill(new(x-8,top,3,42),selected ? Gold : new Color(1,1,1,.17f));
                 string name=row<Names.Length ? Names[row] : row==7 ? "Back" :
                     update?.Busy==true ? "Updating…" : update?.Checking==true ? "Checking for updates…" :
                     player.Notice==null ? "Check for updates" : "Update & restart";
-                Text(new(x+18,top,290,42),name,20,ink,true);
-                if (row<Names.Length)
+                if (row>=Names.Length)
                 {
-                    string value=row==0 ? (display.Fullscreen ? "Fullscreen" : "Windowed") :
-                        row==1 ? display.Resolution : row==2 ? (display.Sync ? "On" : "Off") :
-                        row==3 ? voice.Choice : (row==4 ? voice.Hear : voice.HearSelf) ? "On" : "Off";
-                    Text(new(x+230,top,46,42),"‹",29,ink,true,true);
-                    Text(new(x+276,top,212,42),value,18,ink,true,true);
-                    Text(new(x+488,top,46,42),"›",29,ink,true,true);
+                    if (ArcMenu.Button(r,name,row==6?ArcMenu.Icon.Update:ArcMenu.Icon.Back,selected,17,-1,!disabled))
+                        clicked=Selection=row;
+                    continue;
                 }
-                if (GUI.Button(r,GUIContent.none,GUIStyle.none) && !disabled)
+                var ink=ArcMenu.Surface(r,selected,row<3?ArcMenu.Icon.Settings:ArcMenu.Icon.Crew,true,-1,true);
+                Text(new(x+54,top,175,42),name,18,ink,true);
+                string value=row==0 ? (display.Fullscreen ? "Fullscreen" : "Windowed") :
+                    row==1 ? display.Resolution : row==2 ? (display.Sync ? "On" : "Off") :
+                    row==3 ? voice.Choice : (row==4 ? voice.Hear : voice.HearSelf) ? "On" : "Off";
+                Text(new(x+230,top,46,42),"‹",29,ink,true,true);
+                Text(new(x+276,top,212,42),value,18,ink,true,true);
+                Text(new(x+488,top,46,42),"›",29,ink,true,true);
+                if (GUI.Button(r,GUIContent.none,GUIStyle.none))
                 {
                     clicked=Selection=row;
                     float local=Event.current.mousePosition.x-x;

@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace Titanium.Harbor
 {
-    // Present the current skin on the title. Keep navigation and camera state
+    // Keep title navigation and camera state
     // independent of the controls, perspective and equipment used in play.
     public sealed class MainMenu
     {
@@ -26,6 +26,7 @@ namespace Titanium.Harbor
         {
             this.player=player;
             this.pause=pause;
+            Music=player.gameObject.AddComponent<ArcMusic>();
         }
 
         public void Show()
@@ -45,6 +46,7 @@ namespace Titanium.Harbor
             player.Rig.Show(true);
             player.Rig.Outfit.Portrait(true);
             Visible=true;
+            Music.SetTitle(true);
             opened=Time.unscaledTime;
             Select(0);
             Frame();
@@ -62,6 +64,7 @@ namespace Titanium.Harbor
             if (!Visible) return;
             Selection=0;
             Visible=Controls=confirm=false;
+            Music.SetTitle(false);
             started=true;
             player.View.cullingMask=world;
             player.View.clearFlags=clear;
@@ -150,11 +153,10 @@ namespace Titanium.Harbor
                 _=>player.Updater.Busy?"Updating…":"Update & restart" };
         }
 
-        Texture2D logo, fade;
+        internal readonly ArcMusic Music;
         readonly float[] emphasis=new float[6];
-        readonly Color gold=new Color32(255,188,64,255);
+        readonly Color gold=ArcMenu.Cyan;
         readonly Color soft=new Color32(218,231,239,255);
-        readonly Color dark=new Color32(9,19,26,255);
         readonly string[,] bindings={
             {"Move / look","WASD / Mouse","L stick / R stick"},
             {"Run","Shift","RT / L3"},
@@ -189,76 +191,74 @@ namespace Titanium.Harbor
 
         void Guide(float x,float y)
         {
-            Text(x,y,"Controls",36,Color.white,true);
-            for(int i=0;i<3;i++)
-                Text(x+i*176,y+60,i==0?"ACTION":i==1?"KEYBOARD":"GAMEPAD",14,gold,true);
-            for(int i=0;i<bindings.GetLength(0);i++)
+            Text(x,y,"Controls",34,Color.white,true);
+            for(int half=0;half<2;half++)
             {
-                float top=y+88+i*26;
-                Bar(new Rect(x,top-3,520,1),new Color(1,1,1,.12f));
-                for(int col=0;col<3;col++)
-                    Text(x+176*col,top,bindings[i,col],16,col==0?Color.white:soft,col==0);
+                float start=x+half*590;
+                for(int i=0;i<3;i++)
+                    Text(start+i*180,y+68,i==0?"ACTION":i==1?"KEYBOARD":"GAMEPAD",14,gold,true);
+                for(int i=0;i<7;i++)
+                {
+                    float top=y+111+i*48;
+                    Bar(new Rect(start,top-7,538,1),new Color(.33f,.86f,1,.23f));
+                    for(int col=0;col<3;col++)
+                        Text(start+180*col,top,bindings[half*7+i,col],16,col==0?Color.white:soft,col==0);
+                }
             }
+        }
+
+        static ArcMenu.Icon Symbol(int i,bool crew,bool confirm,bool controls,int count)
+        {
+            if (controls || (crew && i==count-1) || (confirm && i==0)) return ArcMenu.Icon.Back;
+            if (confirm) return ArcMenu.Icon.Power;
+            if (crew) return ArcMenu.Icon.Crew;
+            return (ArcMenu.Icon)i;
         }
 
         public void Draw(float w,float h)
         {
-            label??=new GUIStyle(GUI.skin.label){ alignment=TextAnchor.MiddleLeft, padding=new RectOffset() };
-            if (!logo) { logo=TitleArt.Wordmark(); fade=TitleArt.Fade(); }
-            GUI.DrawTexture(new Rect(0,0,w,h),fade);
-            float x=w*.073f, y=(h-720)*.5f;
-            bool pad=player.UsingPad;
-            Text(x,43,Crew.Browsing ? "M U L T I P L A Y E R      /      L A N" : "T H E    C I T Y      /      0 7",14,gold,true);
-            if (Controls) Guide(x,y+106);
-            else
+            label??=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleLeft,padding=new RectOffset(),richText=false};
+            float x=(w-1280)*.5f+73, y=(h-720)*.5f;
+            bool pad=player.UsingPad, crew=Crew.Browsing, home=!Controls && !crew && !confirm;
+            ArcMenu.Background(w,h,home);
+            if (!home)
             {
-                GUI.DrawTexture(new Rect(x,y+128,498,142),logo);
-                if(Crew.Browsing) Text(x,y+267,Crew.Heading,18,gold,true);
-                if (confirm) Text(x,y+299,"Quit to desktop?",23,Color.white,true);
+                Text(x,y+47,crew?"MULTIPLAYER     /     LAN":"IRON LEGACY     /     MK3",15,gold,true);
+                if (Controls) Guide(x,y+123);
+                else
+                {
+                    Text(x,y+141,crew?"Multiplayer":"Quit to desktop?",36,Color.white,true);
+                    if (crew) Text(x,y+204,Crew.Heading,17,soft);
+                }
             }
             var pointer=Mouse.current?.position.ReadValue()??Vector2.zero;
             bool moved=(pointer-mouse).sqrMagnitude>1;
             mouse=pointer;
             int selected=-1;
-            for(int i=0;i<Count;i++)
+            int count=Count;
+            for(int i=0;i<count;i++)
             {
-                var r=new Rect(x,y+(Controls?575:confirm?364:310)+i*55,400,48);
-                bool over=r.Contains(Event.current.mousePosition);
-                if(moved && over) Select(i);
+                float step=crew ? Mathf.Min(59,371f/count) : count==6?54:61;
+                float top=Controls?578:crew?258+i*step:confirm?286+i*step:316+i*step;
+                var r=new Rect(x,y+top,crew?647:392,Mathf.Min(51,step-5));
+                if(moved && r.Contains(Event.current.mousePosition)) Select(i);
                 bool on=i==Selection;
                 if(Event.current.type==EventType.Repaint)
-                    emphasis[i]=Mathf.MoveTowards(emphasis[i],on?1:0,Time.unscaledDeltaTime*9);
-                bool pressed=over && Mouse.current?.leftButton.isPressed==true;
-                var k=Mathf.SmoothStep(0,1,emphasis[i]);
-                r.width+=24*k;
-                var fill=Color.Lerp(new Color(.48f,.64f,.77f,.105f),pressed?Color.white:gold,k);
-                Bar(r,fill);
-                Bar(new Rect(x-8,r.y,3,r.height),on?gold:new Color(1,1,1,.17f));
-                var ink=k>.55f?dark:Color.white;
-                Text(x+22+8*k,r.y+12,Option(i),21,ink,on);
-                if (on) Text(r.xMax-44,r.y+11,"›",32,ink,true);
-                if(GUI.Button(r,GUIContent.none,GUIStyle.none)) selected=i;
+                    emphasis[i]=Mathf.MoveTowards(emphasis[i],on?1:0,Time.unscaledDeltaTime*10);
+                float t=Mathf.SmoothStep(0,1,emphasis[i]);
+                r.width+=10*t;
+                if(ArcMenu.Button(r,Option(i),Symbol(i,crew,confirm,Controls,count),on,18,t)) selected=i;
             }
-            Bar(new Rect(x,h-76,w-2*x,1),new Color(1,1,1,.2f));
-            Text(x,h-62,pad?"D-pad   Select       A   Confirm       B   Back":"↑ ↓   Select       Enter   Confirm       F11   Fullscreen",15,soft);
+            Text(x,y+652,pad?"D-pad    Select       A    Confirm       B    Back":"↑ ↓    Select       Enter    Confirm       F11    Fullscreen",14,soft);
             label.alignment=TextAnchor.MiddleRight;
-            Text(w-x-570,h-62,player.BuildId,15,soft);
+            Text(x+566,y+652,player.BuildId,14,soft);
             label.alignment=TextAnchor.MiddleLeft;
-            if (player.Notice!=null)
+            if (home && player.Notice!=null)
             {
-                // Keep update status in the open space above the suit portrait.
-                // The whole banner is a direct shortcut to the existing updater.
-                float updateX=w-531;
-                var updateRect=new Rect(updateX,96,496,66);
+                float updateX=x+606;
+                var banner=new Rect(updateX,y+87,514,50);
                 bool busy=player.Updater?.Busy==true;
-                Bar(updateRect,new Color(.025f,.055f,.073f,.94f));
-                Bar(new Rect(updateX,96,4,66),gold);
-                Text(updateX+18,101,busy?"INSTALLING UPDATE":"UPDATE AVAILABLE",15,gold,true);
-                Text(updateX+18,125,player.Notice,14,soft);
-                var actionRect=new Rect(updateX+354,108,126,40);
-                Bar(actionRect,busy?new Color(1,1,1,.08f):gold);
-                Text(actionRect.x+12,actionRect.y+7,busy?"PLEASE WAIT":"UPDATE  ›",14,busy?soft:dark,true);
-                if (!busy && GUI.Button(updateRect,GUIContent.none,GUIStyle.none))
+                if (ArcMenu.Button(banner,player.Notice,ArcMenu.Icon.Update,false,15,-1,!busy))
                     player.Updater?.Install();
             }
             if(selected>=0) Activate(selected);

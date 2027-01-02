@@ -99,7 +99,7 @@ namespace Titanium.Harbor
             for (int i=0; i<Armour.Palette.Length; i++)
             {
                 var r = new Rect(x+i*37,y+33,33,33);
-                if (i==selected) Fill(r,amber);
+                if (i==selected) Fill(r,ArcMenu.Cyan);
                 else if (r.Contains(Event.current.mousePosition)) Fill(r,Color.white);
                 Fill(new(r.x+3,r.y+3,27,27),ink);
                 Fill(new(r.x+5,r.y+5,23,23),Armour.Palette[i].Paint);
@@ -112,51 +112,49 @@ namespace Titanium.Harbor
         {
             var suit = player.Rig.Outfit;
             Fill(new(x,118,342,suit.Equipped?345:112),ink);
-            Type(new(x+24,132,300,28),"A R M O U R",15,amber,true);
+            Fill(new(x,118,342,2),ArcMenu.Cyan);
+            Type(new(x+24,132,300,28),"A R M O U R",15,ArcMenu.Cyan,true);
             Type(new(x+211,132,130,28),Helmet.PowerLabel,15,Color.white,true);
             Rect button = new(x+24,171,294,40);
-            Fill(button,new Color(1,1,1,.1f));
-            Type(new(x+39,171,267,40),(pad?"X":"T")+(player.Fitting?(suit.Equipped?"    Finish fitting":"    Cancel fitting"):suit.Equipped?"    Remove armour":"    Walk to MK3 gantry"),17,Color.white,true);
-            if (GUI.Button(button,GUIContent.none,GUIStyle.none)) player.ChangeOutfit();
+            string change=player.Fitting?(suit.Equipped?"Finish fitting":"Cancel fitting"):
+                suit.Equipped?"Remove armour":"Walk to MK3 gantry";
+            if (ArcMenu.Button(button,(pad?"X   ":"T   ")+change,ArcMenu.Icon.Power,false,14))
+                player.ChangeOutfit();
             if (!suit.Equipped) return;
             Swatches(suit,x+24,224,false,pad?"D-pad →":"C");
             Swatches(suit,x+24,309,true,pad?"D-pad ←":"G");
             Rect visor = new(x+24,402,294,41);
-            Fill(visor,new Color(1,1,1,.1f));
             string action=player.Rig.Visor.Open ? "Close faceplate" : "Open faceplate";
-            Type(new(visor.x+15,visor.y,270,41),(pad?"RB / R1":"H")+"    "+action,17,Color.white,true);
-            if (GUI.Button(visor,GUIContent.none,GUIStyle.none)) player.ChangeVisor();
+            if (ArcMenu.Button(visor,(pad?"RB   ":"H   ")+action,ArcMenu.Icon.Camera,false,14))
+                player.ChangeVisor();
         }
 
         void Methods(float w,float h,bool pad)
         {
-            float x=(w-582)*.5f,y=(h-368)*.5f;
-            Fill(new(0,0,w,h),new Color(.01f,.025f,.045f,.42f));
-            Fill(new(x,y,582,368),new Color(.029f,.064f,.091f,.96f));
-            Fill(new(x,y,582,3),amber);
-            Type(new(x+32,y+17,480,26),"IRON LEGACY     /     MK3",15,amber,true);
-            Type(new(x+30,y+43,470,46),"Choose a fitting",32,Color.white,true);
-            var close=new Rect(x+509,y+21,46,46);
-            Type(new(close.x+12,close.y,32,46),"×",27,Color.white);
-            if(GUI.Button(close,GUIContent.none,GUIStyle.none)) { player.Choose(-1); return; }
+            float x=(w-1280)*.5f+50,y=(h-368)*.5f;
+            ArcMenu.Background(w,h);
+            ArcMenu.Armour(new Vector2(w*.5f+278,h*.5f),525);
+            Type(new(x+30,y+17,360,26),"IRON LEGACY     /     MK3",15,ArcMenu.Cyan,true);
+            Type(new(x+30,y+43,400,46),"Choose a fitting",32,Color.white,true);
+            if(ArcMenu.Button(new Rect(x+404,y+23,154,39),"Back",ArcMenu.Icon.Back,false,14))
+            {
+                player.Choose(-1);
+                return;
+            }
             for(int i=0;i<2;i++)
             {
                 bool enabled=i==1 || (player.CanWalk && !player.Crew.Busy);
-                var r=new Rect(x+30,y+104+100*i,522,88);
-                bool hot=enabled && r.Contains(Event.current.mousePosition);
-                bool selected=enabled && (pad ? i==player.Method : hot || i==player.Method);
-                Fill(r,new Color(1,1,1,hot?.14f:selected?.1f:.045f));
-                if(i==player.Method) Fill(new Rect(r.x,r.y,4,88),amber);
-                var colour=enabled?Color.white:new Color(.55f,.62f,.67f);
-                Type(new(r.x+21,r.y+11,48,32),pad ? (i==player.Method?"A":"") : "0"+(i+1),18,enabled?amber:colour,true);
-                Type(new(r.x+73,r.y+11,434,32),i==0?"Walk to the gantry":"Call the armour",22,colour,true);
+                var r=new Rect(x+30,y+104+100*i,522,52);
+                string title=i==0?"Walk to the gantry":"Call the armour";
+                bool click=ArcMenu.Button(r,title,i==0?ArcMenu.Icon.Location:ArcMenu.Icon.Call,
+                    i==player.Method,19,-1,enabled);
                 string note=i==1?"The plates fly to you and lock into place.":
                     player.Crew.Busy?"Gantry occupied by your friend.":enabled?"Walk to the west bay for the full fitting.":"Return to North Quay for the gantry.";
-                Type(new(r.x+74,r.y+44,435,28),note,16,colour);
-                if(enabled && GUI.Button(r,GUIContent.none,GUIStyle.none)) { player.Choose(i); return; }
+                Type(new(r.x+63,r.y+54,462,28),note,16,enabled?Color.white:new Color32(157,182,196,255));
+                if(click) { player.Choose(i); return; }
             }
             Type(new(x+32,y+309,530,34),pad?"D-pad   Select          A   Confirm          B   Back":
-                "1 / 2   Choose          ↑ ↓   Select          Enter   Confirm          Q   Back",15,amber,true);
+                "1 / 2   Choose      ↑ ↓   Select      Enter   Confirm      Q   Back",15,ArcMenu.Cyan,true);
         }
 
         void OnGUI()
@@ -206,24 +204,30 @@ namespace Titanium.Harbor
             }
             if (player.Paused)
             {
-                Fill(new(0,0,w,h),new Color(.02f,.04f,.06f,.25f));
-                Fill(new(0,0,483,h),ink);
-                Type(new(50,78,370,30),player.Crew.Active ? player.Crew.Status : "I R O N    L E G A C Y      /      0 7",15,amber,true);
-                Type(new(49,115,390,66),"The City",50,Color.white,true);
-                Type(new(51,181,395,32),"PAUSED     /     "+player.BuildId,15,Color.white);
+                ArcMenu.Background(w,h);
+                float origin=(w-1280)/2, top=(h-720)/2;
+                var prior=GUI.matrix;
+                GUI.matrix=prior*Matrix4x4.Translate(new Vector3(origin,top,0));
+                Type(new(66,42,780,30),player.Crew.Active ? player.Crew.Status : "I R O N    L E G A C Y      /      M K 3",15,ArcMenu.Cyan,true);
+                Type(new(65,98,390,66),"The City",50,Color.white,true);
+                Type(new(67,156,670,32),"PAUSED     /     "+player.BuildId,15,Color.white);
                 for(int i=0;i<Count;i++)
                 {
-                    var r=new Rect(52,229+i*52,376,45);
+                    var r=new Rect(66,211+i*56,487,48);
                     if (r.Contains(Event.current.mousePosition) && Event.current.type==EventType.MouseMove) Selection=i;
                     bool on=i==Selection;
-                    Fill(r,on ? amber : new Color(1,1,1,.055f));
                     string text=i switch{0=>"Resume",1=>player.FirstPerson?"Switch to third person":"Switch to first person",2=>"Return to start",3=>player.Crew.Active?(player.Crew.Hosting?"End game & return to menu":"Leave game & return to menu"):"Main menu",4=>"Settings",5=>"Quit game",_=>player.Updater.Busy?"Updating…":"Update & restart"};
-                    Type(new(r.x+19,r.y,342,r.height),text,20,on?Color.black:Color.white,on);
-                    if(GUI.Button(r,GUIContent.none,GUIStyle.none)) Activate(i);
+                    var icon=i switch{0=>ArcMenu.Icon.Play,1=>ArcMenu.Icon.Camera,2=>ArcMenu.Icon.Location,
+                        3=>ArcMenu.Icon.Back,4=>ArcMenu.Icon.Settings,5=>ArcMenu.Icon.Power,_=>ArcMenu.Icon.Update};
+                    if(ArcMenu.Button(r,text,icon,on,17)) Activate(i);
                 }
-                PaintPanel(w-376,pad);
-                if (!pad) Type(new(51,h-112,390,27),"F11    Toggle fullscreen",15,amber);
-                Type(new(51,h-80,390,30),pad?"D-pad   Select       A   Confirm       B   Back":"↑ ↓   Select      Enter   Confirm      Esc   Back",15,Color.white);
+                bool equipped=player.Rig.Outfit.Equipped;
+                ArcMenu.Armour(new Vector2(938,equipped?183:275),equipped?324:451);
+                GUI.matrix=GUI.matrix*Matrix4x4.Translate(new Vector3(0,equipped?224:388,0));
+                PaintPanel(767,pad);
+                if (!pad) Type(new(68,609,390,27),"F11    Toggle fullscreen",15,ArcMenu.Cyan);
+                Type(new(68,643,620,30),pad?"D-pad   Select       A   Confirm       B   Back":"↑ ↓   Select      Enter   Confirm      Esc   Back",15,Color.white);
+                GUI.matrix=prior;
             }
             else if (player.Fitting || player.Gantry.Blocked)
             {
@@ -248,9 +252,9 @@ namespace Titanium.Harbor
                 Fill(new(34,34,5,48),amber);
                 Type(new(52,34,220,48),"07    /    THE CITY",18,Color.white,true);
             }
-            if (player.Paused || Time.unscaledTime<helpUntil)
+            if (!player.Paused && Time.unscaledTime<helpUntil)
             {
-                float x=player.Paused ? 512 : player.Rig.Outfit.Equipped ? 34 : 96;
+                float x=player.Rig.Outfit.Equipped ? 34 : 96;
                 string text=pad?"LS  Move     RS  Look     RT / L3  Run     A  Jump     Y  View     Menu  Pause":
                     "WASD  Move    Mouse  Look    Shift  Run    Space  Jump    V  View    Esc  Pause";
                 Fill(new(x,h-76,704,42),ink);
@@ -286,9 +290,15 @@ namespace Titanium.Harbor
             if (player.Notice!=null)
             {
                 Rect r=new(w-485,30,452,51);
-                Fill(r,amber);
-                Type(new(r.x+14,r.y,428,51),player.Notice+(player.Paused?"":"   (pause)"),15,Color.black,true);
-                if (player.Paused && GUI.Button(r,GUIContent.none,GUIStyle.none)) player.Updater.Install();
+                if (player.Paused)
+                {
+                    if (ArcMenu.Button(r,player.Notice,ArcMenu.Icon.Update,false,14)) player.Updater.Install();
+                }
+                else
+                {
+                    Fill(r,amber);
+                    Type(new(r.x+14,r.y,428,51),player.Notice+"   (pause)",15,Color.black,true);
+                }
             }
             GUI.matrix=Matrix4x4.identity;
         }

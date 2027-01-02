@@ -1,5 +1,9 @@
 # Windows playtesting
 
+## Arc menus
+
+Open the title and compare the idle, highlighted and pressed buttons using a mouse. Use keyboard arrows and Enter, then a controller D-pad and A. Visit Controls, Settings, Multiplayer and the quit prompt. Back out without losing your place. Listen for one uninterrupted rock loop through the title submenus. Enter The City and confirm the track fades away. Open pause and settings in play and check the track stays silent. Return to the title and continue once more. Verify Q still offers both fittings and the first-person helmet display still works as before.
+
 ## Voice copilot
 
 With microphone input off and Fish Audio on, click **Test voice**. Confirm the selected voice plays once and Cancel test stops it. Return to play, hold B, wait for Listening and say “Jarvis, voice check”. Check meter activity. Keep holding until “Heard you” appears, then release. Expect one spoken reply after key-up. Repeat with a muted headset and listen for feedback after unmuting. Check the message after silence and verify switching windows stops the mic.

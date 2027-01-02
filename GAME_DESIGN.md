@@ -1,5 +1,9 @@
 # Iron Legacy game design
 
+## Arc menus (TM-047)
+
+The director chose the cyan Arc interface. The holographic portrait uses the MK3 model. Round icon rings, illuminated edges and a brighter press state identify interactive buttons. This applies to menus and fitting choices. Preserve the established in-suit HUD, visor boot and shutdown. The original instrumental **Arc Drive** loops during title navigation and fades away in The City.
+
 ## Voice copilot (TM-042)
 
 The director chose push to talk or continuous gameplay listening, optional on-device answers and one specific Fish Audio voice. The player can issue the same commands by typing. Only a fixed set of game commands can move the pilot. Answers are display and speech only. Fly via the existing suit and collision controller, approaching above the goal and returning control on arrival, obstruction, loss of contact or manual input. Use the other pilot already visible in the shared city.
