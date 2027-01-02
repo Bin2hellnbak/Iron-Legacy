@@ -45,6 +45,15 @@ namespace Titanium.Harbor
                 expect(Physics.Raycast(ray,Vector3.down,out var hit,3,1) && Mathf.Abs(hit.point.y)<.09f,
                     "shoulder at abutment "+ray);
             }
+            for(int side=-1;side<=1;side+=2)
+            for(int level=4;level<=12;level++)
+            {
+                var start=new Vector3(origin.x+side*4.71f,-level,HighPass.Shore+1.5f);
+                expect(Physics.Raycast(start,Vector3.back,out var bank,1.55f,1) &&
+                    (level==4 ? Mathf.Abs(bank.distance-.98f)<.02f : bank.collider is MeshCollider coast &&
+                     coast.sharedMesh==coast.GetComponent<MeshFilter>().sharedMesh) &&
+                    bank.normal.z>.9f,"submerged bank at "+start);
+            }
             Go(805);
             expect(reach && p.Body.isGrounded && !p.InPass,"cave to Tideway on foot "+Local());
             Debug.Log("HIGH PASS continuous route ends at "+p.transform.position);

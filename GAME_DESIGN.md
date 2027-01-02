@@ -1,5 +1,19 @@
 # Iron Legacy game design
 
+## Helmet link and shared worlds
+
+The caller sees the other pilot's animated face behind that pilot's own reversed instruments. Each pilot opts in. A raised mask permits an incoming ring but hides the invitation. Opening either mask interrupts video until both are closed. Closing the link restores the normal 32 m voice range. Existing voice permissions, mute and push-to-talk apply throughout.
+
+Today one host shares a single site and its materials. Guests help construct it and retain their separate personal world. Multiple independent sites and a natural island coastline are [future work](TASKS.md#available). The eight-night lunar cycle follows shared session time.
+
+## Interface, weather and flight · TM-051
+
+Arc is the shared menu style. Display, Audio, Key bindings and Jarvis are separate pages. The physical visor and power transitions remain common to the suit. Each future suit gets its own display identity and startup. Mark III OS identifies itself during the first seal of a fitting. A third-person seal counts too. Resealing or changing perspective restores the HUD directly. Keep armour condition colour-only. The long vertical battery sits to the left of the damage silhouette with charge below. The unsuited heart stays off the helmet display.
+
+A moving boost produces a single immediate kick in the direction of input, then climbs toward 81 m/s. The jet paths trace curved turns. Flight with the mask up blurs world text and construction holograms. Water seals the helmet, with each nozzle independently changing to bubbles. The wearer hears the regulator more clearly than observers.
+
+Outdoor rain falls through the world. Keep visor impacts separate, infrequent and large enough to read. Droplets cling, run with gravity, shed sideways at speed and fade. The weather follows the shared day clock. The recording layers and the metal patter respond to cover and suit state.
+
 ## Current direction · TM-048
 
 Iron Legacy is a grounded, open-ended survival sandbox. Begin as an ordinary person in the largest chamber of a mountain hideout. Climb through pools of lamplight to a sparse, rocky desert. Follow rutted roads to potential factory sites, forested snowy high ground and the coastal city. The areas belong to one walkable, flyable map. No travel or free suit shortcuts in the shared game.
@@ -71,13 +85,13 @@ Use the director's `hud-05.svg` outline outside the suit. The white gauge fills 
 
 The suit protects its wearer, hides the heart and braces for a three-point landing before a hard impact. The impact rings out against the surface and kicks up dust. Holding altitude and normal powered touchdowns should keep their existing feel.
 
-[TM-019](https://github.com/Bin2hellnbak/Iron-Legacy/issues/39) carries the falling pose and velocity into the collapse. Every fall that costs pilot health triggers a reaction. Keep this rule local to falling. The suit takes damage independently in 18 zones. A hard landing sends load into the boots and shins, reaching the thighs on larger hits. Brief lens vibration and a heavier metallic impact scale with speed. Show armour integrity exclusively in the powered first-person visor. Place one silhouette on the left and only label its weakest area when damaged. Only respawning or starting fresh restores the plates. No movement penalties are attached to plate damage in this pass.
+[TM-019](https://github.com/Bin2hellnbak/Iron-Legacy/issues/39) carries the falling pose and velocity into the collapse. Every fall that costs pilot health triggers a reaction. Keep this rule local to falling. The suit takes damage independently in 18 zones. A hard landing sends load into the boots and shins, reaching the thighs on larger hits. Brief lens vibration and a heavier metallic impact scale with speed. Show armour integrity exclusively in the powered first-person visor. Show damage by colour on the left silhouette, with a separate charge meter. Repair on the built gantry. No movement penalties are attached to plate damage in this pass.
 
 Keep foot tracks separate in both outfits. Use a stronger arm swing, forward lean and restrained hip roll at sprint speed. The 12 joint drives in the suit follow local movement. Fast swings raise pitch. Let the motors settle quietly between movements.
 
 The director wants the original exterior of the faceplate preserved. For [TM-021](https://github.com/Bin2hellnbak/Iron-Legacy/issues/43), use the exterior shading at `3aa3251` as the baseline. Keep the extra depth and hardware on the inner surface.
 
-[TM-020](https://github.com/Bin2hellnbak/Iron-Legacy/issues/41) uses low shaft and gear harmonics for the limb drives. The first joint to reach the ground in an unarmoured collapse triggers a single body thump. Keep the voice separate. The sealed visor projects fine scales, a model-derived suit diagram and a terrain pulse. The pulse samples the actual map surfaces out to 340 metres every 16 seconds. The view returns to the unlit faceplate when powered down. Both perspectives use the same armour mesh, hinge, material and lining. Build relief into the inward face of the plate so the carrier rails and nose brace follow it as it opens.
+[TM-020](https://github.com/Bin2hellnbak/Iron-Legacy/issues/41) uses low shaft and gear harmonics for the limb drives. The first joint to reach the ground in an unarmoured collapse triggers a single body thump. Keep the voice separate. The sealed visor projects fine scales, a model-derived suit diagram and a terrain pulse. The pulse samples the actual map surfaces out to 340 metres once on the initial first-person boot per fitting. The view returns to the unlit faceplate when powered down. Both perspectives use the same armour mesh, hinge, material and lining. Build relief into the inward face of the plate so the carrier rails and nose brace follow it as it opens.
 
 The director wants [fast forward flight](https://github.com/Bin2hellnbak/Iron-Legacy/issues/67) to follow vertical camera aim. Keep hover and normal cruise level while the player looks around. Fade in guidance as speed builds and keep the manual altitude controls available.
 

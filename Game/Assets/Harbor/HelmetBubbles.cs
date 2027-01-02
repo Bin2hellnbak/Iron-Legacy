@@ -18,6 +18,7 @@ namespace Titanium.Harbor
         readonly System.Random random=new(8197);
         readonly MeshRenderer render;
         float pause;
+        AudioSource regulator;
         int remaining,cursor;
         float Unit()=>(float)random.NextDouble();
 
@@ -43,14 +44,33 @@ namespace Titanium.Harbor
             mesh.uv=uv;
         }
 
-        internal void Draw(Transform camera,Transform head,bool vent,float dt)
+        internal void Draw(Transform camera,Transform head,bool vent,float dt,bool inside=false)
         {
+            if(!regulator)
+            {
+                regulator=new GameObject("Helmet exhaust valve").AddComponent<AudioSource>();
+                regulator.transform.SetParent(head,false);
+                regulator.playOnAwake=false;
+                regulator.clip=Resources.Load<AudioClip>("Harbor/Regulator");
+                regulator.dopplerLevel=0;
+                regulator.minDistance=1.95f;
+                regulator.maxDistance=16;
+                regulator.rolloffMode=AudioRolloffMode.Linear;
+                regulator.spread=18;
+            }
+            regulator.spatialBlend=inside?0:1;
+            regulator.volume=GameMix.Effects*(inside?.35f:.21f);
             if(vent)
             {
                 pause-=dt;
                 if(pause<=0)
                 {
-                    if(remaining==0) remaining=8+random.Next(5);
+                    if(remaining==0)
+                    {
+                        remaining=8+random.Next(5);
+                        regulator.pitch=.94f+.1f*Unit();
+                        regulator.Play();
+                    }
                     for(int side=-1;side<=1;side+=2)
                     {
                         pool[cursor++%Capacity]=new Air {
@@ -61,7 +81,7 @@ namespace Titanium.Harbor
                     pause=--remaining==0?1.45f+.68f*Unit():.025f+.052f*Unit();
                 }
             }
-            else { remaining=0; pause=0; }
+            else { remaining=0; pause=0; if(regulator.isPlaying)regulator.Stop(); }
 
             int count=0;
             var bounds=new Bounds(head.position,Vector3.one*.5f);
@@ -96,6 +116,7 @@ namespace Titanium.Harbor
 
         internal void Release()
         {
+            if(regulator) Object.Destroy(regulator.gameObject);
             if(render) Object.Destroy(render.gameObject);
             Object.Destroy(mesh);
             Object.Destroy(film);

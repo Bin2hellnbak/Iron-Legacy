@@ -14,6 +14,9 @@ namespace Titanium.Harbor
         internal const int TickRate=20;
         readonly HarborWalk pilot;
         internal readonly CrewVoice Voice;
+        internal readonly HelmetCall Call;
+        internal OtherPilot Peer=>other;
+        internal void Signal(byte message) { if(HasPeer && crew && crew.IsSpawned) crew.Signal(message); }
         NetworkManager manager;
         UnityTransport transport;
         CrewState crew;
@@ -45,6 +48,7 @@ namespace Titanium.Harbor
         {
             pilot=player;
             Voice=new CrewVoice(player);
+            Call=new HelmetCall(this,player);
         }
 
         internal void Browse()
@@ -127,7 +131,7 @@ namespace Titanium.Harbor
             manager=root.AddComponent<NetworkManager>();
             manager.NetworkConfig=new NetworkConfig{
                 NetworkTransport=transport,EnableSceneManagement=false,TickRate=TickRate,
-                ConnectionApproval=true,ConnectionData=Encoding.UTF8.GetBytes(pilot.BuildId)
+                ProtocolVersion=28,ConnectionApproval=true,ConnectionData=Encoding.UTF8.GetBytes(pilot.BuildId)
             };
             root.SetActive(true);
             manager.ConnectionApprovalCallback=Approve;
@@ -172,6 +176,7 @@ namespace Titanium.Harbor
             if(id!=guest) return;
             if(crew && crew.IsSpawned) crew.Depart(id);
             guest=CrewState.Free;
+            Call.Reset();
             Voice.EndSession();
             other?.Hide();
             Tell("Your friend left. Still hosting.");
@@ -181,6 +186,7 @@ namespace Titanium.Harbor
 
         internal void Leave()
         {
+            Call.Reset();
             Voice.EndSession();
             if(!Active && !Connecting) return;
             closing=true;
@@ -267,13 +273,14 @@ namespace Titanium.Harbor
                 crew.Publish(new PilotFrame(pilot,++sequence));
             }
             if(connected) other?.Render(Busy);
-            Voice.Tick(connected && other?.Nearby==true ? crew : null);
+            Call.Update();
+            Voice.Tick(connected && (other?.Nearby==true || Call.Linked) ? crew : null);
             if(connected) other?.Speak(Voice.Hear);
         }
 
         internal void Listen(SpeechFrame frame,ulong sender)
         {
-            if(HasPeer && Member(sender) && Voice.Hear && other?.Nearby==true)
+            if(HasPeer && Member(sender) && Voice.Hear && other!=null && (other.Nearby || Call.Linked))
                 other.Listen(frame);
         }
 
@@ -281,7 +288,7 @@ namespace Titanium.Harbor
         {
             if(!HasPeer || !Member(sender) || !frame.Valid) return;
             other??=new OtherPilot(pilot);
-            if(other.Accept(frame) && !Hosting) pilot.Clock.Advance(frame.Day-pilot.Clock.Seconds);
+            if(other.Accept(frame) && !Hosting) pilot.Clock.Advance(frame.Day-pilot.Clock.SharedTime);
         }
 
         internal void Construct(int stage,Vector3 point,float yaw=0)
@@ -325,7 +332,7 @@ namespace Titanium.Harbor
             if(!closing && crew && crew.IsSpawned) crew.Release();
         }
 
-        void Tell(string text)
+        internal void Tell(string text)
         {
             notice=text;
             noticeUntil=Time.unscaledTime+4;

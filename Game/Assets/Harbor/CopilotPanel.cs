@@ -22,27 +22,28 @@ namespace Titanium.Harbor
             GUI.Label(r,text,type);
         }
 
-        public void Settings(float w,float h)
+        internal string Setting(int i)=>i switch
         {
-            float x=(w-1280)*.5f+688,y=(h-720)*.5f;
-            Bar(new(x-28,y+28,546,660),new Color(.026f,.061f,.086f,.96f));
-            Bar(new(x-28,y+28,546,3),cyan);
-            Line(new(x,y+48,470,28),"J A R V I S     /     C O P I L O T",15,cyan);
-            Line(new(x,y+84,480,48),"Voice & navigation",32,Color.white);
-            Line(new(x,y+143,480,32),"MICROPHONE     /     WINDOWS ENGLISH SPEECH",14,cyan);
-            bool Option(float left,float top,float width,string name,bool on)
-            {
-                var r=new Rect(x+left,y+top,width,44);
-                return ArcMenu.Button(r,name,ArcMenu.Icon.Settings,on,15);
-            }
-            if(Option(0,182,137,"Off",mode==0)) SelectMode(0);
-            if(Option(143,182,177,"Hold K",mode==1)) SelectMode(1);
-            if(Option(326,182,164,"Wake word",mode==2)) SelectMode(2);
-            Line(new(x,y+232,490,54),mode==2?"Say “Jarvis”, then speak when Listening appears. Local wake detection uses your mic in play.":
-                mode==1?"Hold K, wait for Listening, speak and release.":"Press J in the city to type a command or question.",16,Color.white);
+            0=>mode==0?"Off":mode==1?"Hold "+GameKeys.Name(UnityEngine.InputSystem.Key.K):"Wake word",
+            1=>string.IsNullOrWhiteSpace(key)?"Unavailable":fish?"On":"Off",
+            2=>preview?"Stop":"Play sample",
+            _=>loading?"Checking files…":installed?"Verify files":"Download  •  1.15 GB"
+        };
 
-            Line(new(x,y+298,490,24),"SPOKEN REPLIES     /     OPTIONAL",14,cyan);
-            if(Option(0,333,307,fish?"Fish Audio    /    On":"Fish Audio    /    Off",fish) && !string.IsNullOrWhiteSpace(key))
+        internal string SettingHint(int i)
+        {
+            if(i==0)return mode==2?"Say “Jarvis” and wait for Listening. Wake detection uses your microphone in play.":
+                mode==1?"Hold "+GameKeys.Name(UnityEngine.InputSystem.Key.K)+" until Listening appears, speak, then release.":
+                "Press "+GameKeys.Name(UnityEngine.InputSystem.Key.J)+" in play to type a command or question.";
+            if(i==1 || i==2)return string.IsNullOrWhiteSpace(key)?"Set FISH_API_KEY on this PC and restart to enable spoken replies.":
+                voiceStatus.Length>0?voiceStatus:"Fish Audio receives reply text when enabled. API charges may apply.";
+            return progress.Length>0?progress:"Optional Qwen and llama.cpp download. Built-in commands work without it.";
+        }
+
+        internal void SetOption(int i,int direction)
+        {
+            if(i==0)SelectMode((mode+direction+3)%3);
+            if(i==1 && !string.IsNullOrWhiteSpace(key))
             {
                 Hush();
                 voiceStatus="";
@@ -50,30 +51,21 @@ namespace Titanium.Harbor
                 PlayerPrefs.SetInt("pilot.fish",fish?1:0);
                 PlayerPrefs.Save();
             }
-            if(Option(317,333,173,preview?"Cancel test":"Test voice",preview))
+            if(i==2)
             {
-                if(preview) Hush();
-                else if(fish) TestVoice();
-                else voiceStatus="Turn on Fish Audio to test the selected voice.";
+                if(preview)Hush();
+                else if(fish)TestVoice();
+                else voiceStatus="Enable Fish Audio to test the selected voice.";
             }
-            Line(new(x,y+383,490,50),string.IsNullOrWhiteSpace(key) ?
-                "Set FISH_API_KEY on this PC and restart to enable voice." :
-                voiceStatus.Length>0 ? voiceStatus :
-                "When on, reply text goes to Fish Audio. Jarvis processes speech locally. API charges may apply.",16,Color.white);
-
-            Line(new(x,y+449,490,24),"GENERAL QUESTIONS     /     LOCAL AI",14,cyan);
-            if(Option(0,480,490,loading?"Checking files...  "+progress:installed?"Installed    /    Verify or repair":"Download Qwen + llama.cpp    /    1.15 GB",false)
-                && !loading && !asking)
+            if(i==3 && !loading && !asking)
             {
                 progress="";
                 loading=Send("install");
-                if(!loading) progress="Helper unavailable.";
+                if(!loading)progress="Helper unavailable.";
             }
-            Line(new(x,y+528,490,55),!loading && progress.Length>0 ? progress :
-                "Commands work without a download. AI answers can be wrong.",16,Color.white);
-            Bar(new(x,y+599,490,1),cyan);
-            Line(new(x,y+611,490,52),"Try   Jarvis, fly me to the nearest pad\nSay stop or use movement controls to take over.",16,Color.white);
         }
+
+        internal void EndPreview(){if(preview)Hush();}
 
         void SelectMode(int value)
         {
@@ -120,8 +112,8 @@ namespace Titanium.Harbor
                 {
                     float x=w*.5f-300;
                     string state=Guide.Active ? "AUTO   /   "+Guide.Label : "J A R V I S";
-                    state+=Prompt ? ready ? (heard && mode==1 ? "     /     Heard you - release K" : "     /     Listening") :
-                        "     /     Mic starting" : speaking ? "     /     Speaking" : pending!=null ? "     /     Preparing voice..." : "     /     J  Type";
+                    state+=Prompt ? ready ? (heard && mode==1 ? GameKeys.Prompt("     /     Heard you - release K") : "     /     Listening") :
+                        "     /     Mic starting" : speaking ? "     /     Speaking" : pending!=null ? "     /     Preparing voice..." : GameKeys.Prompt("     /     J  Type");
                     float height=visible?Mathf.Clamp(52+Mathf.Ceil(Reply.Length/60f)*21,84,236):36;
                     float top=p.Crew.Notice==null?32:82;
                     Bar(new(x-14,top,628,height),dark);

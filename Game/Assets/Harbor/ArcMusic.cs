@@ -29,7 +29,7 @@ namespace Titanium.Harbor
         void Update()
         {
             if (!source) return;
-            source.volume=Mathf.MoveTowards(source.volume,target,Time.unscaledDeltaTime*(target>0?1.35f:.7f));
+            source.volume=Mathf.MoveTowards(source.volume,target*GameMix.Music,Time.unscaledDeltaTime*(target>0?1.35f:.7f));
             if (target==0 && source.volume==0 && source.isPlaying) source.Stop();
         }
     }

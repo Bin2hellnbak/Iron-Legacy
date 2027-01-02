@@ -4,10 +4,14 @@ The director selected Unity 6 with C# and native Windows 10/11 x64 distribution.
 
 ## Sandbox backlog
 
+- [Large continuous island](https://github.com/Bin2hellnbak/Iron-Legacy/issues/110) · Shape the map into a natural, irregular island with beaches, coves and rocky headlands extending down into the seabed. Blend the desert, city, forest and snowy mountain biomes gradually. Preserve roads, saved sites and buildable areas. Walk, swim and fly the coastline in both directions to check that visible terrain and collision agree throughout.
+
 - [First connected world](https://github.com/Bin2hellnbak/Iron-Legacy/issues/98) — review open ground, rugged silhouettes, bridge transitions, water and lighting in motion. Keep The Cave, The Desert, The Highlands and The City consistent at close and distant ranges. Add an improvised camouflaged supply checkpoint into the mountainside outside the cave later. Refine the pine branches, entrance rock face, upper-body deformation and natural swim strokes, including treading, breathing and kicks.
 - [Future building and shared energy](https://github.com/Bin2hellnbak/Iron-Legacy/issues/99) — preserve the 9 m square gantry base. Size square foundations to clear the entire machine including moving arms, wall thickness, corners and a margin. Toggle snapping, center the base on the slab and snap walls to edges. Each connected base supplies its own machines without wires. The gantry will consume power to operate. Near a base, show energy remaining / capacity and current draw. Keep this separate from the suit battery.
 - Weather — transition between clear skies, rain and storms. Respect overhead cover and share conditions between players. In first person, rain on the closed faceplate should splatter when looking up, streak with gravity as the gaze drops and stream to the edges in flight. Test visibility, lighting and performance across locations.
-- Future interface — give Display, Audio, Key bindings and Jarvis their own pages. Put both music and sound effects sliders and all voice controls in Audio. Default I to inventory. Support saved rebinding, conflict detection and updated prompts. Preserve the existing in-suit HUD.
+- [Current controls and suit display](https://github.com/Bin2hellnbak/Iron-Legacy/issues/103) — verify rebinding, the mix and Mark III OS at title and pause. Keep the unsuited heart out of the visor. Preserve different boot identities for future suits.
+- [Surface scraping](https://github.com/Bin2hellnbak/Iron-Legacy/issues/107) — close the gap between the visible suit and contact point. Separate gradual surface contamination from persistent damage.
+- [Lunar phases](https://github.com/Bin2hellnbak/Iron-Legacy/issues/106) — advance across nights and match both players.
 - Future progression — independent suit ownership, multiple build sites, resource acquisition and balancing need their own tasks.
 
 ## Development milestones

@@ -4,6 +4,13 @@
 
 ## Available
 
+The newest unclaimed work is [here](https://github.com/Bin2hellnbak/Iron-Legacy/issues/?q=is%3Aissue+is%3Aopen+no%3Aassignee+sort%3Acreated-desc). Check the live assignee, branch and module overlap before starting. Add new findings to the corresponding issue so they survive both chats.
+
+| Task | What to verify |
+| --- | --- |
+| [TM-058 · Island coastline](https://github.com/Bin2hellnbak/Iron-Legacy/issues/110) | Future world pass. Begin by mapping rough transitions around the island from the air and the seabed. Attach views and coordinates before relocating anything. |
+| [TM-059 · Cooperative worlds](https://github.com/Bin2hellnbak/Iron-Legacy/issues/111) | Future building pass. Start with separate host and visitor saves, then test switching worlds. Preserve the old gantry when designing multiple sites. Agree on replenishing materials before changing progression. |
+
 [TM-049 · Modular foundations and base power](https://github.com/Bin2hellnbak/Iron-Legacy/issues/99) is future work. See [the sandbox queue](ROADMAP.md#sandbox-backlog) for other follow-ups. Claim an issue and list affected files before editing.
 
 ## Assigned
@@ -15,6 +22,20 @@
 ## In progress
 
 | Task | Owner | Current state and next check |
+| --- | --- | --- |
+| [TM-054 · Lunar phases](https://github.com/Bin2hellnbak/Iron-Legacy/issues/106) | Bin2hellnbak (Codex) | Check the same phase from two PCs across nights and late joins. |
+| [TM-055 · Visible flight scrapes](https://github.com/Bin2hellnbak/Iron-Legacy/issues/107) | Bin2hellnbak (Codex) | Check contact at speed. Loose sand blows off, water removes residue, wear lasts until repair. |
+| [TM-057 · Desert coast terrain gaps](https://github.com/Bin2hellnbak/Iron-Legacy/issues/109) | Bin2hellnbak (Codex) | Priority bug. Underwater near the desert, the ground appears missing but blocks the pilot. Match the visible shore to collision and test all world transitions for gaps in both directions. |
+| [TM-056 · Suit calls](https://github.com/Bin2hellnbak/Iron-Legacy/issues/108) | Bin2hellnbak (Codex) | Local test call and mutual two-player calls. Verify the remote reversed HUD tracks the lit face, lip sync, glance, static, mask reconnect and opt-in voice. |
+| [TM-051 · Settings, Mark III OS and flight](https://github.com/Bin2hellnbak/Iron-Legacy/issues/103) | Bin2hellnbak (Codex) | `feat/tm-051-settings` · Check saved controls, mix, HUD, rain, boost, water wash and world lettering. |
+| [TM-052 · Curved jet trails](https://github.com/Bin2hellnbak/Iron-Legacy/issues/104) | Bin2hellnbak (Codex) | A distant second pilot sees the path of a fast turn. Existing vapour remains where it was emitted after cutoff and disperses without bridges on discontinuities. |
+| [TM-053 · Underwater helmet and jets](https://github.com/Bin2hellnbak/Iron-Legacy/issues/105) | Bin2hellnbak (Codex) | Auto-seal and lock underwater. Keep upward launch. Steam and bubbles change to normal exhaust at each nozzle independently. |
+
+## Earlier work and playtest follow-ups
+
+These rows record prior ownership and retests. Consult the linked issue for current status. The underwater update shipped in v0.1.27. The camera-switch listening check still needs headphones.
+
+| Task | Owner | Next check |
 | --- | --- | --- |
 | [TM-050 · Underwater detail](https://github.com/Bin2hellnbak/Iron-Legacy/issues/101) | Bin2hellnbak (Codex) | `feat/tm-050-seabed` · Retest the seabed, water hits, glancing flight, persistent repair, survey coverage, open-visor blur and camera sound in solo and co-op. |
 | [TM-048 · Connected world and first build](https://github.com/Bin2hellnbak/Iron-Legacy/issues/98) | Bin2hellnbak (Codex) | `feat/tm-048-desert-start` · Retest the cave exit, bridge, cargo, gantry, piloting, arm pose and underwater transitions with both players. |

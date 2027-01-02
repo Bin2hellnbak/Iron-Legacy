@@ -1,4 +1,5 @@
 Shader "Iron Legacy/Sea" {
+Properties { [NoScaleOffset] _Slopes ("Wave slopes", 2D) = "gray" {} }
 SubShader {
  Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" }
  Cull Off
@@ -37,25 +38,25 @@ SubShader {
  }
 struct V {float4 pos:SV_POSITION; float3 world:TEXCOORD0;};
  V vert(float3 p:POSITION) {V o; o.world=TransformObjectToWorld(p); o.pos=TransformWorldToHClip(o.world); return o;}
- // Non-aligned wave trains. Filter each octave at its screen footprint
- // instead of sampling high-frequency normals all the way to the horizon.
+ TEXTURE2D(_Slopes);
+ SAMPLER(sampler_Slopes);
+
+ // Each band travels at its own speed. Sample wrapped, mip-filtered slopes
+ // in the local wind frame and rotate the slope back into world space.
+ float2 bandSlope(float2 p, float2 dir, float span, float speed) {
+   float2 side=float2(-dir.y,dir.x);
+   float2 uv=float2(dot(dir,p)-_Time.y*speed,dot(side,p))/span;
+   float2 g=SAMPLE_TEXTURE2D(_Slopes,sampler_Slopes,uv).rg-(128./255.);
+   return dir*g.x+side*g.y;
+ }
  float2 ripple(float2 p) {
-   float t=_Time.y;
-   float footprint=max(length(ddx(p)),length(ddy(p)));
-   float2 wind=float2(.87,.493);
-   float2 result=0.;
-   float2 bend=sin(mul(float2x2(.138,.081,-.038,.121),p)+float2(.18,-.27)*t)
-       +.7*cos(p*.217-t*.34)+3.6*sin(p.yx*.061+t*.16);
-   float rate=.95, amp=.045;
-   [unroll] for(int j=0;j<7;j++){
-      float phase=dot(p+1.31*bend,wind)*rate+t*sqrt(rate)*1.41+1.28*sin(dot(p,wind.yx)*rate*.61+t*.42);
-      float fade=1.-smoothstep(.32,2.46,rate*footprint);
-      result+=amp*fade*wind*(sin(phase)+.19*sin(2.31*phase+1.37*j));
-      wind=mul(float2x2(.391,-.9204,.9204,.391),wind);
-      amp*=.88;
-      rate*=1.927;
-   }
-   return result*(1.-smoothstep(.026,.49,footprint)*.84);
+   float2 roll=bandSlope(p,float2(.85,.527),82.,2.12);
+   float2 bend=p+roll*.59;
+   float2 chop=bandSlope(bend,float2(.976,.218),26.8,1.11);
+   float2 crossSea=bandSlope(bend,float2(.29,.957),16.73,.78);
+   float2 eddies=bandSlope(p,float2(-.667,.745),6.11,.48);
+   float2 capillary=bandSlope(p,float2(.726,.688),2.49,.29);
+   return (.325*roll+.354*chop+.242*crossSea+.17*eddies+.125*capillary)*(1.+.30*_QuayCycle.w);
  }
  half4 frag(V i):SV_Target {
    clip(i.world.y+2.071);
@@ -69,21 +70,24 @@ struct V {float4 pos:SV_POSITION; float3 world:TEXCOORD0;};
    float3 n=normalize(float3(slope.x,1,slope.y));
    if(_WorldSpaceCameraPos.y < -2.07) {
       float shaft=pow(saturate(dot(-eye,normalize(float3(.21,1.,.18)+float3(slope.x,0.,slope.y)))),8.);
-      float3 below=lerp(float3(.032,.21,.25),float3(.4,.79,.87),shaft*.72+.18+slope.y);
+      float3 below=lerp(float3(.047,.168,.172),float3(.43,.74,.72),shaft*.72+.18+slope.y);
       return half4(lerp(below*(1.-.84*_QuayCycle.x),unity_FogColor.rgb,smoothstep(8.,36.,d)),1.);
    }
    float3 ref=reflect(-eye,n);
-   float glint=pow(saturate(dot(ref,GetMainLight().direction)),lerp(170.,42.,saturate(d*.005)));
-   float fresnel=pow(1.-saturate(dot(eye,n)),3.7);
-   float3 sky=lerp(float3(.49,.67,.76),float3(.12,.32,.49),saturate(ref.y*2.3));
-   float current=sin(dot(p,float2(.051,.073))+.79*sin(.15*p.y)+sin(.37*p.x+.27*p.y)+_Time.y*.22);
-   float3 water=lerp(float3(.009,.076,.103)*(1.+.85*slope.y+.046*current),sky,fresnel);
+   float glint=pow(saturate(dot(ref,GetMainLight().direction)),lerp(235.,52.,saturate(d*.006+.25*_QuayCycle.w)));
+   float fresnel=(.026+.94*pow(1.-saturate(dot(eye,n)),4.65));
+   float3 sky=lerp(float3(.43,.53,.58),float3(.15,.27,.35),saturate(ref.y*2.1));
+   sky=lerp(sky,float3(.23,.29,.31),.87*_QuayCycle.w);
+   float current=bandSlope(p,float2(.85,.527),224.,.38).x;
+   float3 body=lerp(float3(.020,.067,.067),float3(.048,.090,.074),saturate(.43+1.4*current));
+   body*=(1.+.78*slope.y+.34*slope.x)*(1.-.38*_QuayCycle.w);
+   float3 water=lerp(body,sky,fresnel);
    water*=lerp(float3(1,1,1),float3(.028,.05,.10),_QuayCycle.x);
-   float3 shine=lerp(float3(4,3.32,2.44),float3(.24,.53,1.15),_QuayCycle.x);
+   float3 shine=lerp(float3(3.6,3.08,2.46),float3(.24,.53,1.15),_QuayCycle.x);
    water+=_QuayCycle.y*float3(.22,.046,.016)*pow(1-saturate(eye.y),3);
    float fleck=saturate(.65+1.8*slope.y+.35*sin(dot(p,float2(7.,-13.))+_Time.y*3.+slope.x*21.));
    water=lerp(water,float3(.68,.89,.96)*(1.-.84*_QuayCycle.x),saturate(foam*(.54+.74*fleck)));
-   return half4(lerp(water+glint*shine,unity_FogColor.rgb,smoothstep(50,360,d)),1);
+   return half4(lerp(water+glint*shine*(1.-.94*_QuayCycle.w),unity_FogColor.rgb,smoothstep(50,360,d)),1);
  }
  ENDHLSL
  }

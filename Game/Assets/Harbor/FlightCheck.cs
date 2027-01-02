@@ -10,6 +10,11 @@ namespace Titanium.Harbor
     {
         public static void Run(HarborWalk player, SkinnedMeshRenderer skin, Action<bool,string> expect)
         {
+            var trailOrigin=new Vector3(2,34,-89);
+            var impulse=new Vector3(0,-.34f,-5);
+            var parcel=JetHistory.Drift(trailOrigin,impulse,.12f);
+            expect(parcel.y<trailOrigin.y && JetHistory.Drift(trailOrigin,impulse,1).y<=parcel.y &&
+                JetHistory.Drift(trailOrigin,Vector3.back*5,1).y==trailOrigin.y,"exhaust drifts along its original direction");
             var rig = player.Rig;
             var joints = rig.Bones;
             var bind = new List<Vector4>();
@@ -24,6 +29,31 @@ namespace Titanium.Harbor
                 CheckPitch(player,hz,expect);
                 CheckRecovery(player,hz,expect);
                 CheckSkim(player,hz,expect);
+                // Check each direction in clear air. At speed the outlets point
+                // aft along the new course, rather than vertically down.
+                foreach(var axis in new[]{Vector2.left,Vector2.right,Vector2.down,new Vector2(1,1).normalized})
+                {
+                    player.Respawn();
+                    player.Body.enabled=false;
+                    player.transform.position=new Vector3(0,186,-70);
+                    player.Body.enabled=true;
+                    player.ToggleFlight();
+                    Vector3 path=Quaternion.Euler(0,player.Yaw,0)*new Vector3(axis.x,0,axis.y);
+                    Vector3 start=player.transform.position;
+                    int shocks=rig.Surge.ShockId;
+                    player.Simulate(axis,true,false,dt);
+                    expect(Vector3.Dot(player.transform.position-start,path)>52*dt,"directional boost "+axis+" "+hz);
+                    for(int i=1;i<=hz;i++)player.Simulate(axis,true,false,dt);
+                    player.RestoreView();
+                    expect(rig.Surge.ShockId==shocks+1,"single directional shock "+hz);
+                    for(int side=0;side<2;side++)
+                    {
+                        var palm=joints[8+8*side].TransformDirection(FlightPose.PalmNormal(side*2-1));
+                        var sole=-joints[11+8*side].up;
+                        expect(Vector3.Dot(palm,sole)>.99f && Vector3.Dot(palm,path)<-.55f,
+                            "aligned high-speed outlets "+axis+" "+hz+" "+Vector3.Dot(palm,path));
+                    }
+                }
                 // Ground contact from the last drop can change the launch
                 // impulse. Give the boost test clear air above the crane.
                 player.Respawn();
@@ -43,8 +73,8 @@ namespace Titanium.Harbor
                 for (int i=0;i<hz*7;i++)
                 {
                     player.Simulate(Vector2.up,true,false,dt);
-                    if(i==hz)early=player.MeasuredSpeed;
-                    if(i==hz*3)mid=player.MeasuredSpeed;
+                    if(i==0) { early=player.MeasuredSpeed;expect(rig.Surge.ShockId==beforeShock+1,"burst on first frame"); }
+                    if(i==hz)mid=player.MeasuredSpeed;
                     player.RestoreView();
                     float arm = -Mathf.DeltaAngle(0,joints[7].localEulerAngles.x);
                     float leg = Mathf.DeltaAngle(0,joints[10].localEulerAngles.x);
@@ -57,7 +87,7 @@ namespace Titanium.Harbor
                 }
                 expect(bend>42 && flex>43 && kneeFrame>elbowFrame,"staggered boost tuck "+hz);
                 expect(cruise>.27f && cruise<.69f && joints[0].up.z>.88f &&
-                    early>24 && early<29 && mid>40 && mid<54 && player.MeasuredSpeed>80 &&
+                    early>53 && early<57 && mid>61 && mid<69 && player.MeasuredSpeed>80 &&
                     player.MeasuredSpeed<81.2f && rig.Surge.ShockId==beforeShock+1,"progressive boost "+hz);
                 Debug.Log($"FLIGHT {hz} Hz {early:F1} / {mid:F1} / {player.MeasuredSpeed:F1} m/s, {pulses} wave");
                 expect(Quaternion.Angle(joints[7].localRotation,Quaternion.identity)<14 &&
@@ -163,7 +193,7 @@ namespace Titanium.Harbor
             float dt=1f/hz;
             var slab=GameObject.CreatePrimitive(PrimitiveType.Cube);
             slab.transform.position=new Vector3(0,131.5f,0);
-            slab.transform.localScale=new Vector3(32,1,120);
+            slab.transform.localScale=new Vector3(32,1,310);
             Physics.SyncTransforms();
             p.Body.enabled=false;
             p.transform.position=new Vector3(0,132.05f,-33);
@@ -171,13 +201,17 @@ namespace Titanium.Harbor
             for(int i=0;i<10;i++)p.Simulate(Vector2.zero,false,false,dt);
             p.ToggleFlight();
             for(int i=0;i<hz;i++)p.Simulate(Vector2.up,true,false,dt);
-            bool skim=false;
+            bool skim=false,touch=false;
             for(int i=0;i<hz*.82f;i++)
             {
                 p.Simulate(Vector2.up,true,false,dt,false,true);
                 skim|=p.Grazing;
+                touch|=p.ContactType==1 && p.RubDistance<.025f && p.RideOffset<-.06f;
+                if(!p.Grazing)expect(p.ContactType==0,"no contact feedback in air");
+                if(p.Flying && p.Falls.Brace>0)expect(false,"brace during powered glide "+hz);
             }
             Debug.Log($"SKIM {hz} graze {skim} flying {p.Flying} marks {p.Falls.Wear.Count}");
+            expect(touch,"armour brushes slab at "+hz);
             expect(skim && p.Flying && !p.Falls.Locked && p.Falls.Wear.Count>0 &&
                 p.Falls.Suit.Damaged,"shallow flight scrape "+hz);
             for(int i=0;i<hz*2;i++)p.Simulate(Vector2.zero,false,false,dt,true);
@@ -188,6 +222,13 @@ namespace Titanium.Harbor
                 SurfaceWake.Entry(28,12,true)>SurfaceWake.Entry(5,12,false) &&
                 SurfaceWake.Skim(.5f,45)>.8f && SurfaceWake.Skim(5,65)==0 &&
                 AirRush.Strength(0)==0 && AirRush.Strength(25)<AirRush.Strength(76),"entry and airflow curves");
+            var wear=p.Falls.Wear;
+            int count=wear.Count;
+            wear.Dirt(1,1);
+            wear.Weather(.75f,false,81);
+            expect(wear.Sand>0 && wear.Sand<1 && wear.Mud==1,"wind shifts loose sand");
+            wear.Weather(6,true,0);
+            expect(wear.Sand==0 && wear.Mud==0 && wear.Count==count,"washing preserves scratches");
             p.Falls.Wear.Repair();
             slab.SetActive(false);
             UnityEngine.Object.Destroy(slab);

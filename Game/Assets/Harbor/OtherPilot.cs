@@ -11,6 +11,7 @@ namespace Titanium.Harbor
         readonly GameObject root=new("Second pilot");
         readonly WalkerRig rig;
         readonly PlateWear wear;
+        ScrapeFX friction;
         readonly FallPose fall;
         readonly ThrusterAudio engines;
         readonly HarborAudio sound;
@@ -22,12 +23,20 @@ namespace Titanium.Harbor
         byte strike, foot;
         bool visor;
         PilotSpeech speech;
+        internal WalkerRig Avatar => rig;
+        internal PilotFrame Frame => target;
+        internal bool Suited => visible && target.Equipped && Time.unscaledTime-received<2;
         internal Vector3 Position => root.transform.position;
         internal bool Nearby => visible && (root.transform.position-local.transform.position).sqrMagnitude<32*32;
         internal void Listen(in SpeechFrame frame) => (speech??=new PilotSpeech(rig)).Push(frame);
         internal void Speak(bool enabled)
         {
-            if(enabled && Nearby) speech?.Tick();
+            bool linked=local.Crew.Call.Linked;
+            if(enabled && (Nearby || linked))
+            {
+                speech?.Link(linked);
+                speech?.Tick();
+            }
             else speech?.Reset();
         }
 
@@ -63,6 +72,7 @@ namespace Titanium.Harbor
         {
             if(visible && unchecked((int)(value.Number-target.Number))<=0) return false;
             wear.Follow(value.WearRevision,value.Stamp);
+            if(value.Equipped && !value.Landing)wear.Dirt(value.Sand/255f,value.Mud/255f);
             bool snap=!visible || (value.Position-target.Position).sqrMagnitude>64;
             if(snap)
             {
@@ -120,7 +130,7 @@ namespace Titanium.Harbor
             }
             else if(last.Equipped) sound.StopServo();
             visor=target.Open;
-            rig.Surge.Step(target.Boost,motion.magnitude,dt);
+            rig.Surge.Step(target.Boost,dt);
             rig.Animate(motion,target.Ground,vertical,dt,angle,Mathf.DeltaAngle(yaw,angle)/dt,
                 0,Mathf.Lerp(last.Bank,target.Bank,t),target.Flying,phase);
             yaw=angle;
@@ -170,6 +180,10 @@ namespace Titanium.Harbor
             }
             strike=target.Strike;
             if(held || bay || target.Landing || target.Air>=0) foot=target.Foot;
+            if(target.Flying && !target.Landing)
+                rig.Bones[0].position+=Vector3.up*Mathf.Lerp(last.Ride,target.Ride,t);
+            if(target.Surface!=0)friction??=new ScrapeFX();
+            friction?.Frame(held?(byte)0:target.Surface,root.transform.position+target.Friction,motion);
             rig.DrawThrust(local.View.transform,true);
             joints.UpdateMotors(dt,suit.Equipped && !held);
             engines.Mix(dt,target.Flying && suit.Equipped,held,motion.magnitude);
@@ -197,6 +211,8 @@ namespace Titanium.Harbor
                 PilotContacts.Leave(root.transform);
                 root.SetActive(false);
             }
+            friction?.Release();
+            friction=null;
             visible=false;
         }
 

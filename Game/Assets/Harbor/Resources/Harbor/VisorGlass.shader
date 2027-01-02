@@ -3,6 +3,7 @@ Shader "Iron Legacy/VisorGlass"
     Properties
     {
         _MainTex ("Blit",2D) = "white" {}
+        _ReverseLink ("Helmet link", Float) = 0
         _Panel ("Width, height, scale, seconds",Vector) = (1280,720,1,0)
         _Rails ("Bearing, mode, shutdown, opacity",Vector) = (55,669,0,1)
         _Dials ("Speed and altitude centres",Vector) = (128,599,1152,599)
@@ -20,9 +21,16 @@ Shader "Iron Legacy/VisorGlass"
             #pragma fragment frag
             #include "UnityCG.cginc"
             float4 _Panel, _Rails, _Dials, _Data, _Optics;
-            float _Charge;
-            float4 vert(float4 vertex:POSITION) : SV_POSITION { return UnityObjectToClipPos(vertex); }
-            float stroke(float d,float halfWidth) {return 1-smoothstep(halfWidth-.55,halfWidth+.55,abs(d));}
+            float _ReverseLink;
+            struct GlassVaryings { float4 position:SV_POSITION; float2 uv:TEXCOORD0; };
+            GlassVaryings vert(float4 vertex:POSITION, float2 uv:TEXCOORD0)
+            {
+                GlassVaryings o;
+                o.position=UnityObjectToClipPos(vertex);
+                o.uv=uv;
+                return o;
+            }
+            float stroke(float d,float halfWidth) {return 1-smoothstep(halfWidth-.55,halfWidth+.55+_ReverseLink*.77,abs(d));}
             float ridge(float d,float w) {return saturate(1-abs(d)/w);}
             float noise(float2 q)
             {
@@ -44,9 +52,11 @@ Shader "Iron Legacy/VisorGlass"
                 return (.90*ticks+.70*stroke(x-56,.55)+index+.65*divider)*band;
             }
 
-            float4 frag(float4 position:SV_POSITION) : SV_Target
+            float4 frag(GlassVaryings v) : SV_Target
             {
-                float2 dim=_Panel.xy, pos=position.xy/_Panel.z, p=pos-dim*.5;
+                float2 dim=_Panel.xy;
+                float2 pos=_ReverseLink>0 ? float2(1-v.uv.x,1-v.uv.y)*dim : v.position.xy/_Panel.z;
+                float2 p=pos-dim*.5;
                 float t=_Panel.w;
                 // An interrupted signal tears in bands then breaks into pixels.
                 // Only the electronics shift. Camera and armour stay fixed.
@@ -100,11 +110,11 @@ Shader "Iron Legacy/VisorGlass"
 
                 // Projected glass. Preserve a clear view along the centreline.
                 float2 dl=pos-_Dials.xy, dr=pos-_Dials.zw;
-                float top=pos.y-_Rails.x, low=pos.y-_Rails.y;
+                float top=pos.y-_Rails.x;
                 float a=abs(p.x);
                 float radius=length(p);
                 float l=smoothstep(.43,.60,t),r=smoothstep(.49,.66,t);
-                float head=smoothstep(.38,.53,t),mode=smoothstep(.56,.72,t);
+                float head=smoothstep(.38,.53,t);
                 float boot=smoothstep(.26,.43,t)*(1-smoothstep(.79,1.12,t));
                 float live=smoothstep(1.09,1.46,t);
                 float ink=instrument(dl,_Data.x,-1)*l+instrument(dr,_Data.y,1)*r;
@@ -120,12 +130,7 @@ Shader "Iron Legacy/VisorGlass"
                 ink+=tape*(stroke(tick,.55)*step(abs(top+len*.5),len*.5)+stroke(top+1,.42)*.46);
                 back=max(back,(.63-.42*smoothstep(12,15,abs(top)))*(1-smoothstep(18,32,abs(top)))*saturate((span-a)/65)*head);
                 warm+=head*stroke(top-18+abs(p.x)*.62,.95)*step(a,7);
-                ink+=mode*stroke(low,.43)*step(70,a)*saturate((183-a)/110);
                 float charge=smoothstep(.27,.84,t);
-                float meter=smoothstep(.92,1.22,t);
-                float track=stroke(low+18,1.05)*step(a,67)*step(.14,frac((p.x+67)/6.7));
-                ink+=meter*track*(.22+.78*step(p.x,_Charge*134-67));
-                back=max(back,mode*(1-smoothstep(7,57,abs(low+15)))*(1-smoothstep(60,177,a)));
                 // A fine projected reference, leaving the centre unobstructed.
                 float reticle=stroke(radius-16,.45)*step(11,abs(p.x))*step(abs(p.y),6);
                 reticle+=stroke(p.y,.48)*stroke(a-22,3)+stroke(p.x,.48)*stroke(p.y-17,2.5);
@@ -160,6 +165,14 @@ Shader "Iron Legacy/VisorGlass"
                     float emblem=stroke(p.y+35+a*.40,1.65)*step(a,16)+stroke(p.x,1.52)*step(abs(p.y+31),5);
                     ink+=boot*saturate(emblem);
                     back=max(back,(1-smoothstep(76,105,radius))*boot);
+                }
+                if(_ReverseLink>0)
+                {
+                    // Only the projected instruments are visible from behind.
+                    // Reflections and the boundary of the glass face the pilot.
+                    float instruments=max(0,ink-live*rail);
+                    return float4(lerp(float3(.06,.68,1),amber,saturate(warm)),
+                        saturate(instruments*2.6+warm)*.9);
                 }
                 float rim=live*vignette;
                 float alpha=max(back*.74,rim*.51+fresnel*.13*live);

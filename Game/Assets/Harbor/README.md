@@ -2,6 +2,12 @@
 
 Play begins in HighPass at the rear of The Cave. Follow the road to The City or The Highlands. Workshop manages the portable gantry, shared supplies and holographic preview. The waterfront notes below describe the older district. Current decisions and controls are in [Game design](../../../GAME_DESIGN.md) and [Playtesting](../../../PLAYTESTING.md).
 
+## Pilot communication and contact
+
+Keep calls optional. CrewSession connects an accepted link to the same speech decoder used for proximity. The portrait renders only game meshes. Keep the caller's instrument values on PilotFrame and the facing projection on their animated head. Never add device capture to the portrait. A real mask opening interrupts the image until resealed.
+
+The flight controller resolves glancing motion along terrain. PlateWear locates the support point on the posed mesh. Only an actual hit can authorize surface effects and damage. Keep temporary deposits separate from permanent wear channels. All tests must use disposable saves. Never retain a new copy of the Windows export per test.
+
 ## Waterfront loop
 
 `CoastalCity` builds Meridian to the north and Tideway to the east. Keep the road centres at x = 0, z = -20 and z = 112 clear through the three bridge approaches. `CityCheck` drives the player across each span, checks steel contact and overhead clearance on the four pads, and compares footfalls. The automatic fitting walk stays on the original quay to avoid routing across open water.
@@ -37,7 +43,7 @@ Surface textures and sky come from Poly Haven under [CC0](https://polyhaven.com/
 
 `VisorDisplay` reads `Faceplate.Travel` from the shared visor. `HarborMenu` advances it once in LateUpdate and draws the glass only during a first-person repaint. `HelmetInterior` submits the equipped armour mesh and its actual `TitaniumFinish` material from the eye position. `MachineLining` subdivides the existing inward faces on load and mills the carrier relief in place. The moving lining is fully weighted to joint 21. It uses `plateLining` in `SuitLining.hlsl` for the copper tracks, pressure seals, fins, sockets and metal highlights. Their transform is the current joint matrix times its bind pose. The fourth component of the rest coordinate identifies the moving lining. Use the same lining and rim calculations in both views. Only the optical aperture and electronic clearing wave depend on the inside view. Keep one faceplate, with no separate camera model or replacement material. `VisorGlass.shader` handles the electronic wavefronts, animated instruments and shutdown breakup. Shader and text share one 1280 × 720 reference space. Speed measures horizontal displacement on foot and three-dimensional travel in flight. Altitude is relative to the starting quay. `VisorCheck` exercises the timeline at 30, 60 and 120 Hz, checks the lining against the original index stream and simulates discharge, pause and recharge.
 
-`TerrainPulse` draws the map batches with a depth-tested survey material for a short interval every 16 seconds. `SuitPanel` only draws from `VisorDisplay`. Keep the left silhouette and one weakest-zone caption instead of a table. Its small RG projection stores a one-based plate ID and shading per pixel. Generate it with `node Tools/Project-Armour.mjs` from the repository root. It is a status diagram, never a substitute for the physical faceplate.
+`TerrainPulse` draws the map batches with a depth-tested survey material for one sweep during initial boot. `SuitPanel` only draws from `VisorDisplay`. Use the left silhouette and represent plate condition by colour alone. Its small RG projection stores a one-based plate ID and shading per pixel. Generate it with `node Tools/Project-Armour.mjs` from the repository root. It is a status diagram, never a substitute for the physical faceplate.
 
 During powered flight, `FlightPose` applies a single finger blend shape to the armour and aims the palms and soles after the leg solver. `SuitJets` supplies four nozzle frames in one dynamic mesh. `Exhaust.shader` integrates flowing blue flames along the view ray inside each volume. `TitaniumFinish.shader` uses the same nozzle positions for the reflected blue light. The jets use the simulation clock and hide with the body or pause menu.
 

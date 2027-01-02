@@ -89,7 +89,7 @@ namespace Titanium.Harbor
             if(!dust) Init();
             var point=pos+Vector3.up*.06f;
             dust.transform.position=point;
-            hit.volume=.94f+.06f*force;
+            GameMix.Level(hit,.94f+.06f*force);
             hit.pitch=1-.105f*force;
             hit.PlayOneShot(thud);
             hit.PlayOneShot(clang,.69f);

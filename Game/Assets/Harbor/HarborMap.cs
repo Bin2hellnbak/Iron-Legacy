@@ -60,7 +60,9 @@ namespace Titanium.Harbor
             var sky=new Material(Resources.Load<Shader>("Harbor/Horizon"));
             sky.mainTexture=Resources.Load<Texture2D>("Harbor/kloofendal_48d_partly_cloudy_puresky_1k");
             RenderSettings.skybox=sky;
-            y.Box(new Material(Resources.Load<Shader>("Harbor/Sea")),0,-2.17f,-385,4100,.2f,4100);
+            var water=new Material(Resources.Load<Shader>("Harbor/Sea"));
+            water.SetTexture("_Slopes",HarborChop.Get());
+            y.Box(water,0,-2.17f,-385,4100,.2f,4100);
             var sediment=new Material(Resources.Load<Shader>("Harbor/Reef"));
             sediment.SetFloat("_Bed",1);
             sediment.mainTexture=Resources.Load<Texture2D>("Harbor/aerial_rocks_04_diff_1k");

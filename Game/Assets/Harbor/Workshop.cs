@@ -155,7 +155,7 @@ namespace Titanium.Harbor
 
         internal bool Input(Keyboard keys,Gamepad pad,Mouse mouse,float dt)
         {
-            bool bag=keys?.iKey.wasPressedThisFrame==true;
+            bool bag=GameKeys.Tap(keys,Key.I)==true;
             if(inventoryOpen)
             {
                 if(bag || keys?.escapeKey.wasPressedThisFrame==true || pad?.buttonEast.wasPressedThisFrame==true)
@@ -169,7 +169,7 @@ namespace Titanium.Harbor
                 return true;
             }
             if(!p.Paused && !p.Fitting && !p.Falls.Locked && !placing && !p.Choosing && NearestDrop()!=0 &&
-                (keys?.eKey.wasPressedThisFrame==true || pad?.buttonWest.wasPressedThisFrame==true))
+                (GameKeys.Tap(keys,Key.E)==true || pad?.buttonWest.wasPressedThisFrame==true))
             {
                 SendTransfer(-2-NearestDrop(),Vector3.zero);
                 return true;
@@ -179,7 +179,7 @@ namespace Titanium.Harbor
                 Cancel();
                 return false;
             }
-            bool toggle=keys?.bKey.wasPressedThisFrame==true || pad?.dpad.down.wasPressedThisFrame==true;
+            bool toggle=GameKeys.Tap(keys,Key.B)==true || pad?.dpad.down.wasPressedThisFrame==true;
             bool back=keys?.escapeKey.wasPressedThisFrame==true || pad?.buttonEast.wasPressedThisFrame==true;
             bool confirm=keys?.enterKey.wasPressedThisFrame==true || pad?.buttonSouth.wasPressedThisFrame==true;
             if(Browsing)
@@ -206,13 +206,13 @@ namespace Titanium.Harbor
                 var move=pad?.leftStick.ReadValue()??Vector2.zero;
                 if(keys!=null)
                 {
-                    move.x+=(keys.dKey.isPressed?1:0)-(keys.aKey.isPressed?1:0);
-                    move.y+=(keys.wKey.isPressed?1:0)-(keys.sKey.isPressed?1:0);
+                    move.x+=(GameKeys.Held(keys,Key.D)?1:0)-(GameKeys.Held(keys,Key.A)?1:0);
+                    move.y+=(GameKeys.Held(keys,Key.W)?1:0)-(GameKeys.Held(keys,Key.S)?1:0);
                 }
                 p.Simulate(Vector2.ClampMagnitude(move,1),false,false,dt);
                 if(p.Falls.Locked) { Cancel();return true; }
-                float spin=(keys?.eKey.isPressed==true || pad?.rightShoulder.isPressed==true?1:0)-
-                    (keys?.qKey.isPressed==true || pad?.leftShoulder.isPressed==true?1:0);
+                float spin=(GameKeys.Held(keys,Key.E)==true || pad?.rightShoulder.isPressed==true?1:0)-
+                    (GameKeys.Held(keys,Key.Q)==true || pad?.leftShoulder.isPressed==true?1:0);
                 rotationSpeed=Mathf.MoveTowards(rotationSpeed,spin*85,dt*505);
                 angle=Mathf.Repeat(angle+rotationSpeed*dt,360);
                 bool pinned=mouse?.rightButton.isPressed==true || pad?.leftStickButton.isPressed==true;
@@ -231,7 +231,7 @@ namespace Titanium.Harbor
                 return true;
             }
             if(Stage>0 && !Powered && Near &&
-                (keys?.eKey.wasPressedThisFrame==true || pad?.buttonWest.wasPressedThisFrame==true))
+                (GameKeys.Tap(keys,Key.E)==true || pad?.buttonWest.wasPressedThisFrame==true))
             {
                 Request(state);
                 return true;

@@ -23,7 +23,7 @@ struct V {float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float3 n:TEXCOORD1; float
     float3 tone=lerp(float3(1,1,1),float3(.024,.048,.095),_QuayCycle.x);
     float3 hazeTint=lerp(float3(.46,.62,.73),float3(.012,.028,.062),_QuayCycle.x);
     hazeTint=lerp(hazeTint,float3(.42,.145,.084),.85*_QuayCycle.y);
-    return half4(lerp(land*tone,hazeTint,haze),1);
+    return half4(lerp(lerp(land*tone,hazeTint,haze),unity_FogColor.rgb,.68*_QuayCycle.w),1);
  }
  ENDHLSL
  }

@@ -13,6 +13,7 @@ namespace Titanium.Harbor
         Armour outfit;
         Faceplate plate;
         Vector3 target,current;
+        internal Vector3 Articulation => current;
         float deadline;
         MeshRenderer fixedArch,jaw;
         Material[] finish;
@@ -67,6 +68,17 @@ namespace Titanium.Harbor
             material.SetColor("_BaseColor",tint);
             material.SetFloat("_Smoothness",polish);
             return material;
+        }
+
+        internal void LinkLighting()
+        {
+            if(!fixedArch) Build();
+            foreach(var m in finish)
+            {
+                Color color=m.GetColor("_BaseColor");
+                m.shader=Resources.Load<Shader>("Harbor/LinkSkin");
+                m.SetColor("_Tint",color*new Color(.34f,.47f,.52f));
+            }
         }
 
         void Build()

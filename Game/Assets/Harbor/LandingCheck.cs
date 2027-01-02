@@ -173,7 +173,7 @@ namespace Titanium.Harbor
             if(ImpactVoice.Choose(0,-1,0)!=-1 || ImpactVoice.Choose(1,0,0)!=0) return false;
             var breath=ImpactVoice.Exertion();
             bool sound=breath.length>.3f && LimbDrives.Pitch(40)<LimbDrives.Pitch(380) &&
-                LimbDrives.Pitch(690)<.90f && LimbDrives.Pitch(0)>.55f &&
+                LimbDrives.Pitch(690) is >.72f and <.76f && LimbDrives.Pitch(0) is >.47f and <.50f &&
                 Mathf.Abs(20*Mathf.Log10(LimbDrives.Trim)+7)<.1f;
             Object.Destroy(breath);
             for(int i=0;i<3;i++)

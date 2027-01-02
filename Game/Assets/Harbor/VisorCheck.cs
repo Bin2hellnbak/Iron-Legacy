@@ -8,6 +8,7 @@ namespace Titanium.Harbor
                 HarborWalk.Exposure(81,1)<.99f || HarborWalk.Exposure(70,1)<=HarborWalk.Exposure(45,1) ||
                 HarborWalk.Exposure(60,.35f)>=HarborWalk.Exposure(60,1))return false;
             var pulse=new TerrainPulse();
+            pulse.Begin();
             pulse.Advance(true,.5f);
             if(pulse.Active) return false;
             pulse.Advance(true,.5f);
@@ -16,8 +17,11 @@ namespace Titanium.Harbor
             if(!pulse.Active || pulse.Radius<300) return false;
             pulse.Advance(true,1.5f);
             if(pulse.Active) return false;
-            pulse.Advance(true,13.08f);
-            if(!pulse.Active) return false;
+            for(int i=0;i<200;i++)
+            {
+                pulse.Advance(true,.25f);
+                if(pulse.Active) return false;
+            }
             pulse.Advance(false,0);
             if(pulse.Active) return false;
             var map=UnityEngine.Resources.Load<UnityEngine.TextAsset>("Harbor/ArmourReadout").bytes;
@@ -92,7 +96,14 @@ namespace Titanium.Harbor
             Tick(travel:.4f);
             if (!display.Visible || display.Clock!=0) return false;
             Tick();
-            if (!display.Visible || display.Clock!=0) return false;
+            if (!display.Visible || display.Clock!=VisorDisplay.Duration) return false;
+
+            // A fresh fitting still boots once if its first seal is in view.
+            Tick(worn:false);
+            Tick(opening:true,travel:1);
+            Tick(travel:.2f);
+            Tick();
+            if (!display.Powered || display.Clock!=0) return false;
             for(int i=0;i<hz/3;i++) Tick();
             float midway=display.Clock;
             Tick(paused:true);
@@ -105,7 +116,7 @@ namespace Titanium.Harbor
             if (!display.Visible || display.Powered || display.Shutdown!=0) return false;
             Tick(travel:.25f);
             Tick();
-            if (!display.Visible || display.Clock!=0) return false;
+            if (!display.Visible || display.Clock!=VisorDisplay.Duration) return false;
             for(int i=0;i<hz*2;i++) Tick();
             if (!display.Visible || display.Clock!=VisorDisplay.Duration) return false;
             Tick(first:false);
@@ -118,7 +129,7 @@ namespace Titanium.Harbor
             if (!display.Visible || display.Clock!=0 || display.Shutdown!=0) return false;
             display.Toggle();
             Tick();
-            if(!display.Powered || display.Clock!=0) return false;
+            if(!display.Powered || display.Clock!=VisorDisplay.Duration) return false;
             for(int i=0;i<hz;i++) Tick();
             Tick(opening:true,travel:.03f);
             if (display.Powered || display.Shutdown<=0) return false;
@@ -127,6 +138,23 @@ namespace Titanium.Harbor
             Tick(worn:false);
             if (display.Visible || display.Clock!=0) return false;
             Tick();
+            if(!display.Powered || display.Clock!=0) return false;
+            int sweeps=0;
+            bool previous=false;
+            for(int i=0;i<36*hz;i++)
+            {
+                Tick();
+                if(display.Surveying && !previous)sweeps++;
+                previous=display.Surveying;
+            }
+            if(sweeps!=1) return false;
+            Tick(opening:true,travel:1);
+            Tick(first:false);
+            for(int i=0;i<4*hz;i++)
+            {
+                Tick();
+                if(display.Surveying)return false;
+            }
             Tick(menu:true);
             return !display.Visible && display.Clock==0;
         }

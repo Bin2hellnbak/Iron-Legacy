@@ -122,7 +122,7 @@ namespace Titanium.Harbor
             if(ArcMenu.Button(new Rect(x+30,y+197,490,55),"Call owned MK3",ArcMenu.Icon.Call,true))
                 player.Choose(1);
             Type(new(x+32,y+292,530,34),pad?"A   Confirm          B   Back":
-                "Enter   Confirm          Q   Back",15,ArcMenu.Cyan,true);
+                GameKeys.Prompt("Enter   Confirm          Q   Back"),15,ArcMenu.Cyan,true);
         }
 
         void OnGUI()
@@ -138,11 +138,14 @@ namespace Titanium.Harbor
                 Type(new(47,94,191,34),mic,15,amber,true);
                 GUI.matrix=prior;
             }
+            bool visorOnly=false;
             if (!player.Fitting && Helmet.Visible && !player.Paused && !player.Title.Visible)
             {
                 Helmet.Draw(player,panel);
-                if (player.Crew.Notice==null && ((Helmet.Powered && Helmet.Clock < VisorDisplay.Duration) || Time.unscaledTime >= manualUntil)) return;
+                player.Crew.Call.Draw();
+                visorOnly=player.Crew.Notice==null && ((Helmet.Powered && Helmet.Clock < VisorDisplay.Duration) || Time.unscaledTime >= manualUntil);
             }
+            else if(!player.Paused && !player.Title.Visible) player.Crew.Call.Draw();
             float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
             float h=Screen.height/scale,w=Screen.width/scale;
             GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
@@ -178,7 +181,7 @@ namespace Titanium.Harbor
             }
             if(!player.Paused && !player.Fitting)
                 player.Workshop.Draw(w,h);
-            if(player.Workshop.Placing) { GUI.matrix=Matrix4x4.identity; return; }
+            if(visorOnly || player.Workshop.Placing) { GUI.matrix=Matrix4x4.identity; return; }
             if (player.Paused)
             {
                 ArcMenu.Background(w,h);
@@ -210,7 +213,7 @@ namespace Titanium.Harbor
                 float x=(w-516)*.5f;
                 Fill(new(x,h-82,516,48),ink);
                 Fill(new(x,h-36,516*(air.Active?air.Progress:bay.Progress),3),amber);
-                if (bay.Blocked) Type(new(x+20,h-82,490,48),"Approach your gantry or press "+(pad?"LB":"Q")+" to call the armour.",17,amber,true);
+                if (bay.Blocked) Type(new(x+20,h-82,490,48),"Approach your gantry or press "+(pad?"LB":GameKeys.Prompt("Q"))+" to call the armour.",17,amber,true);
                 else
                 {
                     Type(new(x+18,h-82,276,48),"IRON LEGACY   /   "+(air.Active?air.Label:bay.Label),16,amber,true);
@@ -234,22 +237,23 @@ namespace Titanium.Harbor
             {
                 float x=player.Rig.Outfit.Equipped ? 34 : 96;
                 string text=pad?"LS  Move     RS  Look     RT / L3  Run     A  Jump     Y  View     Menu  Pause":
-                    "WASD  Move    Mouse  Look    Shift  Run    Space  Jump    V  View    Esc  Pause";
+                    GameKeys.Prompt("WASD  Move    Mouse  Look    Shift  Run    Space  Jump    V  View    Esc  Pause");
                 Fill(new(x,h-103,704,42),ink);
                 Type(new(x+15,h-103,685,42),text,15,Color.white,true);
             }
             if (!player.Paused && Time.unscaledTime < Mathf.Max(helpUntil,finishUntil))
             {
                 var suit = player.Rig.Outfit;
-                string action = suit.Equipped ? (pad?"X":"E")+"   Remove armour" : pad?"D-pad down   Blueprints":"B   Blueprints    I   Inventory    K   Jarvis";
-                if (suit.Equipped) action += (pad?"      D-pad →   Shell   ":"      C   Shell   ")+Armour.Palette[suit.Shell].Name+
-                    (pad?"      D-pad ←   Trim   ":"      G   Trim   ")+Armour.Palette[suit.Trim].Name;
+                string action = suit.Equipped ? (pad?"X":GameKeys.Prompt("E"))+"   Remove armour" : pad?"D-pad down   Blueprints":GameKeys.Prompt("B   Blueprints    I   Inventory    K   Jarvis");
+                if (suit.Equipped) action += (pad?"      D-pad →   Shell   ":GameKeys.Prompt("      C   Shell   "))+Armour.Palette[suit.Shell].Name+
+                    (pad?"      D-pad ←   Trim   ":GameKeys.Prompt("      G   Trim   "))+Armour.Palette[suit.Trim].Name;
                 float y = Time.unscaledTime<helpUntil ? h-147 : h-103;
-                if (suit.Equipped) action += pad?"      RB   Visor      B   Flight":"      H   Visor      F   Flight";
-                if (suit.Equipped && player.FirstPerson) action += pad?"      D-pad ↓   HUD":"      F2   HUD";
+                if (suit.Equipped) action += pad?"      RB   Visor      B   Flight":GameKeys.Prompt("      H   Visor      F   Flight");
+                if (suit.Equipped && player.FirstPerson) action += pad?"      D-pad ↓   HUD":GameKeys.Prompt("      F2   HUD");
+                if(suit.Equipped) action+=pad?"     LB + ↑   Call":GameKeys.Prompt("     L   Call");
                 float x=suit.Equipped ? 34 : 96;
-                Fill(new(x,y,suit.Equipped?790:312,42),ink);
-                Type(new(x+15,y,764,42),action,15,amber,true);
+                Fill(new(x,y,suit.Equipped?945:312,42),ink);
+                Type(new(x+15,y,915,42),action,15,amber,true);
             }
             if (!player.Paused)
             {
@@ -257,7 +261,7 @@ namespace Titanium.Harbor
                 {
                     float mid=w*.5f-190,top=h-202;
                     Fill(new(mid,top,380,46),ink);
-                    Type(new(mid+18,top,350,46),pad?"LB + X    Repair armour":"Shift + E    Repair armour",18,amber,true);
+                    Type(new(mid+18,top,350,46),pad?"LB + X    Repair armour":GameKeys.Prompt("Shift + E    Repair armour"),18,amber,true);
                 }
                 if(player.Gantry.WithinReach)
                 {
@@ -266,7 +270,7 @@ namespace Titanium.Harbor
                     Fill(new(mid,top,302,46),ink);
                     Fill(new(mid,top,4,46),amber);
                     string prompt=player.Crew.Busy ? "MK3    /    Gantry occupied" :
-                        (pad?"X":"E")+"     Use MK3 gantry";
+                        (pad?"X":GameKeys.Prompt("E"))+"     Use MK3 gantry";
                     Type(new(mid+20,top,280,46),prompt,18,amber,true);
                 }
                 if(!player.Rig.Outfit.Equipped) heart.Draw(new Rect(30,h-81,52,52),player.Health.Value);

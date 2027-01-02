@@ -11,15 +11,15 @@ namespace Titanium.Harbor
         internal float Shutdown { get; private set; }
         internal bool Powered { get; private set; }
         internal float Charge => (float)charge;
-        internal string PowerLabel { get; private set; } = "PWR  100.0%";
+        readonly MarkIIIDisplay profile=new();
         // One session starts full. Depletion only turns off the display.
         const float Fizzle = .185f;
         double charge = 1; // double keeps the small drain at high frame rates
-        int tenths = 1000;
-        bool disabled, inside;
+        bool disabled, inside, startupUsed;
         float Opacity => 1 - Ramp(.14f,1,Shutdown);
         readonly HelmetInterior interior = new();
         readonly TerrainPulse pulse=new();
+        internal bool Surveying=>pulse.Active;
         int rangeValue=-1;
         string rangeLabel;
         Material glass;
@@ -36,25 +36,22 @@ namespace Titanium.Harbor
         {
             dt=Mathf.Max(0,dt);
             Visible=inside=false;
+            if (!equipped) startupUsed=false;
             if (menu)
             {
+                pulse.Advance(false,0);
                 disabled=Powered=false;
                 Clock=Shutdown=0;
                 return;
             }
             if (paused) return;
             charge=System.Math.Clamp(charge+dt*(equipped ? (flying ? -2d : -1d) : 12d)/86400d,0,1);
-            int level=(int)System.Math.Ceiling(charge*1000);
-            if (level!=tenths)
-            {
-                tenths=level;
-                PowerLabel="PWR  "+(level/10)+"."+(level%10)+"%";
-            }
             if (!equipped || opening) disabled=false;
             inside=equipped && first && travel<1;
             bool requested=equipped && !opening && travel==0 && !disabled && charge>0;
             if (!requested)
             {
+                pulse.Advance(false,0);
                 // Only decay the last visible frame. An external camera or menu
                 // never inherits fragments from an earlier point of view.
                 if (first && Clock>.05f && (Powered || Shutdown>0))
@@ -67,17 +64,14 @@ namespace Titanium.Harbor
                 Visible=inside || Shutdown>0;
                 return;
             }
-            // Closing the plate outside the helmet completes the boot
-            // off camera. Changing viewpoint must never restart it.
-            if (!first)
-            {
-                Powered=true;
-                Shutdown=0;
-                Clock=Duration;
-                return;
-            }
-            Visible=true;
-            Clock=Powered ? Mathf.Min(Duration,Clock+dt) : 0;
+            // The first seal starts the OS once per fitting. A closed plate
+            // outside first person counts too. Later seals resume immediately.
+            if (!startupUsed && first) pulse.Begin();
+            pulse.Advance(first,dt);
+            Visible=first;
+            if (!first || (!Powered && startupUsed)) Clock=Duration;
+            else Clock=Powered ? Mathf.Min(Duration,Clock+dt) : 0;
+            startupUsed=true;
             Shutdown=0;
             Powered=true;
         }
@@ -85,7 +79,6 @@ namespace Titanium.Harbor
         internal void Pose(HarborWalk player)
         {
             // A view change hides the projection but does not re-arm its sweep.
-            pulse.Advance(Powered && Clock>=Duration,player.Paused?0:Time.deltaTime);
             pulse.Draw(player,Visible && !player.Paused);
             // During shutdown the real surface is uncovered under the failing image.
             float inView=1-Ramp(.66f,.98f,player.Rig.Visor.Travel);
@@ -116,12 +109,36 @@ namespace Titanium.Harbor
             GUI.Label(rect,caption,text);
         }
 
+        void Readings(float speed,float heightAboveQuay,float azimuth)
+        {
+            int kmh=Mathf.RoundToInt(speed), altitude=Mathf.RoundToInt(heightAboveQuay);
+            int yaw=Mathf.RoundToInt(Mathf.Repeat(azimuth,360))%360;
+            if (speedValue!=kmh) {speedValue=kmh;speedLabel=kmh.ToString("000");}
+            if (heightValue!=altitude) {heightValue=altitude;heightLabel=altitude.ToString("000");}
+            if (bearingValue!=yaw) {bearingValue=yaw;bearingLabel=points[((yaw+22)/45)%8]+"  "+yaw.ToString("000")+"°";}
+        }
+
+        internal void Reverse(in PilotFrame frame,SuitPanel parts,SuitHealth status)
+        {
+            text??=new GUIStyle(GUI.skin.label) { alignment=TextAnchor.MiddleCenter,
+                clipping=TextClipping.Overflow,wordWrap=false,padding=new RectOffset(),richText=false };
+            Readings(frame.KmH,frame.Position.y-HarborWalk.Spawn.y,frame.Heading+frame.LookYaw);
+            status.ReadIndicators(frame.Instruments);
+            parts.Draw(status,570,.92f,0);
+            profile.Draw(570,.92f,0,frame.Battery/255f);
+            Label(new Vector2(120,430),speedLabel,32,.94f);
+            Label(new Vector2(120,465),"K M / H",16,.8f);
+            Label(new Vector2(740,430),heightLabel,32,.94f);
+            Label(new Vector2(740,465),"ALT   /   M",16,.8f);
+            Label(new Vector2(430,88),bearingLabel,22,.96f);
+        }
+
         internal void Draw(HarborWalk player,SuitPanel panel)
         {
             if (!Visible || Clock<=.05f || Event.current.type != EventType.Repaint) return;
             if (!glass)
             {
-                var shader=Resources.Load<Shader>("Harbor/VisorGlass");
+                var shader=Resources.Load<Shader>(MarkIIIDisplay.Projector);
                 if (!shader || !shader.isSupported) return;
                 glass=new Material(shader);
             }
@@ -140,37 +157,30 @@ namespace Titanium.Harbor
             float bottom=Mathf.Lerp(center.y+121,height-51,Ramp(.85f,1.41f,t));
             float speed=player.MeasuredSpeed*3.6f;
             float heightAboveQuay=player.transform.position.y-HarborWalk.Spawn.y;
-            int kmh=Mathf.RoundToInt(speed), altitude=Mathf.RoundToInt(heightAboveQuay);
-            int yaw=Mathf.RoundToInt(player.Yaw)%360;
-            if (speedValue!=kmh) {speedValue=kmh;speedLabel=kmh.ToString("000");}
-            if (heightValue!=altitude) {heightValue=altitude;heightLabel=altitude.ToString("000");}
-            if (bearingValue!=yaw) {bearingValue=yaw;bearingLabel=points[((yaw+22)/45)%8]+"  "+yaw.ToString("000")+"°";}
+            Readings(speed,heightAboveQuay,player.Yaw);
             glass.SetVector("_Panel",new Vector4(width,height,scale,t));
             glass.SetVector("_Dials",new Vector4(left.x,left.y,right.x,right.y));
             glass.SetVector("_Rails",new Vector4(top,bottom,Shutdown,Opacity));
             glass.SetVector("_Data",new Vector4(speed,heightAboveQuay,player.Yaw,player.Flying?1:0));
             glass.SetVector("_Optics",interior.Optics);
-            glass.SetFloat("_Charge",Charge);
             Graphics.DrawTexture(new Rect(0,0,w,h),Texture2D.whiteTexture,glass);
             if(t<.25f)return;
             float reveal=Ramp(.98f,Duration,t);
             var previous=GUI.matrix;
             GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
             panel.Draw(player.Falls.Suit,height,Opacity*reveal,jitter-28*(1-reveal));
+            profile.Draw(height,Opacity*reveal,jitter-28*(1-reveal),Charge);
             GUI.matrix=previous;
             left.x+=jitter; right.x-=jitter; center.x+=jitter*.6f;
             float boot=Ramp(.25f,.43f,t)*(1-Ramp(.78f,1.1f,t))*Opacity;
-            Label(center*scale-Vector2.up*7*scale,"T I T A N I U M",14*scale,boot,true);
-            Label(center*scale+Vector2.up*15*scale,t<.71f?"OS   /   BOOT":"OS   /   ONLINE",12*scale,boot);
+            Label(center*scale-Vector2.up*7*scale,MarkIIIDisplay.Name,17*scale,boot,true);
+            Label(center*scale+Vector2.up*15*scale,profile.Boot(t),12*scale,boot);
             float l=Opacity*Ramp(.43f,.6f,t),r=Opacity*Ramp(.49f,.66f,t);
             Label((left-Vector2.up*5)*scale,speedLabel,32*scale,l);
             Label((left+Vector2.up*30)*scale,"K M / H",12*scale,l);
             Label((right-Vector2.up*5)*scale,heightLabel,32*scale,r);
             Label((right+Vector2.up*30)*scale,"ALT   /   M",12*scale,r);
             Label(new Vector2(center.x,top)*scale,bearingLabel,16*scale,Opacity*Ramp(.38f,.53f,t));
-            Label(new Vector2(center.x,bottom-32)*scale,PowerLabel,13*scale,Opacity*Ramp(.92f,1.24f,t),true);
-            string mode=player.Flying?"F L I G H T":player.Body.isGrounded?"G R O U N D":"A I R";
-            Label(new Vector2(center.x,bottom)*scale,mode,12*scale,Opacity*Ramp(.56f,.72f,t));
             if(pulse.Active)
             {
                 int distance=Mathf.Clamp(Mathf.RoundToInt(pulse.Radius),0,(int)TerrainPulse.Range);

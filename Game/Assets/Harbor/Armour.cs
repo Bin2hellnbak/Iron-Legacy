@@ -17,6 +17,7 @@ namespace Titanium.Harbor
         };
         readonly SkinnedMeshRenderer skin;
         readonly Mesh street, plates;
+        internal byte DisplayProfile=>MarkIIIDisplay.Id;
         internal Mesh Plates => plates;
         readonly Material metal;
         internal Material Finish => metal;

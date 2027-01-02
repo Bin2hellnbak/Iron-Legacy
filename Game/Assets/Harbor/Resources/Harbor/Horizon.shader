@@ -9,7 +9,7 @@ HLSLPROGRAM
 #pragma fragment frag
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
-float4 _QuayCycle, _QuaySun;
+float4 _QuayCycle, _QuaySun, _StormLight, _StormCloud, _MoonPhase;
 struct V {float4 pos:SV_POSITION; float3 dir:TEXCOORD0;};
 V vert(float4 p:POSITION) {V o; o.pos=TransformObjectToHClip(p.xyz); o.dir=p.xyz; return o;}
 half4 frag(V i):SV_Target {
@@ -44,8 +44,30 @@ half4 frag(V i):SV_Target {
  colour+=float3(1,.52,.21)*(.68*exp(-6*separation)+4*(1-smoothstep(.022,.026,separation)))*smoothstep(-.06,.04,toward.y);
  float arc=length(d+toward);
  float fleck=.82+.12*sin(d.y*280+sin(d.x*370))*sin(d.z*196);
- float disc=fleck*(1-smoothstep(.029,.032,arc));
- colour+=float3(.46,.72,1.2)*(3.4*disc+.38*exp(-14*arc)+.095*exp(-4*arc))*_QuayCycle.z;
+ float3 east=normalize(float3(toward.z,0,-toward.x)+float3(.0001,0,0));
+ float3 north=cross(east,toward);
+ float2 face=float2(dot(d,east),dot(d,north))/.031;
+ float z=sqrt(saturate(1-dot(face,face)));
+ float light=dot(float2(face.x,z),_MoonPhase.xy);
+ float phase=.5+.5*_MoonPhase.y;
+ float lit=smoothstep(-.042,.035,light);
+ float disc=1.-smoothstep(.0295,.032,arc);
+ float rock=fleck*(.9+.10*sin(face.y*22+sin(face.x*19))*sin(face.x*12+face.y*7));
+ float3 moon=float3(.64,.78,1.)*rock*(.038+lit*(1.22+1.6*saturate(light)));
+ colour=lerp(colour,moon,disc*_QuayCycle.z);
+ colour+=float3(.46,.72,1.2)*(.22*exp(-14*arc)+.084*exp(-4*arc))*phase*_QuayCycle.z;
+ float cloud=saturate(.16+sqrt(saturate(sky.r))*.65+.19*sky.b);
+ float3 cover=lerp(float3(.43,.51,.58),float3(.095,.126,.16)+.23*cloud,smoothstep(0,.46,h));
+ cover*=1-.8*_QuayCycle.z;
+ if(_StormLight.y>0.) {
+   float3 source=_StormCloud.xyz-_WorldSpaceCameraPos;
+   float dist=max(1.,length(source));
+   float angle=max(0.,1.-dot(source/dist,d));
+   float local=exp2(-angle*12.)+.63*exp2(-angle*72.);
+   float backlight=.13+local*1.55;
+   cover+=_StormLight.y*backlight*float3(.68,.8,1.)*(.45+cloud)*exp2(-dist*.001);
+ }
+ colour=lerp(colour,cover,saturate(_QuayCycle.w*1.24));
  return half4(colour,1);
 }
 ENDHLSL

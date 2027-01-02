@@ -22,7 +22,7 @@ namespace Titanium.Harbor
         float until, quiet, wakeUntil;
         bool Armed => mode==2 && wakeUntil>Time.unscaledTime;
         bool Prompt => listening && (mode==1 || Armed);
-        internal bool PrivateCommand => Armed || Typing || (speaker && speaker.isPlaying) || (mode==1 && Keyboard.current?.kKey.isPressed==true);
+        internal bool PrivateCommand => Armed || Typing || (speaker && speaker.isPlaying) || (mode==1 && GameKeys.Held(Keyboard.current,Key.K)==true);
 
         // Only wake grammar runs in standby. One short window accepts a
         // follow-up command, then dictation is disabled in the helper again.
@@ -120,7 +120,7 @@ namespace Titanium.Harbor
             {
                 CloseHost();
                 muted=true;
-                Show("Speech helper unavailable. Use J to type.");
+                Show("Speech helper unavailable. Use "+GameKeys.Name(Key.J)+" to type.");
                 return false;
             }
         }
@@ -169,11 +169,11 @@ namespace Titanium.Harbor
             }
             var kb=Keyboard.current;
             bool allowed=AwakeForInput && !muted && !speaker.isPlaying && Time.unscaledTime>=quiet;
-            bool held=kb?.kKey.isPressed==true;
+            bool held=GameKeys.Held(kb,Key.K)==true;
             // Only a new press interrupts a previous reply. Recognition can
             // finish before key-up, while the server is still preparing audio.
             if(preview && (!p.Settings.Visible || !Application.isFocused)) Hush();
-            if(mode==1 && kb?.kKey.wasPressedThisFrame==true && AwakeForInput && !preview) Hush();
+            if(mode==1 && GameKeys.Tap(kb,Key.K)==true && AwakeForInput && !preview) Hush();
             if(wakeUntil>0 && !Armed) Capture(false);
             bool want=allowed && (mode==2 || mode==1 && held);
             if(want!=listening) Capture(want,allowed && mode==1 && !held);
@@ -188,7 +188,7 @@ namespace Titanium.Harbor
                 }
                 else if(msg=="ended "+serial && mode==1 && !heard && AwakeForInput)
                     Show(peak==0 ? "No mic signal. Check your headset mute and Windows input device." :
-                        "I heard sound but missed the words. Hold K until Listening, then say voice check.");
+                        "I heard sound but missed the words. Hold "+GameKeys.Name(Key.K)+" until Listening, then say voice check.");
                 else if(msg.StartsWith(prefix) && allowed && mode!=0 && AwakeForInput)
                 {
                     HeardWords(msg.Substring(prefix.Length));
@@ -219,7 +219,7 @@ namespace Titanium.Harbor
         {
             if(!Typing)
             {
-                if(kb?.jKey.wasPressedThisFrame!=true || p.Paused || p.Fitting || p.Falls.Locked) return false;
+                if(GameKeys.Tap(kb,Key.J)!=true || p.Paused || p.Fitting || p.Falls.Locked) return false;
                 Typing=true; draft=""; p.Pause(true);
             }
             else if(kb?.escapeKey.wasPressedThisFrame==true || kb?.enterKey.wasPressedThisFrame==true ||

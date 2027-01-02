@@ -26,6 +26,7 @@ Shader "Iron Legacy/Eyes"
             TEXTURE2D(_Skin); SAMPLER(sampler_Skin);
             CBUFFER_START(UnityPerMaterial)
                 float4 _Gaze;
+                float _OnLink;
             CBUFFER_END
             struct Varyings {
                 float4 pos : SV_POSITION;
@@ -117,6 +118,7 @@ Shader "Iron Legacy/Eyes"
                 float3 highlight = normalize(view+normalize(float3(.33,.64,1)));
                 float spec = length(p-highlight.xy*_Gaze.w*.77);
                 float sparkle = 1-smoothstep(.18,.67+pixel,spec);
+                if(_OnLink>.5) diffuse=half3(.39,.69,.87);
                 half3 light = lerp(lid,eye,aperture)*diffuse;
                 float film = 1-smoothstep(.02,.18+pixel,abs(bottom+.34-p.y));
                 light += aperture*(.28*sparkle+.036*film*arc)*saturate(1.5-pixel);

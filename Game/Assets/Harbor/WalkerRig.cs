@@ -166,13 +166,13 @@ namespace Titanium.Harbor
         SurfaceWake wake;
         public void ReleaseThrust() { jets?.Release(); bubbles?.Release(); wake?.Release(); }
 
-        public void DrawThrust(Transform camera,bool peer=false)
+        public void DrawThrust(Transform camera,bool peer=false,bool inside=false)
         {
             wake??=new SurfaceWake(peer);
             wake.Step(root.parent.position,Outfit.Equipped,FlightBlend>.36f,Mathf.Min(.05f,Time.deltaTime));
             bool vent=Outfit.Equipped && bone[4].position.y<HarborWalk.Sea-.11f;
             if(vent && bubbles==null && SystemInfo.graphicsDeviceType!=GraphicsDeviceType.Null) bubbles=new HelmetBubbles();
-            bubbles?.Draw(camera,bone[4],vent,Mathf.Min(.05f,Time.deltaTime));
+            bubbles?.Draw(camera,bone[4],vent,Mathf.Min(.05f,Time.deltaTime),inside && !peer);
             // Leave the jets dark until the outlets have unfolded clear of the legs.
             float plume = Mathf.InverseLerp(.57f,1,FlightBlend);
             if (plume < .01f || !Outfit.Equipped || renderer.shadowCastingMode == ShadowCastingMode.ShadowsOnly)
@@ -180,7 +180,7 @@ namespace Titanium.Harbor
                 jets?.Hide();
                 return;
             }
-            jets ??= new SuitJets(root,bone,Outfit.Finish);
+            jets ??= new SuitJets(root,bone,Outfit.Finish,peer);
             jets.Draw(camera, plume, Cruise, flight.Throttle, elapsed, flight.Correction, Surge);
         }
 

@@ -11,7 +11,9 @@ namespace Titanium.Harbor
         readonly System.Random noise=new(511);
         Vector3 last,forward;
         float wash,budget;
-        bool primed;
+        bool primed,armed;
+        float lockout;
+        AudioSource waterLoop;
         ParticleSystem spray;
         Material film;
         AudioSource splash;
@@ -38,16 +40,21 @@ namespace Titanium.Harbor
             {
                 primed=true;
                 Clear();
+                armed=where.y>HarborWalk.Sea+.3f;
                 return;
             }
             float h=where.y-HarborWalk.Sea;
-            bool crosses=from.y>HarborWalk.Sea && h<=0;
+            lockout=Max(0,lockout-dt);
+            if(h>.58f && lockout==0)armed=true;
+            bool crosses=armed && from.y>HarborWalk.Sea && h<=0;
             if(!crosses && (h>3.6f || h<0 || !flying) && wash==0) return;
             var v=(where-from)/dt;
             Vector3 flat=new(v.x,0,v.z);
             float speed=flat.magnitude;
             if(crosses)
             {
+                armed=false;
+                lockout=.72f;
                 var at=Vector3.Lerp(from,where,InverseLerp(from.y,where.y,HarborWalk.Sea));
                 float power=Entry(Max(0,-v.y),speed,armour);
                 Shader.SetGlobalVector(ring,new Vector4(at.x,at.z,Time.time,power));
@@ -64,16 +71,26 @@ namespace Titanium.Harbor
                         Vector3.ClampMagnitude(flat*.075f,3),power,lift);
                 }
             }
-            float target=flying && h>=0?Skim(h,speed):0;
-            if(target>0 && Physics.Raycast(where+Vector3.up*.08f,Vector3.down,h+.09f,1,QueryTriggerInteraction.Ignore)) target=0;
+            float target=flying?Skim(h,speed)*SmoothStep(0,1,InverseLerp(-.51f,-.03f,h)):0;
+            bool dry=target>0 && Physics.Raycast(where+Vector3.up*(.08f+Max(0,-h)),Vector3.down,Max(0,h)+.09f,1,QueryTriggerInteraction.Ignore);
+            if(dry)target=0;
             if(target>0) forward=flat.normalized;
-            wash=MoveTowards(wash,target,dt*(target>wash?7:3));
+            wash=Lerp(wash,target,1-Exp(-dt*(target>wash?6:3.5f)));
+            if(wash<.002f && target==0)wash=0;
+            if(wash>0)
+            {
+                Prepare();
+                waterLoop.transform.position=new Vector3(where.x,HarborWalk.Sea,where.z)-forward*1.2f;
+                waterLoop.volume=.52f*GameMix.Effects*wash;
+                waterLoop.pitch=Lerp(waterLoop.pitch,.87f+.21f*Clamp01(speed/81),1-Exp(-3*dt));
+                if(!waterLoop.isPlaying)waterLoop.Play();
+            }
+            else if(waterLoop && waterLoop.isPlaying)waterLoop.Stop();
             if(wash<=0) { Shader.SetGlobalVector(trail,Vector4.zero); return; }
             Vector3 wake=where-forward*Min(3,speed*.056f);
             Shader.SetGlobalVector(trail,new Vector4(wake.x,wake.z,wash,Clamp(speed*.62f,5,36)));
             Shader.SetGlobalVector(direction,new Vector4(forward.x,forward.z,0,0));
-            if(target<=0) return;
-            Prepare();
+            if(dry || h<-.5f) return;
             budget+=dt*wash*(95+speed*6.8f);
             Vector3 side=Vector3.Cross(Vector3.up,forward);
             while(budget>=1)
@@ -118,7 +135,9 @@ namespace Titanium.Harbor
             fade.color=gradient;
             film=new Material(Resources.Load<Shader>("Harbor/ImpactDust"));
             go.GetComponent<ParticleSystemRenderer>().sharedMaterial=film;
+            waterLoop=WaterNoise.Source(go.transform,"Breaking wash",true);
             splash=go.AddComponent<AudioSource>();
+            GameMix.Level(splash,1);
             splash.spatialBlend=1;
             splash.minDistance=5;
             splash.dopplerLevel=0;
@@ -140,13 +159,16 @@ namespace Titanium.Harbor
 
         internal void Clear()
         {
-            wash=budget=0;
+            armed=false;
+            lockout=wash=budget=0;
+            if(waterLoop)waterLoop.Stop();
             Shader.SetGlobalVector(trail,Vector4.zero);
             Shader.SetGlobalVector(ring,Vector4.zero);
         }
         internal void Release()
         {
             Clear();
+            if(waterLoop)Object.Destroy(waterLoop.clip);
             if(splash) Object.Destroy(splash.clip);
             if(spray) Object.Destroy(spray.gameObject);
             if(film) Object.Destroy(film);

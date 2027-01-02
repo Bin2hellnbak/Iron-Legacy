@@ -41,7 +41,7 @@ namespace Titanium.Harbor
             surf.transform.SetParent(transform,false);
             HelmetAudio.Route(surf);
             surf.clip=Wind(9);
-            surf.volume=.17f;
+            GameMix.Level(surf,.17f);
             surf.loop=true;
             surf.Play();
         }
@@ -92,7 +92,7 @@ namespace Titanium.Harbor
                 motor.spatialBlend=remote?1:.8f;
                 motor.dopplerLevel=0;
                 motor.minDistance=2.9f;
-                motor.volume=.46f;
+                GameMix.Level(motor,.46f);
                 if(remote)
                 {
                     motor.rolloffMode=AudioRolloffMode.Linear;
@@ -118,12 +118,12 @@ namespace Titanium.Harbor
             previous[surface]=index;
             AudioSource source=voices[voice++ % voices.Length];
             source.clip=takes[surface,index];
-            source.volume = landing ? .36f : Mathf.Lerp(.14f, .29f, force);
+            GameMix.Level(source,landing ? .36f : Mathf.Lerp(.14f, .29f, force));
             source.pitch=(landing?.93f:.96f+force*.06f)+(float)noise.NextDouble()*.045f;
             source.transform.position = hit.point;
             if (armoured)
             {
-                source.volume = landing ? .4f : Mathf.Lerp(.19f,.30f,force);
+                GameMix.Level(source,landing ? .4f : Mathf.Lerp(.19f,.30f,force));
                 source.pitch *= .91f;
                 source.PlayOneShot(takes[surface,index],.58f);
                 source.PlayOneShot(boots[index],.92f);

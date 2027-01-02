@@ -181,9 +181,13 @@ namespace Titanium.Harbor
                 var lip=grid[row*(row-1)+k];
                 float t=iRow/8f;
                 float toe=Rise(7.42f,14,Abs(lip.x));
-                float variation=Noise(lip.x*.173f,12+t);
+                // The former skirt hung above the bed under the road.
+                // Keep a monotonic slope with the exact same visible collider.
+                float variation=Noise(lip.x*.173f,12);
+                float bottom=Min(lip.y-.4f,TidalGarden.Bed-Origin.y-1.1f);
+                float reach=.44f+toe*(7+variation*7);
                 int v=points.Count;
-                points.Add(lip+new Vector3(0,-t*(6.3f+3*variation),t*(.31f+toe*(4+variation*7))));
+                points.Add(new(lip.x,Lerp(lip.y,bottom,t),lip.z+reach*t));
                 details.Add(new(lip.x,0));
                 if(k<row-1 && iRow<8)Quad(v,v+row,v+row+1,v+1);
             }

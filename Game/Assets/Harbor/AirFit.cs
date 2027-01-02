@@ -36,7 +36,7 @@ namespace Titanium.Harbor
             {
                 motor=owner.AddComponent<AudioSource>();
                 motor.playOnAwake=false;
-                motor.volume=.31f;
+                GameMix.Level(motor,.31f);
                 motor.clip=Resources.Load<AudioClip>("Harbor/VisorOpen");
                 catchSound=Resources.Load<AudioClip>("Harbor/VisorClose");
                 if(!remote) return;

@@ -202,7 +202,7 @@ namespace Titanium.Harbor
                     float top=y+111+i*48;
                     Bar(new Rect(start,top-7,538,1),new Color(.33f,.86f,1,.23f));
                     for(int col=0;col<3;col++)
-                        Text(start+180*col,top,bindings[half*7+i,col],16,col==0?Color.white:soft,col==0);
+                        Text(start+180*col,top,col==1?GameKeys.Prompt(bindings[half*7+i,col]):bindings[half*7+i,col],16,col==0?Color.white:soft,col==0);
                 }
             }
         }

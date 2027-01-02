@@ -17,6 +17,12 @@ The director has authorized each assistant to finish its own routine, tested cha
 3. Use GitHub Issues as the live assignment record for work and bugs. Search first, then create or claim one issue, assign your developer and record the branch, scope and files or modules being edited. Update the claim before widening scope. Check the assignee again before editing. Keep [TASKS.md](TASKS.md) as a concise overview. If Issues is unavailable, publish a draft pull request with the owner, task ID and intended files.
 4. Recheck GitHub for competing claims. If ownership is unclear, pause the overlapping work and coordinate in the issue or pull request. Work on an independent task while waiting. Keep the board and public claim consistent when work changes hands.
 
+### Keep the queue usable by both assistants
+
+- When either developer reports a bug or asks to queue an idea, search Issues first. Record the outcome, reproduction or acceptance test, and dependencies in the matching issue while the context is fresh. Preserve the latest correction. Split independently claimable work into separate issues. Leave future requests unassigned until someone claims them.
+- At each handoff update your own issue with what changed, what is still untested, the branch or PR, and one concrete next step. Mark a change as released only after verifying its download. Record reports from actual players separately from automated tests.
+- Keep [the board](TASKS.md) and [handover](HANDOVER.md) current in the same PR. Use Issues for immediate changes between merges. If ownership changes, record the agreed handoff first. Neither assistant can see the other's chat.
+
 ## Make the change
 
 ### One visual standard across the game

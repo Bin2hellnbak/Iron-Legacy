@@ -31,6 +31,7 @@ SubShader {
         CBUFFER_START(UnityPerMaterial)
             half _Reflections, _Portrait, _JetPower;
             float4 _JetLights[4];
+            float4 _Soil;
             half4 _Shell, _Trim;
             float4 _EyeView, _Optics;
         CBUFFER_END
@@ -306,7 +307,9 @@ SubShader {
                 colour = max(colour-.024,0)*1.1 + 1.7*glow;
             }
             colour = machined(mm,colour,sky,min(pixel,3),mask,fixedCap);
-            half2 scratches=SAMPLE_TEXTURE2D(_Scars,sampler_Scars,uv).rg;
+            half4 scratches=SAMPLE_TEXTURE2D(_Scars,sampler_Scars,uv);
+            colour=lerp(colour,half3(.36,.224,.12)*(.26+sky*.68),scratches.b*_Soil.x);
+            colour=lerp(colour,half3(.094,.053,.028)*(.32+sky*.62),scratches.a*_Soil.y);
             colour=lerp(colour,half3(.017,.025,.033)+sky*.037,scratches.r*.96);
             colour+=scratches.g*(half3(.18,.22,.23)+sky*.42);
             // Hot spill from the moving nozzles on nearby gauntlets and greaves.
