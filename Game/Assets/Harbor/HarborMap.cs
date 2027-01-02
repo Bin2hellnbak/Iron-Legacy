@@ -60,7 +60,8 @@ namespace Titanium.Harbor
             var sky=new Material(Resources.Load<Shader>("Harbor/Horizon"));
             sky.mainTexture=Resources.Load<Texture2D>("Harbor/kloofendal_48d_partly_cloudy_puresky_1k");
             RenderSettings.skybox=sky;
-            y.Box(new Material(Resources.Load<Shader>("Harbor/Sea")),0,-2.17f,0,1700,.2f,1700);
+            y.Box(new Material(Resources.Load<Shader>("Harbor/Sea")),0,-2.17f,-385,4100,.2f,4100);
+            y.Box(y.Tiled("8BB9AE",9,"aerial_rocks_04_diff_1k",.13f),0,-13.25f,-385,4100,2,4100,true);
             var rock=new Material(Resources.Load<Shader>("Harbor/Ridge"));
             rock.mainTexture=Resources.Load<Texture2D>("Harbor/aerial_rocks_04_diff_1k");
             for(int ring=0;ring<2;ring++)
@@ -82,7 +83,9 @@ namespace Titanium.Harbor
                     float h=edge*(8+92*n*n+58*ring+16*PerlinNoise(x*14+20,z*14+33));
                     h+=edge*(12*PerlinNoise(x*30+v*3+40,z*30+39)+6*PerlinNoise(x*85+v*8+87,z*85+86));
                     int k=j*(width+1)+i;
-                    vertices[k]=new Vector3(x*r,h*(.75f+.47f*ring)-13,z*r);
+                    // The southern horizon is now physical, traversable terrain.
+                    float coast=SmoothStep(0,1,InverseLerp(-245,-123,z*r));
+                    vertices[k]=new Vector3(x*r,h*(.75f+.47f*ring)*coast-13,z*r);
                     uv[k]=new Vector2((float)i/width,v);
                     if (j==depth || i==width) continue;
                     tris[t++]=k; tris[t++]=k+width+1; tris[t++]=k+1;
@@ -98,6 +101,7 @@ namespace Titanium.Harbor
         {
             y.Section("Quay paving and sea wall");
             y.Box(cement,0,-1.63f,0,60,3.15f,72);
+            y.Box(y.Tiled("51626A",5),0,-7.89f,0,59.97f,9.4f,71.97f,true);
             y.Block(new Vector3(0,-1,0),new Vector3(60,2,72),Quaternion.identity);
             var dark=y.Finish("DADCD9","Slab");
             var mid=y.Finish("E6E6DE","Slab");
@@ -164,7 +168,7 @@ namespace Titanium.Harbor
             y.Section("West warehouse");
             var siding=y.Finish("5B737C","",.44f,.19f);
             // Keep the old roof height and outside footprint. Leave a clear
-            // 8.6 m opening under the raised south shutter.
+            // sealed entrance on the south side.
             y.Box(siding,-18,4.62f,15.35f,20,9.24f,.3f,true);
             y.Box(siding,-18,6.62f,-11.35f,20,5.24f,.3f,true);
             y.Block(new(-18,9.12f,2),new(20,.24f,27),Quaternion.identity);
@@ -200,8 +204,10 @@ namespace Titanium.Harbor
             y.Box(navy,-18,6.38f,-11.7f,17,3.1f,.21f);
             y.Sign("N O R T H   /   0 7",new(-18,6.42f,-11.83f),1.59f,Color.white);
             y.Box(iron,-18,4.34f,-11.67f,9,.67f,.31f);
-            y.Sign("IRON LEGACY    /    MK3",new(-18,4.34f,-11.86f),.35f,Color.white);
-            ServiceBay.Build(y);
+            y.Sign("STORAGE    /    07",new(-18,4.34f,-11.86f),.35f,Color.white);
+            y.Box(iron,-18,2,-11.37f,8.6f,4,.32f,true);
+            for(int j=0;j<22;j++) y.Box(steel,-18,.09f+.179f*j,-11.55f,8.54f,.157f,.075f);
+            y.Box(yellow,-18,.084f,-11.61f,8.54f,.134f,.055f);
             for(int i=-1;i<=1;i+=2)
             {
                 y.Beam(yellow,new(-18+4.8f*i,0,-12.42f),new(-18+4.8f*i,1.26f,-12.42f),.22f,true);

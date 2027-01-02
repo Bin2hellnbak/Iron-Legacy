@@ -37,7 +37,7 @@ namespace Titanium.Harbor
         internal float Dive { get; private set; }
         internal float Brace { get; private set; }
         bool armour;
-        float elapsed,airTime;
+        float elapsed,airTime,gettingUp;
         internal FallSequence(HarborWalk owner)
         {
             player=owner;
@@ -60,6 +60,14 @@ namespace Titanium.Harbor
             BodyHits=0;
             elapsed=airTime=Dive=Brace=0;
             Locked=false;
+        }
+
+        internal void Float()
+        {
+            ragdoll.Release();
+            Health.Move(0,0,0,false,false);
+            Locked=false;
+            elapsed=airTime=Dive=Brace=gettingUp=0;
         }
 
         static float Ease(float a,float b,float t) =>
@@ -89,7 +97,7 @@ namespace Titanium.Harbor
             if(damage>0 || (armour && drop>=5 && vertical<-9))
             {
                 Locked=true;
-                elapsed=0;
+                gettingUp=elapsed=0;
                 Damage=damage;
                 StrikeSpeed=-vertical;
                 if(armour)
@@ -127,6 +135,21 @@ namespace Titanium.Harbor
             BodyHits++;
         }
 
+        // Move the capsule and camera anchor with the ragdoll, retaining
+        // the solved world-space skeleton. Stand up over this last support.
+        void FollowHips()
+        {
+            var hip=player.Rig.Bones[0];
+            Vector3 world=hip.position;
+            var anchor=ragdoll.Hips;
+            if(Physics.Raycast(anchor+Vector3.up*.31f,Vector3.down,out var hit,1.35f,1,
+                QueryTriggerInteraction.Ignore))
+                anchor.y=hit.point.y+.015f;
+            else anchor.y-=.21f;
+            player.transform.position=anchor;
+            hip.position=world;
+        }
+
         // Only movement is held during contact. Looking, pausing and manual
         // respawn remain available. A lethal fall never plays the get-up.
         internal void Recover(float dt)
@@ -141,11 +164,16 @@ namespace Titanium.Harbor
             }
             else
             {
-                if(!Dead) pose.Brace(1-Ease(1.19f,1.8f,elapsed),.84f,true);
-                ragdoll.Pose(dt,Dead ? 1 : 1-Ease(.68f,1.28f,elapsed));
+                if(!Dead && (gettingUp>0 || (elapsed>=.46f && ragdoll.Settled)))
+                    gettingUp+=dt;
+                if(gettingUp>0) pose.Brace(1-Ease(.52f,1.16f,gettingUp),.84f,true);
+                ragdoll.Pose(dt,1-Ease(0,.6f,gettingUp));
                 Contact();
+                if(gettingUp==0) FollowHips();
                 if(Dead && elapsed>=2.65f) player.Respawn();
-                else Locked=Dead || elapsed<1.8f;
+                else if(!Dead && player.transform.position.y<HarborWalk.Immersion)
+                    player.EnterWater();
+                else Locked=Dead || gettingUp<1.16f;
             }
         }
     }

@@ -2,6 +2,12 @@
 
 The director chose automatic LAN discovery on Radmin VPN or the same local network. This is optional, direct desktop co-op for two trusted friends. There is no account, external server, Unity Cloud link, public lobby or host migration. Use a private network you trust. Anyone on that network with the same build can take the open slot. The host leaving ends shared play. Each pilot can continue solo.
 
+## Connected sandbox · TM-048
+
+Use identical build IDs. Both players start in the cave. The host is authoritative for one world site and its material bundles. Reliable requests cover placement, supplying a bundle, dropping it and picking it up. The host rechecks occupancy, range, footprint and availability, then replicates the resulting site and drop positions. A guest’s saved solo site and cargo are restored when leaving. Local slot order, suit unlocks and camera settings stay personal. The existing exclusive pad lock still applies.
+
+Verify guest placement and rotation, guest drop, host recovery, one delivery from each side, simultaneous pad use and disconnect. Compare swimming, armoured seabed motion and flight with equal builds. A two-process loopback check does not cover real Wi-Fi, Radmin, microphones or remote latency.
+
 ## Decision and package check
 
 - [ProjectVersion.txt](Game/ProjectSettings/ProjectVersion.txt) contains `m_EditorVersion: 6000.7.1f1`. [manifest.json](Game/Packages/manifest.json) adds `"com.unity.netcode.gameobjects": "2.14.0"`. [packages-lock.json](Game/Packages/packages-lock.json) resolves `"com.unity.transport": {` with `"version": "6.7.0"` (built in). No existing networking stack was present.

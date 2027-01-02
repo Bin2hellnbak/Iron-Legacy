@@ -59,8 +59,8 @@ namespace Titanium.Harbor
                     h=Lerp(1.46f,1,u); yaw=Lerp(-24,-37,u); rise=-.07f+.37f*u;
                     distance=Lerp(1.98f,4.36f,u); lens=30; break;
             }
-            var focus=ServiceBay.Pad+new Vector3(x,h,-z);
-            var offset=Quaternion.Euler(0,-yaw,0)*Vector3.back*distance+Vector3.up*rise;
+            var focus=ServiceBay.Pad+ServiceBay.Turn*new Vector3(x,h,-z);
+            var offset=ServiceBay.Turn*Quaternion.Euler(0,-yaw,0)*Vector3.back*distance+Vector3.up*rise;
             camera.fieldOfView=lens;
             camera.transform.SetPositionAndRotation(focus+offset,Quaternion.LookRotation(-offset));
         }

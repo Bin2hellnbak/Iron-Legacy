@@ -27,7 +27,7 @@ namespace Titanium.Harbor
                 // impulse. Give the boost test clear air above the crane.
                 player.Respawn();
                 player.Body.enabled=false;
-                player.transform.position=new Vector3(0,42,-70);
+                player.transform.position=new Vector3(0,186,-70);
                 player.Body.enabled=true;
                 player.Body.Move(Vector3.zero);
                 player.ToggleFlight();
@@ -37,9 +37,13 @@ namespace Titanium.Harbor
                 float bend=0, flex=0, shake=0, widest=0;
                 int elbowFrame=0, kneeFrame=0, pulses=0;
                 bool firing=false;
-                for (int i=0;i<hz*2;i++)
+                float early=0,mid=0;
+                int beforeShock=rig.Surge.ShockId;
+                for (int i=0;i<hz*7;i++)
                 {
                     player.Simulate(Vector2.up,true,false,dt);
+                    if(i==hz)early=player.MeasuredSpeed;
+                    if(i==hz*3)mid=player.MeasuredSpeed;
                     player.RestoreView();
                     float arm = -Mathf.DeltaAngle(0,joints[7].localEulerAngles.x);
                     float leg = Mathf.DeltaAngle(0,joints[10].localEulerAngles.x);
@@ -52,17 +56,20 @@ namespace Titanium.Harbor
                 }
                 expect(bend>42 && flex>43 && kneeFrame>elbowFrame,"staggered boost tuck "+hz);
                 expect(cruise>.27f && cruise<.69f && joints[0].up.z>.88f &&
-                    player.MeasuredSpeed>25 && player.MeasuredSpeed<26.1f,"forward lean into boost "+hz);
+                    early>24 && early<29 && mid>40 && mid<54 && player.MeasuredSpeed>80 &&
+                    player.MeasuredSpeed<81.2f && rig.Surge.ShockId==beforeShock+1,"progressive boost "+hz);
+                Debug.Log($"FLIGHT {hz} Hz {early:F1} / {mid:F1} / {player.MeasuredSpeed:F1} m/s, {pulses} wave");
                 expect(Quaternion.Angle(joints[7].localRotation,Quaternion.identity)<14 &&
                     Quaternion.Angle(joints[10].localRotation,Quaternion.identity)<17,"extend after tuck "+hz);
                 expect(pulses==1 && shake>.26f && shake<1 && widest>73 && rig.Surge.Rumble==Vector3.zero,
                     "one bounded burst "+hz);
+                expect(rig.Outfit.Finish.GetFloat("_JetPower")>1,"full jet power at top speed "+hz);
                 CheckPads();
                 player.ToggleView();
                 expect(player.View.fieldOfView<77 && !skin.transform.Find("Suit exhaust")
                     .GetComponent<MeshRenderer>().enabled,"clear boosted visor "+hz);
                 player.ToggleView();
-                for (int i=0;i<hz;i++) player.Simulate(Vector2.up,false,false,dt);
+                for (int i=0;i<hz*2;i++) player.Simulate(Vector2.up,false,false,dt);
                 expect(player.MeasuredSpeed<13.1f && rig.Surge.Flow<.01f,"ease back to cruise "+hz);
                 player.Respawn();
                 expect(rig.Surge.Flow==0 && rig.Surge.Limit==0,"reset boost "+hz);
@@ -188,7 +195,7 @@ namespace Titanium.Harbor
             }
             p.Respawn();
             p.Body.enabled=false;
-            p.transform.position=new Vector3(0,90,-70);
+            p.transform.position=new Vector3(0,198,-70);
             p.Body.enabled=true;
             p.ToggleFlight();
             p.Look(new Vector2(0,49)); // Spawn pitch is 9 degrees down.
@@ -205,11 +212,11 @@ namespace Titanium.Harbor
             p.Look(new Vector2(0,-45));
             float dive=Fly(Vector2.up,true,1.5f);
             expect(rise>12 && Mathf.Abs(level)<.25f && dive < -15 && p.Flying &&
-                p.MeasuredSpeed<26.1f,"look up, level and dive during boost "+hz);
+                p.MeasuredSpeed<=FlightSurge.TopSpeed+.15f,"look up, level and dive during boost "+hz);
             Debug.Log($"Pitch flight {hz} Hz rise {rise:F2} level {level:F2} dive {dive:F2} torso Y {uphill:F2}/{p.Rig.Bones[0].up.y:F2}");
             expect(p.Falls.Dive==0 && uphill>.6f && p.Rig.Bones[0].up.y<-.2f,"pose follows fast climb and dive "+hz);
             float coast=Fly(Vector2.zero,false,.6f);
-            expect(coast<0 && coast>-4 && Mathf.Abs(Fly(Vector2.zero,false,.5f))<.01f,
+            expect(coast<0 && coast>-9 && Mathf.Abs(Fly(Vector2.zero,false,.5f))<.01f,
                 "brake out of a dive and hold a hover "+hz);
             Fly(Vector2.up,true,1.5f);
             Fly(Vector2.up,true,1.5f,true);

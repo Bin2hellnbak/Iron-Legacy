@@ -4,6 +4,12 @@ Record changes that matter to players or collaborators. Keep pending entries und
 
 ## Unreleased
 
+- [TM-048 · Connected world](https://github.com/Bin2hellnbak/Iron-Legacy/issues/98) starts Play deep in a lit cave. Follow desert tracks into snowy highlands or across the bridge into the City. Added regional labels, factory clearings, pines and revised water, roads, bridge and city detailing.
+- Use I to manage starter supplies and B to place the gantry. Rotate with Q / E, supply materials and use the pad with E. The warehouse is closed. Host and guest share construction. Jarvis push to talk moved to K. Camera switching stays on V and Y / Triangle.
+- Revised shoulder fitting, downhill recovery and visor transitions. Added surface swimming, armoured descent and walking on the seabed. Flight builds to 81 m/s, with a timed pressure wave. Revised jet loops, joint motors and outside audio behind the visor.
+- Added the Unity source check and shared visual and performance review rules.
+
+
 - [TM-047 · Arc](https://github.com/Bin2hellnbak/Iron-Legacy/issues/96) adds the MK3 holographic title, illuminated buttons across menus and an original instrumental rock loop. The in-suit HUD stays the same.
 
 - [TM-046 · Remember voice settings](https://github.com/Bin2hellnbak/Iron-Legacy/issues/94) keeps **Your mic**, **Hear myself** and **Hear friend** on this PC across restarts, updates and multiplayer sessions. Choose them once after upgrading. The chat mic stays off in menus.

@@ -102,7 +102,7 @@ namespace Titanium.Harbor
             // jet outlets. Let it unwind when the boost ends.
             float grade = Mathf.Atan2(motion.y,speed)*Mathf.Rad2Deg;
             float follow = Mathf.SmoothStep(0,1,Mathf.InverseLerp(16,24,motion.magnitude)) *
-                Mathf.SmoothStep(0,1,Mathf.Abs(grade)/15) * (surge.Limit/7);
+                Mathf.SmoothStep(0,1,Mathf.Abs(grade)/15) * Mathf.Clamp01(surge.Limit/7);
             incline = Mathf.Lerp(incline,(70-grade-basePitch)*follow,response);
             var path = Quaternion.AngleAxis(incline,Vector3.right);
             float pitch = basePitch + 7*drive - 8*brake + 1.8f*heave - 6*surge.Hip + 5*surge.Kick;

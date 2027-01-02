@@ -1,5 +1,13 @@
 # Iron Legacy game design
 
+## Current direction · TM-048
+
+Iron Legacy is a grounded, open-ended survival sandbox. Begin as an ordinary person in the largest chamber of a mountain hideout. Climb through pools of lamplight to a sparse, rocky desert. Follow rutted roads to potential factory sites, forested snowy high ground and the coastal city. The areas belong to one walkable, flyable map. No travel or free suit shortcuts in the shared game.
+
+The first loop is finding open land, placing a gantry, delivering supplies and fitting an MK3 to explore farther. The crew shares one starter stock and one construction site. Build a full-detail hologram from final geometry. Show the name and supplied and remaining materials on the plan. Keep bag contents in the I grid. Leave the world visible during B selection and placement. Both use the Arc style. V or the controller switches camera during play.
+
+The MK3 is one personal suit. Later players should be able to own several. Future bases have shared power. Allow wall clearance around an unchanged gantry. See [the building backlog](ROADMAP.md#sandbox-backlog). Foundation snapping, energy and additional suits are future mechanics.
+
 ## Arc menus (TM-047)
 
 The director chose the cyan Arc interface. The holographic portrait uses the MK3 model. Round icon rings, illuminated edges and a brighter press state identify interactive buttons. This applies to menus and fitting choices. Preserve the established in-suit HUD, visor boot and shutdown. The original instrumental **Arc Drive** loops during title navigation and fades away in The City.
@@ -8,23 +16,23 @@ The director chose the cyan Arc interface. The holographic portrait uses the MK3
 
 The director chose push to talk or continuous gameplay listening, optional on-device answers and one specific Fish Audio voice. The player can issue the same commands by typing. Only a fixed set of game commands can move the pilot. Answers are display and speech only. Fly via the existing suit and collision controller, approaching above the goal and returning control on arrival, obstruction, loss of contact or manual input. Use the other pilot already visible in the shared city.
 
-**What should the player be doing and feeling in a typical minute of play?**
+**First playtest question**
 
-A short answer in everyday language is enough to begin. The assistant will turn it into a draft for the director to review.
+Can both players find a level site and build a working gantry without a waypoint, teleport or outside instructions?
 
 ## Current decisions
 
 **Optional two-player free roam.** The director chose automatic LAN discovery so two friends can meet on the same Wi-Fi or private Radmin network. Keep the solo start unchanged. Each player controls their own pilot, camera, armour, health and settings. The host owns city time and the single shared gantry, including the approach. The other player can keep exploring or call in armour. Leaving as host ends the shared session. See [networking](NETWORKING.md).
 
-The director wants two ways to fit the MK3. Keep the walk to the west bay and let the pilot call individual plates from a standing position, including on a roof. Each plate arrives on its own curve and settles into the same wearable shell. Fire trails follow each palm and sole through turns. Starting flight during a fall retains downward speed while thrust builds, so a late catch can still end in a hard landing.
+The director wants two ways to fit the MK3. Keep the short walk onto the built pad and let the pilot call individual plates from a standing position, including on a roof. Each plate arrives on its own curve and settles into the same wearable shell. Fire trails follow each palm and sole through turns. Starting flight during a fall retains downward speed while thrust builds, so a late catch can still end in a hard landing.
 
-Use **The City** as the map name throughout the game. North Quay, Meridian and Tideway are local names for navigation. Match the original quay’s industrial materials, human-sized details and readable landmarks across the bay, on foot and in flight. Keep the gantry at North Quay. The pilot rolls through each step with a relaxed arm swing. In the MK3, longer steps, steadier wrists and a stronger shift of weight convey the mass of the suit at the same walking speed.
+Use **The City** for the coastal region. North Quay, Meridian and Tideway are local names for navigation. Match the original quay’s industrial materials, human-sized details and readable landmarks across the bay, on foot and in flight. Leave the North Quay warehouse closed. The pilot rolls through each step with a relaxed arm swing. In the MK3, longer steps, steadier wrists and a stronger shift of weight convey the mass of the suit at the same walking speed.
 
 | Topic | Status | Question for discussion |
 | --- | --- | --- |
 | Vision and audience | Open | Who is the game for and what should they remember? |
-| Genre and presentation | Open | How should the game look, sound and feel? |
-| Core actions | Open | What can the player do, and how does the game respond? |
+| Genre and presentation | Survival sandbox | Do nearby and distant views feel like one coherent world? |
+| Core actions | Explore and build | Can a new player supply and operate their first gantry? |
 | Goals and progression | Open | What, if anything, gives the player a reason to continue? |
 | Controls | Open | Which controls make the intended experience easiest to learn? |
 | First playable scope | Open | What is the smallest experiment that would tell us whether the idea works? |

@@ -10,7 +10,10 @@ namespace Titanium.Harbor
         readonly AudioSource[] burners = new AudioSource[Count];
         readonly AudioSource[] valves = new AudioSource[Count];
         HarborWalk player;
-        AudioClip ignition, cut;
+        AudioClip ignition, cut, loop;
+        AudioSource shock;
+        FlightSurge surge;
+        int heard;
         bool burning, paused;
         float gain;
 
@@ -22,9 +25,17 @@ namespace Titanium.Harbor
 
         internal void Setup(WalkerRig rig)
         {
+            surge=rig.Surge;
+            shock=Source(rig.Bones[2].gameObject,false);
+            HelmetAudio.Route(shock);
+            shock.clip=PressureBreak.Clip();
+            shock.volume=.71f;
+            shock.minDistance=6;
+            shock.maxDistance=145;
+            shock.priority=66;
             ignition = Resources.Load<AudioClip>("Harbor/EmberIgnite");
             cut = Resources.Load<AudioClip>("Harbor/EmberCut");
-            var loop = Resources.Load<AudioClip>("Harbor/EmberBurn");
+            loop=DriveLoop.Make("EmberBurn",.075f,3.76f,1.132f,16,1301);
             for (int i=0; i<Count; i++)
             {
                 var joint = FlightPorts.Joint(rig.Bones,i);
@@ -33,7 +44,11 @@ namespace Titanium.Harbor
                 port.transform.localPosition = FlightPorts.Offset(i<2,i%2*2-1);
                 burners[i] = Source(port,true);
                 burners[i].clip = loop;
-                valves[i] = Source(port,false);
+                var valve=new GameObject("Valve");
+                valve.transform.SetParent(port.transform,false);
+                valves[i] = Source(valve,false);
+                HelmetAudio.Route(valves[i]);
+                HelmetAudio.Route(burners[i]);
                 if(!player) burners[i].rolloffMode=valves[i].rolloffMode=AudioRolloffMode.Linear;
             }
         }
@@ -70,6 +85,7 @@ namespace Titanium.Harbor
             if (suspend != paused)
             {
                 paused = suspend;
+                if(paused) shock.Pause(); else shock.UnPause();
                 for (int i=0; i<Count; i++)
                 {
                     if (paused) { burners[i].Pause(); valves[i].Pause(); }
@@ -77,11 +93,15 @@ namespace Titanium.Harbor
                 }
             }
             if (paused || (!powered && !burning)) return;
+            if(heard!=surge.ShockId)
+            {
+                heard=surge.ShockId;
+                if(powered) shock.Play();
+            }
 
             // Use actual travel after collision resolution, including vertical
             // movement. Smooth changes in level without bending Ember's pitch.
-            // Leave room above normal 19 m/s flight for a faster boost.
-            float target = Mathf.Clamp(.27f + .022f * speed,.27f,.84f);
+            float target=.19f+.28f*Mathf.Clamp01(speed/19)+.36f*surge.Power;
             gain = Mathf.Lerp(gain,target,1-Mathf.Exp(-dt * (target>gain ? 14 : 8)));
             for (int i=0; i<Count; i++)
             {
@@ -112,6 +132,7 @@ namespace Titanium.Harbor
 
         internal void Silence()
         {
+            if(shock) shock.Stop();
             for (int i=0; i<Count; i++)
             {
                 if (burners[i]) burners[i].Stop();
@@ -122,5 +143,6 @@ namespace Titanium.Harbor
         }
 
         void OnDisable() => Silence();
+        void OnDestroy() { if(shock && shock.clip) Destroy(shock.clip); if(loop) Destroy(loop); }
     }
 }

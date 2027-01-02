@@ -81,7 +81,9 @@ namespace Titanium.Harbor
                 display.Advance(worn,first,menu,paused,opening,travel,dt);
 
             Tick(first:false);
-            if (display.Visible) return false;
+            if (display.Visible || !display.Powered) return false;
+            Tick();
+            if(!display.Visible || display.Clock!=VisorDisplay.Duration)return false;
             Tick(opening:true,travel:1);
             if (display.Visible) return false;
             Tick(travel:.4f);

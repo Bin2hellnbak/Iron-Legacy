@@ -21,6 +21,7 @@ namespace Titanium.Harbor
         byte strike, foot;
         bool visor;
         PilotSpeech speech;
+        internal Vector3 Position => root.transform.position;
         internal bool Nearby => visible && (root.transform.position-local.transform.position).sqrMagnitude<32*32;
         internal void Listen(in SpeechFrame frame) => (speech??=new PilotSpeech(rig)).Push(frame);
         internal void Speak(bool enabled)
@@ -136,6 +137,7 @@ namespace Titanium.Harbor
                 air.Pause(held);
                 air.Sample(time,clock);
             }
+            else if(target.Swimming) HarborWalk.SwimPose(rig,motion.magnitude);
             else if(target.Landing)
             {
                 target.Fall.Apply(rig.Bones,last.Fall,t);

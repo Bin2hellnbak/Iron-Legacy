@@ -55,6 +55,7 @@ namespace Titanium.Harbor
             Crossing(36,88,0,true,0);
             Crossing(30,144,East,false,1);
             Crossing(96,144,Channel,false,2);
+            Crossing(HighPass.Shore,-116,HighPass.Origin.x,true,3);
             y.Section("Meridian / central waterfront");
             Island(-144,96,88,248,new[]{-96,-48,0,48},new[]{112,160,208});
             // A low waterfront, stepped business district and a tall centre.
@@ -91,6 +92,7 @@ namespace Titanium.Harbor
         {
             int w=right-left,d=north-south;
             y.Box(stone,left+w/2,-1.6f,south+d/2,w,3.2f,d,true);
+            y.Box(stone,left+w/2,-7.9f,south+d/2,w-.03f,9.42f,d-.03f,true);
             foreach(int x in xs) Lane(x,south,north,zs,true);
             // End the east lanes on the forecourt, before the terrace doors.
             foreach(int z in zs) Lane(z,left,right==288?269:right,xs,false);
@@ -195,7 +197,7 @@ namespace Titanium.Harbor
             y.Beam(zinc,new(x,4.63f,z),new(x,5.14f,z+.74f),.078f,true);
             y.Beam(iron,new(x,.61f,z),new(x,1.27f,z),.21f,true);
             y.Box(iron,x,5.21f,z,.42f,.18f,1.64f);
-            y.Box(lamp,x,5.1f,z,.38f,.07f,1.47f);
+            y.Box(lamp,x,5.061f,z,.388f,.128f,1.47f);
             y.Beam(paint,new(x,1,z),new(x,1.12f,z),.218f,true);
         }
     }

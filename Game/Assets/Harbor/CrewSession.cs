@@ -71,7 +71,7 @@ namespace Titanium.Harbor
             if(index<=Rooms)
             {
                 var game=finder.Games[index-1];
-                return game.Label+"   /   The City   "+game.Code;
+                return game.Label+"   /   High Pass   "+game.Code;
             }
             return index==Rooms+1 ? "Join from copied IP" : "Back";
         }
@@ -185,6 +185,7 @@ namespace Titanium.Harbor
             if(!Active && !Connecting) return;
             closing=true;
             if(Active) pilot.Gantry.Cancel();
+            if(Active && !Hosting) pilot.Workshop.Restore();
             Active=Hosting=Connecting=waiting=owns=false;
             pausedSince=0;
             guest=CrewState.Free;
@@ -237,11 +238,13 @@ namespace Titanium.Harbor
                 Connecting=Browsing=false;
                 Active=true;
                 if(!Hosting) finder.Dispose();
+                if(Hosting) crew.Site.Value=pilot.Workshop.Snapshot;
                 pilot.Title.Play();
-                pilot.Respawn();
-                Tell(Hosting ? "Hosting The City "+finder.Code+"   /   Waiting for a pilot" : "Joined The City");
+                pilot.Restart(true);
+                Tell(Hosting ? "Hosting High Pass "+finder.Code+"   /   Waiting for a pilot" : "Joined High Pass");
             }
             if(!Active) return;
+            if(!Hosting && !crew.Site.Value.Equals(pilot.Workshop.Snapshot)) pilot.Workshop.Receive(crew.Site.Value);
             if(Hosting) finder.Poll(HasPeer);
             if(owns && pilot.Paused)
             {
@@ -279,6 +282,19 @@ namespace Titanium.Harbor
             if(!HasPeer || !Member(sender) || !frame.Valid) return;
             other??=new OtherPilot(pilot);
             if(other.Accept(frame) && !Hosting) pilot.Clock.Advance(frame.Day-pilot.Clock.Seconds);
+        }
+
+        internal void Construct(int stage,Vector3 point,float yaw=0)
+        {
+            if(crew && crew.IsSpawned) crew.Build(stage,point,yaw);
+        }
+
+        internal void BuildAt(ulong id,int stage,Vector3 point,float yaw)
+        {
+            if(!Hosting || !Member(id) || !crew) return;
+            if(id!=NetworkManager.ServerClientId && other==null) return;
+            var actor=id==NetworkManager.ServerClientId ? pilot.transform.position : other.Position;
+            if(pilot.Workshop.Accept(stage,point,actor,yaw)) crew.Site.Value=pilot.Workshop.Snapshot;
         }
 
         internal void Request()

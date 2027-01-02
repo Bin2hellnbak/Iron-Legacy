@@ -5,7 +5,9 @@ namespace Titanium.Harbor
 {
     static class ServiceBay
     {
-        public static readonly Vector3 Pad = new(-18,.15f,-4);
+        internal static Quaternion Turn=Quaternion.identity;
+        internal static bool Built { get; set; }
+        public static Vector3 Pad { get; internal set; }
         public static Material Lit(Yard yard,string hex,Color colour)
         {
             var m=yard.Finish(hex);
@@ -23,13 +25,15 @@ namespace Titanium.Harbor
             var paint=y.Finish("EA851D","",.41f,.19f);
             var lamp=Lit(y,"D2FAFF",new(2.3f,3.9f,4.6f));
             var amber=Lit(y,"FFD474",new(3.6f,1.26f,.08f));
-            const float x=-18,z=-4;
+            const float x=0,z=0;
+            Vector3 centre=Vector3.up*.15f;
             void Box(Material mat,float u,float h,float v,float w,float a,float d,bool solid=false)
                 =>y.Box(mat,x+u,h,z+v,w,a,d,solid);
             void Disc(Material mat,float h,float diameter,float height)
                 =>y.Beam(mat,new(x,h-height,z),new(x,h,z),diameter,true);
 
-            // Recessed service deck with an accessible front approach.
+            // A shallow footing closes small gaps under the four corners.
+            Box(gun,0,-.095f,.4f,9,.21f,9,true);
             Box(gun,0,.032f,0,5.4f,.064f,5.4f);
             y.Block(new(x,.031f,z),new(5.4f,.062f,5.4f),Quaternion.identity,Surface.Steel);
             Disc(rail,.083f,4.94f,.021f);
@@ -45,19 +49,17 @@ namespace Titanium.Harbor
             {
                 float a=i*PI/40;
                 Vector3 r=new(Sin(a),0,Cos(a));
-                y.Beam(i%5==0?paint:rail,Pad+r*1.97f-Vector3.up*.041f,
-                    Pad+r*(i%5==0?2.31f:2.11f)-Vector3.up*.041f,.027f);
-                if(i%5==0) y.Beam(dark,Pad+r*.87f-Vector3.up*.032f,Pad+r*1.86f-Vector3.up*.032f,.023f);
-                if(i%2==0) y.Beam(rail,Pad+r*2.27f-Vector3.up*.05f,Pad+r*2.27f-Vector3.up*.034f,.052f,true);
+                y.Beam(i%5==0?paint:rail,centre+r*1.97f-Vector3.up*.041f,
+                    centre+r*(i%5==0?2.31f:2.11f)-Vector3.up*.041f,.027f);
+                if(i%5==0) y.Beam(dark,centre+r*.87f-Vector3.up*.032f,centre+r*1.86f-Vector3.up*.032f,.023f);
+                if(i%2==0) y.Beam(rail,centre+r*2.27f-Vector3.up*.05f,centre+r*2.27f-Vector3.up*.034f,.052f,true);
             }
             for(int s=-1;s<=1;s+=2)
             {
                 Box(rail,.19f*s,.152f,0,.16f,.006f,.33f);
                 Box(dark,.19f*s,.156f,0,.13f,.004f,.31f);
-                Box(paint,s*4.34f,2,-7.6f,.18f,4,.32f);
-                Box(lamp,s*4.34f,2,-7.79f,.06f,3.4f,.07f);
-                Box(paint,s*1.31f,.011f,-6.5f,.078f,.015f,7.48f);
-                for(int i=0;i<8;i++) Box(i%3==0?amber:rail,s*1.13f,.012f,-3.2f-i*.85f,.11f,.014f,.35f);
+                Box(paint,s*1.31f,.018f,-3.34f,.078f,.015f,1.24f);
+                Box(amber,s*1.13f,.021f,-3.75f,.11f,.014f,.35f);
                 // Paired hydraulic columns and an overhead crosshead.
                 float u=s*2.06f;
                 Box(dark,u,.27f,.65f,.98f,.4f,1.38f,true);
@@ -69,13 +71,9 @@ namespace Titanium.Harbor
                     y.Beam(rail,new(x+u+.36f*j,.37f,z+.49f),new(x+u+.36f*j,3.83f,z+.49f),.11f,true);
                 for(int j=0;j<14;j++) Box(rail,u,.52f+.224f*j,.073f,.115f,.021f,.024f);
                 y.Beam(gun,new(x+u,2.8f,z+.65f),new(x+u*.54f,3.86f,z+.65f),.23f);
-                // Ribbed rear wall, service cabinets and roof trusses.
-                for(int i=0;i<7;i++)
+                // Freestanding ribbed rear wall and service cabinets.
+                for(int i=0;i<4;i++)
                 {
-                    float v=-6+i*4;
-                    Box(gun,9.53f*s,4.5f,v,.3f,9,.27f);
-                    y.Beam(gun,new(x+9.5f*s,6.2f,z+v),new(x+6.4f*s,8.82f,z+v),.19f);
-                    Box(lamp,5.6f*s,8.34f,v,.24f,.12f,3.4f);
                     Box(gun,(i+1)*s,2.4f,4.56f,.94f,4.8f,.26f);
                     for(int j=0;j<6;j++) Box(rail,(i+1)*s,1.26f+.1f*j,4.39f,.63f,.036f,.07f);
                 }
@@ -93,7 +91,7 @@ namespace Titanium.Harbor
                 light.color=s<0?new Color(.52f,.84f,1):new Color(1,.81f,.61f);
                 light.intensity=19;
             }
-            Box(dark,0,2.5f,4.73f,15,5,.4f,true);
+            Box(dark,0,2.5f,4.73f,9,5,.4f,true);
             Box(gun,0,4,.65f,4.84f,.43f,.82f,true);
             Box(paint,0,4,.20f,4.61f,.19f,.1f);
             Box(lamp,0,3.74f,.43f,3.6f,.09f,.27f);

@@ -67,7 +67,15 @@ namespace Titanium.Harbor
                 Visible=inside || Shutdown>0;
                 return;
             }
-            if (!first) return;
+            // Closing the plate outside the helmet completes the boot
+            // off camera. Changing viewpoint must never restart it.
+            if (!first)
+            {
+                Powered=true;
+                Shutdown=0;
+                Clock=Duration;
+                return;
+            }
             Visible=true;
             Clock=Powered ? Mathf.Min(Duration,Clock+dt) : 0;
             Shutdown=0;

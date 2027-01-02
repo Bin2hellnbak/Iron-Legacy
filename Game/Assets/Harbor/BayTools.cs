@@ -7,6 +7,7 @@ namespace Titanium.Harbor
     {
         public const float Beat=1.16f;
         readonly Transform mount;
+        internal Transform ParkedTools => mount;
         readonly Transform[] joints=new Transform[2], wrists=new Transform[2], bases=new Transform[2];
         readonly Transform[] links=new Transform[4], rods=new Transform[4], claws=new Transform[4];
         readonly Transform press,shaft;
@@ -66,6 +67,7 @@ namespace Titanium.Harbor
             if(!testing)
             {
                 score=mount.gameObject.AddComponent<AudioSource>();
+                HelmetAudio.Route(score);
                 score.playOnAwake=false;
                 score.clip=Resources.Load<AudioClip>("Harbor/ColdSteel");
                 score.volume=.62f;
@@ -84,7 +86,9 @@ namespace Titanium.Harbor
 
             AudioSource Voice()
             {
-                var source=mount.gameObject.AddComponent<AudioSource>();
+                var source=new GameObject("Assembly actuator").AddComponent<AudioSource>();
+                source.transform.SetParent(mount,false);
+                HelmetAudio.Route(source);
                 source.playOnAwake=false;
                 source.spatialBlend=.68f;
                 source.minDistance=3;
@@ -186,6 +190,12 @@ namespace Titanium.Harbor
             if(pause) { score.Pause(); drive.Pause(); latch.Pause(); }
             else { score.UnPause(); drive.UnPause(); latch.UnPause(); }
         }
+        internal void Locate(bool built)
+        {
+            mount.SetPositionAndRotation(ServiceBay.Pad,ServiceBay.Turn*Quaternion.Euler(0,180,0));
+            mount.gameObject.SetActive(built);
+        }
+
         public void Park()
         {
             Sample(-1);

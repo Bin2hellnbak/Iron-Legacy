@@ -1,6 +1,15 @@
 # Development roadmap
 
-The director selected Unity 6 with C# and native Windows 10/11 x64 distribution. The first technical prototype exists. The game concept is still open.
+The director selected Unity 6 with C# and native Windows 10/11 x64 distribution. The current goal is a survival sandbox with optional two-player play.
+
+## Sandbox backlog
+
+- [First connected world](https://github.com/Bin2hellnbak/Iron-Legacy/issues/98) — review open ground, rugged silhouettes, bridge transitions, water and lighting in motion. Keep The Cave, The Desert, The Highlands and The City consistent at close and distant ranges. Add an improvised camouflaged supply checkpoint into the mountainside outside the cave later. Refine the pine branches, entrance rock face, upper-body deformation and natural swim strokes, including treading, breathing and kicks.
+- [Future building and shared energy](https://github.com/Bin2hellnbak/Iron-Legacy/issues/99) — preserve the 9 m square gantry base. Size square foundations to clear the entire machine including moving arms, wall thickness, corners and a margin. Toggle snapping, center the base on the slab and snap walls to edges. Each connected base supplies its own machines without wires. The gantry will consume power to operate. Near a base, show energy remaining / capacity and current draw. Keep this separate from the suit battery.
+- Future interface — give Display, Audio, Key bindings and Jarvis their own pages. Put both music and sound effects sliders and all voice controls in Audio. Default I to inventory. Support saved rebinding, conflict detection and updated prompts. Preserve the existing in-suit HUD.
+- Future progression — independent suit ownership, multiple build sites, resource acquisition and balancing need their own tasks.
+
+## Development milestones
 
 | Priority | Milestone | Exit condition |
 | --- | --- | --- |

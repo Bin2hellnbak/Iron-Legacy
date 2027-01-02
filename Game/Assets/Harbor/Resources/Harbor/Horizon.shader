@@ -14,8 +14,12 @@ struct V {float4 pos:SV_POSITION; float3 dir:TEXCOORD0;};
 V vert(float4 p:POSITION) {V o; o.pos=TransformObjectToHClip(p.xyz); o.dir=p.xyz; return o;}
 half4 frag(V i):SV_Target {
  float3 d=normalize(i.dir);
- float2 uv=float2(.5-atan2(d.z,d.x)*.159155,.5+asin(d.y)*.31831);
- float3 sky=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,uv).rgb;
+ float2 uv=float2(.5-atan2(d.z,d.x)*.159154943,.5+asin(clamp(d.y,-1.,1.))*.318309886);
+ // Wrap longitude derivatives across the seam to avoid a bright mip stripe.
+ float2 dx=ddx(uv),dy=ddy(uv);
+ dx.x-=round(dx.x);
+ dy.x-=round(dy.x);
+ float3 sky=SAMPLE_TEXTURE2D_GRAD(_MainTex,sampler_MainTex,uv,dx,dy).rgb;
  float3 day=lerp(float3(.61,.735,.78),min(sky*1.1,5.),smoothstep(-.04,.24,d.y));
  float h=saturate(d.y);
  float3 toward=normalize(_QuaySun.xyz);

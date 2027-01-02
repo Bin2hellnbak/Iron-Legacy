@@ -35,23 +35,34 @@ namespace Titanium.Harbor
     internal sealed class HelmetSpeaker
     {
         float bass,high,body,weight;
-        readonly float[] reflection=new float[74];
+        readonly float[] reflection;
+        readonly float lower,upper,resonance,step;
         int index;
-
-        internal void Filter(float[] block,float seal)
+        internal bool Clear=>weight<=0;
+        internal HelmetSpeaker(int rate=SpeechFrame.Rate)
         {
-            for(int i=0;i<block.Length;i++)
+            float ratio=(float)SpeechFrame.Rate/Max(8000,rate);
+            reflection=new float[Max(1,RoundToInt(74/ratio))];
+            lower=1-Pow(1-.105f,ratio);
+            upper=1-Pow(1-.75f,ratio);
+            resonance=1-Pow(1-.31f,ratio);
+            step=.0015f*ratio;
+        }
+
+        internal void Filter(float[] block,float seal,int channel=0,int stride=1)
+        {
+            for(int i=channel;i<block.Length;i+=stride)
             {
                 float x=block[i];
-                bass+=.105f*(x-bass);
-                high+=.75f*(x-bass-high);
-                body+=.31f*(high-body);
+                bass+=lower*(x-bass);
+                high+=upper*(x-bass-high);
+                body+=resonance*(high-body);
                 float driver=1.65f*high+.98f*(high-body);
                 driver/=1+Abs(driver)*.85f;
                 float wet=driver+.15f*reflection[index];
                 reflection[index]=driver;
                 index=(index+1)%reflection.Length;
-                weight=MoveTowards(weight,seal,.0015f);
+                weight=MoveTowards(weight,seal,step);
                 block[i]=Clamp(Lerp(x,wet,weight),-.98f,.98f);
             }
         }
@@ -127,7 +138,8 @@ namespace Titanium.Harbor
                 write=local ? 2 : 3;
             }
             if(!local) shapes[write]=SpeechShape.Measure(block);
-            speaker.Filter(block,rig.Outfit.Equipped?1-rig.Visor.Travel:0);
+            float voiceSeal=rig.Outfit.Equipped?1-rig.Visor.Travel:0;
+            speaker.Filter(block,local ? voiceSeal : Max(voiceSeal,HelmetAudio.Outside));
             buffer.SetData(block,write*Size);
             write=(write+1)%Slots;
             int ahead=(write+13)%Slots;

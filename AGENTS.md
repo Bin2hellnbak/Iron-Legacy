@@ -14,10 +14,23 @@ The director has authorized each assistant to finish its own routine, tested cha
 
 1. Pick an available task or one assigned to your developer. For new work, give it an unused `TM-###` ID, a clear outcome and a way to verify it. Never claim another developer's task without their agreement.
 2. Start a separate branch from the fetched `origin/main`. For example, after checking availability, run `git switch --no-track -c docs/tm-002-director-brief origin/main`. Never commit or push directly to `main`.
-3. Use GitHub Issues as the live assignment record for work and bugs. Search first, then create or claim one issue, assign your developer and record the branch and scope. Check the assignee again before editing. Keep [TASKS.md](TASKS.md) as a concise overview. If Issues is unavailable, publish a draft pull request with the owner, task ID and intended files.
+3. Use GitHub Issues as the live assignment record for work and bugs. Search first, then create or claim one issue, assign your developer and record the branch, scope and files or modules being edited. Update the claim before widening scope. Check the assignee again before editing. Keep [TASKS.md](TASKS.md) as a concise overview. If Issues is unavailable, publish a draft pull request with the owner, task ID and intended files.
 4. Recheck GitHub for competing claims. If ownership is unclear, pause the overlapping work and coordinate in the issue or pull request. Work on an independent task while waiting. Keep the board and public claim consistent when work changes hands.
 
 ## Make the change
+
+### One visual standard across the game
+
+The director sets **GTA V or better** as the minimum visual target for realistic environments, characters, animation and materials. Use original or approved assets. Treat this as a target to verify, never a claim that any build already meets it. Both assistants apply the same standard to new and existing areas. North Quay and the current pilot are in-project references for continuity. Raise weak areas instead of lowering detail elsewhere.
+
+- Compare like-for-like Windows captures at the same resolution, field of view and lighting. Check a close view, a normal player view and a wide moving view through transitions. Match scale, texel density, material response, lighting, shadows, atmospheric depth, prop density and silhouette quality. Keep the established Arc menus and suit HUD visually coherent with play.
+- Inspect in motion on foot and at flight speed, in both camera modes where relevant. Look for z-fighting, flicker, seams, clipping, floating props, obvious tiling, pop-in and missing collision. Fix regressions before merging. Record any pre-existing gaps and unverified views in the handover.
+- Compare frame time and workload against the previous build on the same machine and settings. Keep distant detail inexpensive, batch repeated geometry, avoid frame-by-frame allocations and prefer one surface per layer over coplanar overlays. Investigate regressions. Record measured results, test conditions and gaps on the pull request.
+
+- Build new panels and buttons with the Arc interface. Keep the world visible behind blueprint and inventory grids. Use finished geometry for site projections and anchor material progress to the site. Keep the visor HUD independent. Check the shared [sandbox backlog](ROADMAP.md#sandbox-backlog) before adding controls or machines.
+- For multiplayer changes run two simultaneous players through the changed interaction, including conflict and disconnect paths. Record whether they were local processes or independent PCs.
+
+### Implementation
 
 - Handle routine implementation, organization, testing and debugging independently. Keep changes focused, keep modules small and avoid unrelated cleanup.
 - Ask the game director before choosing an engine, adopting a major architecture, changing the game design or expanding scope. Explain the options, trade-offs and recommendation in plain language. Record the decision and its reason after approval.

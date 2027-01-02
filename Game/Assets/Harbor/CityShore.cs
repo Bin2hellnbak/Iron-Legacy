@@ -15,7 +15,7 @@ namespace Titanium.Harbor
                 for(int s=-1;s<=1;s+=2)
                 {
                     y.Box(chalk,u+6*s,.091f,v,.21f,.18f,12.21f);
-                    y.Box(chalk,u,.091f,v+6*s,11.81f,.18f,.21f);
+                    y.Box(chalk,u,.091f,v+6*s,11.79f,.18f,.21f);
                 }
                 for(int s=-1;s<=1;s+=2) Tree(u+s*3.45f,v+row*5.31f,true,.07f);
                 Tree(u+side*2,v);
@@ -79,8 +79,8 @@ namespace Titanium.Harbor
             {
                 float x=i*14;
                 if(Abs(x)<10 || Abs(x+96)<8 || Abs(Abs(x)-48)<8) continue;
-                y.Box(iron,x,.29f,97,6,.58f,3,true);
-                y.Box(grass,x,.59f,97,5.7f,.06f,2.68f);
+                y.Box(iron,x,.225f,97,6,.45f,3,true);
+                y.Box(grass,x,.615f,97,5.7f,.085f,2.68f);
                 y.Box(chalk,x,.51f,97,6.1f,.14f,3.12f);
                 Tree(x,97);
                 for(int s=-1;s<=1;s+=2) Tree(x+s*1.36f,97,true,.59f);
@@ -146,12 +146,13 @@ namespace Titanium.Harbor
                 y.Box(zinc,126,.042f,z-1.68f,36,.093f,.12f);
                 for(int j=0;j<8;j++)
                 {
-                    y.Box(iron,110+4*j,-1,z-1.58f,.24f,3,.24f);
+                    y.Box(iron,110+4*j,-6,z-1.58f,.24f,13,.24f);
                     y.Box(lamp,110+4*j,.56f,z-1.58f,.28f,.18f,.28f);
                 }
                 for(int i=0;i<4;i++)
                 {
                     float x=112+i*8;
+                    y.Box(iron,x,-6.48f,z+1.26f,.42f,12,.42f,true);
                     for(int s=-1;s<=1;s+=2)
                     {
                         y.Box(zinc,x+s*2,.13f,z+1.53f,.54f,.06f,.11f);

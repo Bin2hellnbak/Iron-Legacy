@@ -15,7 +15,10 @@ namespace Titanium.Harbor
         readonly Vector3[] p=new Vector3[N], prev=new Vector3[N], rest=new Vector3[N];
         readonly Quaternion[] seed=new Quaternion[N], recovery=new Quaternion[N];
         readonly float[] floor=new float[N];
-        float baseY, approach;
+        float baseY, approach, quiet;
+        readonly Vector3[] normals=new Vector3[N];
+        internal bool Settled => quiet>=.24f;
+        internal Vector3 Hips => p[0];
         Vector3 velocity;
         int first;
         internal bool Touching => approach<=0;
@@ -25,7 +28,7 @@ namespace Titanium.Harbor
 
         internal void Begin(Vector3 speed)
         {
-            timer=0;
+            timer=quiet=0;
             baseY=b[0].parent.position.y;
             velocity=speed;
             approach=float.PositiveInfinity;
@@ -44,8 +47,11 @@ namespace Titanium.Harbor
                 residual.y=Mathf.Max(-6.4f,speed.y*.46f);
                 prev[i]=p[i]-(residual+spin)/100;
             }
+            if(float.IsInfinity(approach)) approach=0;
         }
 
+        // An unsupported capsule edge can put every joint over open space.
+        // Keep integrating instead of waiting for an infinite first strike.
         void Link(int i,int j,float stiffness)
         {
             Vector3 delta=p[j]-p[i];
@@ -59,11 +65,15 @@ namespace Titanium.Harbor
         float Support(int i)
         {
             var sample=p[i];
-            sample.y=baseY+.68f;
-            float ground=baseY;
-            if(Physics.Raycast(sample,Vector3.down,out var hit,1.52f,1,QueryTriggerInteraction.Ignore))
-                ground=hit.point.y;
-            return ground+radius[i];
+            sample.y+=.34f;
+            // Follow the moving joints. A miss at a ledge means free fall.
+            if(!Physics.Raycast(sample,Vector3.down,out var hit,3,1,QueryTriggerInteraction.Ignore))
+            {
+                normals[i]=Vector3.up;
+                return float.NegativeInfinity;
+            }
+            normals[i]=hit.normal;
+            return hit.point.y+radius[i];
         }
 
         void Integrate()
@@ -77,9 +87,13 @@ namespace Titanium.Harbor
                 floor[i]=Support(i);
                 if(p[i].y<=floor[i])
                 {
-                    prev[i].x+=delta.x*.29f;
-                    prev[i].z+=delta.z*.29f;
-                    prev[i].y=floor[i]+Mathf.Min(0,delta.y)*.15f;
+                    Vector3 normal=normals[i];
+                    Vector3 d=p[i]-x;
+                    float friction=Mathf.SmoothStep(.018f,.26f,Mathf.InverseLerp(.68f,.97f,normal.y));
+                    var slide=Vector3.ProjectOnPlane(d,normal)*(1-friction);
+                    var bounce=-Mathf.Min(0,Vector3.Dot(d,normal))*.12f;
+                    p[i].y=floor[i];
+                    prev[i]=p[i]-slide-normal*bounce;
                 }
             }
             for(int k=0;k<7;k++)
@@ -96,6 +110,17 @@ namespace Titanium.Harbor
                 Link(0,4,.63f); Link(0,7,.1f); Link(0,15,.1f);
                 for(int i=0;i<N;i++) p[i].y=Mathf.Max(floor[i],p[i].y);
             }
+            float speed2=0;
+            int contacts=0;
+            for(int i=0;i<N;i++)
+            {
+                speed2+=(p[i]-prev[i]).sqrMagnitude;
+                if(p[i].y-floor[i]<.035f) contacts++;
+            }
+            bool stable=contacts>=3 && speed2/N<.00001225f &&
+                p[0].y-floor[0]<.36f && normals[0].y>=.67f;
+            quiet=stable ? quiet+.01f : 0;
+            if(!float.IsInfinity(floor[0])) baseY=floor[0]-radius[0];
         }
 
         // A spherical blend from prone to kneeling can swing a tucked toe
@@ -155,7 +180,7 @@ namespace Titanium.Harbor
                     prev[i]+=velocity*step;
                 }
             }
-            timer+=dt;
+            timer+=weight==1 ? dt : 0;
             while(timer>=.01f)
             {
                 Integrate();

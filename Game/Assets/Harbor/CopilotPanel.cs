@@ -36,10 +36,10 @@ namespace Titanium.Harbor
                 return ArcMenu.Button(r,name,ArcMenu.Icon.Settings,on,15);
             }
             if(Option(0,182,137,"Off",mode==0)) SelectMode(0);
-            if(Option(143,182,177,"Hold B",mode==1)) SelectMode(1);
+            if(Option(143,182,177,"Hold K",mode==1)) SelectMode(1);
             if(Option(326,182,164,"Wake word",mode==2)) SelectMode(2);
             Line(new(x,y+232,490,54),mode==2?"Say “Jarvis”, then speak when Listening appears. Local wake detection uses your mic in play.":
-                mode==1?"Hold B, wait for Listening, speak and release.":"Press J in the city to type a command or question.",16,Color.white);
+                mode==1?"Hold K, wait for Listening, speak and release.":"Press J in the city to type a command or question.",16,Color.white);
 
             Line(new(x,y+298,490,24),"SPOKEN REPLIES     /     OPTIONAL",14,cyan);
             if(Option(0,333,307,fish?"Fish Audio    /    On":"Fish Audio    /    Off",fish) && !string.IsNullOrWhiteSpace(key))
@@ -120,7 +120,7 @@ namespace Titanium.Harbor
                 {
                     float x=w*.5f-300;
                     string state=Guide.Active ? "AUTO   /   "+Guide.Label : "J A R V I S";
-                    state+=Prompt ? ready ? (heard && mode==1 ? "     /     Heard you - release B" : "     /     Listening") :
+                    state+=Prompt ? ready ? (heard && mode==1 ? "     /     Heard you - release K" : "     /     Listening") :
                         "     /     Mic starting" : speaking ? "     /     Speaking" : pending!=null ? "     /     Preparing voice..." : "     /     J  Type";
                     float height=visible?Mathf.Clamp(52+Mathf.Ceil(Reply.Length/60f)*21,84,236):36;
                     float top=p.Crew.Notice==null?32:82;

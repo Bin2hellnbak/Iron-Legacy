@@ -332,6 +332,16 @@ namespace Titanium.Harbor
             yield return null;
             yield return null;
             Expect(!title.Music.Requested && !title.Visible && !p.Paused && !p.Rig.Outfit.Equipped && (p.View.cullingMask&1)!=0,"controller play");
+            Expect(p.InPass && Vector3.Distance(p.transform.position,HighPass.Start)<.15f,"High Pass opening");
+            for(int step=0;step<90;step++) p.Simulate(Vector2.up,true,false,.02f);
+            Expect(p.Body.isGrounded && p.transform.position.z>HighPass.Start.z+7,"run along the pass");
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.T));
+            yield return null; yield return null;
+            Expect(!p.Fitting && p.InPass,"T does not request the gantry");
+            InputSystem.QueueStateEvent(keys,new KeyboardState());
+            HighPassCheck.Run(p,Expect);
+            p.Respawn();
+            Expect(!p.InPass && Vector3.Distance(p.transform.position,HarborWalk.Spawn)<.12f,"travel to The City");
             InputSystem.QueueStateEvent(pad,new GamepadState());
             yield return null;
             var skin=p.GetComponentInChildren<SkinnedMeshRenderer>();
@@ -362,8 +372,48 @@ namespace Titanium.Harbor
                 Expect(HarborAudio.Take((Surface)surface,variant)!=null,"footstep sample");
             var suit=p.Rig.Outfit;
             Expect(!suit.Equipped && suit.Shell==0 && suit.Trim==1,"street outfit and default paints");
+            var site=p.Workshop;
+            Expect(!site.Powered && !site.OwnsSuit,"unbuilt equipment");
+            Expect(Workshop.Clear(HighPass.Start+Vector3.forward*10-Vector3.up*.07f),"level cave blueprint site");
+            Expect(Workshop.Clear(HighPass.Origin+new Vector3(-175,9,324)) &&
+                Workshop.Clear(HighPass.Origin+new Vector3(207,48,323)),"both industrial sites");
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.B));
+            yield return null; yield return null;
+            Expect(site.Browsing && p.Paused,"B opens blueprints");
+            InputSystem.QueueStateEvent(keys,new KeyboardState());
+            yield return null;
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.B));
+            yield return null; yield return null;
+            Expect(!site.Browsing && !p.Paused,"B closes blueprints");
+            InputSystem.QueueStateEvent(keys,new KeyboardState());
+            var point=new Vector3(-22,0,-20);
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.I));
+            yield return null;yield return null;
+            Expect(site.Browsing && p.Paused,"I opens inventory");
+            InputSystem.QueueStateEvent(keys,new KeyboardState());
+            yield return null;
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.I));
+            yield return null;yield return null;
+            Expect(!site.Browsing && !p.Paused,"I closes inventory");
+            InputSystem.QueueStateEvent(keys,new KeyboardState());
+            Expect(site.Count(1)==12 && site.Count(2)==4,"initial cargo");
+            Expect(site.Accept(-1,point,point) && site.Count(1)==0 && !site.Accept(-1,point,point),"one steel drop");
+            Expect(!site.Accept(-3,point,Vector3.zero) && site.Accept(-3,point,point) && site.Count(1)==12,"local recovery");
+            Expect(!site.Accept(0,HarborWalk.Spawn,point),"reject blocked checkpoint");
+            Expect(site.Accept(0,point,point-Vector3.forward*9),"site accepted");
+            Expect(!site.Accept(2,point,point) && !site.Accept(1,point,Vector3.zero),"validate stage and range");
+            Expect(site.Accept(1,point,point) && site.Accept(2,point,point) && site.Powered,"fund station");
+            site.EarnSuit();
             yield return CallCheck.Run(p,keys,pad,Expect);
-            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.W,Key.T));
+            void NearPad(float dx=0)
+            {
+                p.Body.enabled=false;
+                p.transform.position=ServiceBay.Pad+new Vector3(dx,.06f,-2.42f);
+                p.Body.enabled=true;
+                for(int i=0;i<15;i++) p.Simulate(Vector2.zero,false,false,1f/60);
+            }
+            NearPad();
+            InputSystem.QueueStateEvent(keys,new KeyboardState(Key.E));
             yield return null;
             yield return null;
             var bay=p.Gantry;
@@ -563,13 +613,13 @@ namespace Titanium.Harbor
             Expect(p.Flying && p.transform.position.y>padY+.85f,"controller launches without holding climb");
             p.ToggleFlight();
             suit.Toggle();
-            foreach(var start in new[]{new Vector3(21,.05f,-16),new Vector3(-25,.05f,24),
-                new Vector3(14,3.25f,12),new Vector3(-18,.05f,-9),new Vector3(0,.05f,18)})
+            foreach(float dx in new[]{-1f,-.5f,0,.5f,1})
             {
                 p.Respawn();
-                p.Body.enabled=false;
-                p.transform.position=start;
-                p.Body.enabled=true;
+                p.ChangeOutfit();
+                Expect(!bay.Active,"distant gantry request rejected");
+                NearPad(dx);
+                var start=p.transform.position;
                 p.ChangeOutfit();
                 for(int i=0;i<850 && bay.Active && bay.Count==0;i++) bay.Step(1/30f);
                 Expect(bay.OnPad && bay.Count==pieces,"bay route from "+start+" ended at "+p.transform.position);
@@ -719,7 +769,7 @@ namespace Titanium.Harbor
             Expect(p.Paused,"pause");
             Vector3 saved=p.transform.position;
             var menu=p.GetComponent<HarborMenu>();
-            menu.Selection=4;
+            menu.Selection=3;
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.South));
             yield return null; yield return null;
             Expect(settings.Visible && p.Paused && !title.Visible && !screen.Sync,"shared pause settings");
@@ -727,7 +777,7 @@ namespace Titanium.Harbor
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.Escape));
             yield return null; yield return null;
             Expect(!settings.Visible && p.Paused && !title.Visible && p.transform.position==saved,"settings back to pause");
-            menu.Selection=3;
+            menu.Selection=2;
             InputSystem.QueueStateEvent(keys,new KeyboardState(Key.Enter));
             InputSystem.QueueStateEvent(pad,new GamepadState());
             yield return null;
@@ -750,10 +800,12 @@ namespace Titanium.Harbor
             InputSystem.QueueStateEvent(pad,new GamepadState().WithButton(GamepadButton.West));
             yield return null;
             yield return null;
-            Expect(bay.Active && !suit.Equipped && p.Paused,"paused fitting waits for resume");
+            Expect(!bay.Active && !suit.Equipped && p.Paused,"no remote fitting while paused");
             bay.Step(1);
             Expect(p.transform.position==frozen,"paused approach stays put");
             p.Pause(false);
+            NearPad();
+            p.ChangeOutfit();
             for(int frame=0;frame<800 && bay.Active;frame++) bay.Step(1/60f,true);
             p.Respawn();
             p.Pause(true);
@@ -901,6 +953,7 @@ namespace Titanium.Harbor
             CityCheck.Run(p,Expect);
             Expect(LandingCheck.Voice(),"fall voice selection and motor pitch");
             Expect(LandingCheck.Gauge(),"hud-05 outline and vertical fill");
+            Expect(LandingCheck.Downhill(p),"downhill recovery at rest");
             Expect(LandingCheck.Parts(),"independent armour zones");
             Expect(LandingCheck.Stride(p,false) && LandingCheck.Stride(p,true),"walking and sprint clearance");
             foreach (int hz in new[]{30,60,120})
@@ -958,7 +1011,7 @@ namespace Titanium.Harbor
                 var jet = fire.GetComponent<MeshRenderer>().sharedMaterial;
                 Expect(jet.shader.name == "Iron Legacy/Exhaust" && (!graphics || jet.shader.isSupported),
                     "flight volume shader");
-                Expect(skin.GetBlendShapeWeight(0)>99 && suit.Finish.GetFloat("_JetPower")>.8f, "open hands and climb power");
+                Expect(skin.GetBlendShapeWeight(0)>99 && suit.Finish.GetFloat("_JetPower") is >.39f and <.69f, "open hands and restrained climb power");
                 CheckDirection(true);
                 for (int frame=0;frame<hz;frame++)
                     p.Simulate(hz==60 ? Vector2.left : Vector2.right,true,false,1f/hz);
@@ -1031,6 +1084,7 @@ namespace Titanium.Harbor
             {
                 p.Respawn();
                 if(suit.Equipped)p.ChangeOutfit();
+                NearPad();
                 p.ChangeOutfit();
                 for(int i=0;i<1050 && bay.Active && !bay.OnPad;i++)bay.Step(1/60f);
                 Expect(bay.OnPad,"repeat gantry walk");

@@ -68,7 +68,9 @@ namespace Titanium.Harbor
                     { say("Aim at a surface and say set waypoint."); return false; }
                     point=hit.point+hit.normal; name="Beacon"; break;
                 case "spawn": case "home": case "base": point=p.Crew.Start; name="North Quay"; break;
-                case "gantry": case "workshop": point=new(-18,0,-11); name="Workshop"; break;
+                case "gantry": case "workshop":
+                    if(!ServiceBay.Built) { say("Build a gantry first."); return false; }
+                    point=ServiceBay.Pad-ServiceBay.Turn*Vector3.forward*3; name="Workshop"; break;
                 case "marina": point=new(168,0,56); name="Marina"; break;
                 case "meridian": case "pad one": case "pad 1": point=pads[0]; name="Meridian 01"; break;
                 case "pad two": case "pad 2": point=pads[1]; name="Meridian 02"; break;
